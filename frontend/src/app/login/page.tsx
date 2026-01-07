@@ -1,0 +1,135 @@
+'use client'
+
+import { useState } from 'react'
+import Image from 'next/image'
+
+export default function LoginPage() {
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState('')
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setLoading(true)
+    setError('')
+
+    try {
+      // TODO: Implémenter l'authentification
+      const response = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password })
+      })
+
+      if (response.ok) {
+        window.location.href = '/dashboard'
+      } else {
+        setError('Email ou mot de passe incorrect')
+      }
+    } catch (err) {
+      setError('Erreur de connexion au serveur')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  return (
+    <div className="min-h-screen bg-[#050505] flex items-center justify-center relative overflow-hidden">
+      {/* Texture de bruit */}
+      <div className="absolute inset-0 pointer-events-none opacity-[0.03]">
+        <svg className="w-full h-full">
+          <filter id="noiseFilter">
+            <feTurbulence type="fractalNoise" baseFrequency="0.65" numOctaves="3" stitchTiles="stitch" />
+          </filter>
+          <rect width="100%" height="100%" filter="url(#noiseFilter)" />
+        </svg>
+      </div>
+
+      {/* Grille de fond */}
+      <div 
+        className="absolute inset-0 z-0 opacity-[0.03]" 
+        style={{
+          backgroundImage: 'linear-gradient(#333 1px, transparent 1px), linear-gradient(90deg, #333 1px, transparent 1px)',
+          backgroundSize: '40px 40px'
+        }}
+      />
+
+      <div className="z-10 w-full max-w-[450px] px-6">
+        {/* Logo et Identité */}
+        <div className="text-center space-y-6 mb-8">
+          <div className="flex justify-center mb-6">
+            <div className="relative w-32 h-32 rounded-full overflow-hidden border-2 border-[#1F1F1F]">
+              <Image
+                src="/virunga-logo.jpg"
+                alt="Parc National des Virunga"
+                fill
+                className="object-cover"
+                priority
+              />
+            </div>
+          </div>
+
+          <div>
+            <h1 className="text-white font-semibold tracking-tight text-lg mb-3 leading-tight">
+              Relations Extérieures<br />
+              Parc National des Virunga
+            </h1>
+            <p className="text-white/70 text-sm mb-1">
+              Parc National des Virunga
+            </p>
+            <p className="text-white/60 text-xs">
+              République Démocratique du Congo
+            </p>
+          </div>
+        </div>
+
+        {/* Formulaire de connexion */}
+        <form onSubmit={handleSubmit} className="space-y-4">
+          {error && (
+            <div className="bg-red-500/10 border border-red-500/20 rounded-lg px-4 py-3 text-red-400 text-sm">
+              {error}
+            </div>
+          )}
+
+          <div>
+            <input
+              type="email"
+              placeholder="Adresse email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+              className="w-full bg-[#0A0A0A] border border-[#1F1F1F] rounded-lg px-4 py-3 text-white placeholder-zinc-600 focus:outline-none focus:border-zinc-600 focus:ring-1 focus:ring-zinc-600 transition-all text-sm"
+            />
+          </div>
+
+          <div>
+            <input
+              type="password"
+              placeholder="Mot de passe"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+              className="w-full bg-[#0A0A0A] border border-[#1F1F1F] rounded-lg px-4 py-3 text-white placeholder-zinc-600 focus:outline-none focus:border-zinc-600 focus:ring-1 focus:ring-zinc-600 transition-all text-sm"
+            />
+          </div>
+
+          <button
+            type="submit"
+            disabled={loading}
+            className="w-full bg-white text-black hover:bg-zinc-200 font-medium py-3 rounded-lg transition-colors text-sm disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            {loading ? 'Connexion en cours...' : 'Se connecter'}
+          </button>
+        </form>
+
+        {/* Copyright */}
+        <div className="text-center mt-12">
+          <p className="text-[10px] text-zinc-800">
+            © 2025 Eureka.Px - All Rights Reserved
+          </p>
+        </div>
+      </div>
+    </div>
+  )
+}

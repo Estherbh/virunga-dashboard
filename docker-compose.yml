@@ -1,0 +1,138 @@
+version: '3.8'
+
+services:
+  # ==========================================
+  # FRONTEND - Next.js
+  # ==========================================
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: virunga-frontend
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=development
+      - NEXT_PUBLIC_API_URL=http://localhost:8000
+      - NEXT_PUBLIC_ORA_API_URL=http://localhost:8001
+      - NEXT_PUBLIC_GOOGLE_MAPS_API_KEY=${GOOGLE_MAPS_API_KEY:-}
+    volumes:
+      - ./frontend/src:/app/src
+      - ./frontend/public:/app/public
+    depends_on:
+      - backend
+    networks:
+      - virunga-network
+    restart: unless-stopped
+
+  # ==========================================
+  # BACKEND - FastAPI
+  # ==========================================
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: virunga-backend
+    ports:
+      - "8000:8000"
+    environment:
+      - DATABASE_URL=postgresql://virunga:${POSTGRES_PASSWORD:-virunga123}@postgres:5432/virunga_db
+      - GOOGLE_CREDENTIALS_PATH=/app/credentials/google-credentials.json
+      - GOOGLE_AI_API_KEY=${GOOGLE_AI_API_KEY:-}
+      - SPREADSHEET_ID=${SPREADSHEET_ID:-}
+      - JWT_SECRET=${JWT_SECRET:-change-this-secret-key-in-production}
+      - EMAIL_HOST=${EMAIL_HOST:-smtp.gmail.com}
+      - EMAIL_PORT=${EMAIL_PORT:-587}
+      - EMAIL_USER=${EMAIL_USER:-}
+      - EMAIL_PASSWORD=${EMAIL_PASSWORD:-}
+      - REDIS_URL=redis://redis:6379/0
+    volumes:
+      - ./credentials:/app/credentials:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    networks:
+      - virunga-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  # ==========================================
+  # ORA AI - Assistant IA
+  # ==========================================
+  ora-api:
+    build:
+      context: ./ora-ai-assistant
+      dockerfile: Dockerfile
+    container_name: virunga-ora
+    ports:
+      - "8001:8000"
+    environment:
+      - GOOGLE_AI_API_KEY=${GOOGLE_AI_API_KEY:-}
+      - GOOGLE_CREDENTIALS_PATH=/app/credentials/google-credentials.json
+      - SPREADSHEET_ID=${SPREADSHEET_ID:-}
+      - ENABLE_RE_MONITORING_PLUGIN=true
+    volumes:
+      - ./credentials:/app/credentials:ro
+    networks:
+      - virunga-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+
+  # ==========================================
+  # POSTGRESQL
+  # ==========================================
+  postgres:
+    image: postgres:15-alpine
+    container_name: virunga-postgres
+    environment:
+      - POSTGRES_USER=virunga
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-virunga123}
+      - POSTGRES_DB=virunga_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    networks:
+      - virunga-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U virunga -d virunga_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  # ==========================================
+  # REDIS
+  # ==========================================
+  redis:
+    image: redis:7-alpine
+    container_name: virunga-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    networks:
+      - virunga-network
+    restart: unless-stopped
+    command: redis-server --appendonly yes
+
+networks:
+  virunga-network:
+    driver: bridge
+
+volumes:
+  postgres-data:
+  redis-data:

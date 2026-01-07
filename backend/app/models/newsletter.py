@@ -1,0 +1,22 @@
+"""
+Modèle Newsletter - Abonnés à la newsletter
+"""
+from sqlalchemy import Column, Integer, String, DateTime, Boolean
+from sqlalchemy.sql import func
+from app.core.database import Base
+
+
+class NewsletterSubscriber(Base):
+    """Modèle abonné newsletter"""
+    __tablename__ = "newsletter_subscribers"
+    
+    id = Column(Integer, primary_key=True, index=True)
+    email = Column(String(255), unique=True, index=True, nullable=False)
+    prenom = Column(String(100), nullable=False)
+    source = Column(String(100), default="Site web")
+    active = Column(Boolean, default=True)
+    subscribed_at = Column(DateTime(timezone=True), server_default=func.now())
+    unsubscribed_at = Column(DateTime(timezone=True), nullable=True)
+    
+    def __repr__(self):
+        return f"<NewsletterSubscriber {self.email}>"

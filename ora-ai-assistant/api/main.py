@@ -1,0 +1,123 @@
+"""
+Ora AI Assistant - API Principale
+==================================
+Assistant IA pour le Parc National des Virunga
+"""
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from contextlib import asynccontextmanager
+import logging
+import os
+
+# Configuration du logging
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger(__name__)
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    """Gestion du cycle de vie de l'application"""
+    logger.info("🤖 Démarrage de Ora AI Assistant...")
+    yield
+    logger.info("🛑 Arrêt de Ora AI Assistant...")
+
+
+# Création de l'application
+app = FastAPI(
+    title="Ora AI Assistant",
+    description="Assistant IA pour le monitoring du Parc National des Virunga",
+    version="2.0.0",
+    lifespan=lifespan,
+    docs_url="/docs",
+    redoc_url="/redoc"
+)
+
+# Configuration CORS
+origins = [
+    "http://localhost:3000",
+    "http://localhost:8000",
+    "http://127.0.0.1:3000",
+    "http://127.0.0.1:8000",
+    "https://virunga-dashboard.vercel.app",
+    "https://*.vercel.app",
+]
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=origins,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+
+# ==========================================
+# ROUTES PRINCIPALES
+# ==========================================
+
+@app.get("/")
+async def root():
+    """Route racine - Information sur Ora"""
+    return {
+        "name": "Ora AI Assistant",
+        "version": "2.0.0",
+        "status": "operational",
+        "description": "Assistant IA pour le Parc National des Virunga",
+        "documentation": "/docs"
+    }
+
+
+@app.get("/health")
+async def health_check():
+    """Health check endpoint pour Docker et monitoring"""
+    return {
+        "status": "healthy",
+        "service": "ora-ai-assistant"
+    }
+
+
+@app.get("/api/v1/status")
+async def api_status():
+    """Status de l'API Ora"""
+    gemini_configured = bool(os.getenv("GOOGLE_AI_API_KEY"))
+    sheets_configured = bool(os.getenv("SPREADSHEET_ID"))
+    
+    return {
+        "api": "v1",
+        "status": "active",
+        "plugins": {
+            "re_monitoring": os.getenv("ENABLE_RE_MONITORING_PLUGIN", "false").lower() == "true"
+        },
+        "services": {
+            "gemini_ai": "configured" if gemini_configured else "not_configured",
+            "google_sheets": "configured" if sheets_configured else "not_configured"
+        }
+    }
+
+
+@app.post("/api/v1/chat")
+async def chat(message: dict):
+    """
+    Endpoint de chat avec Ora
+    
+    Body:
+        message: str - Message de l'utilisateur
+        context: dict - Contexte optionnel
+    """
+    user_message = message.get("message", "")
+    context = message.get("context", {})
+    
+    # TODO: Intégrer Gemini AI ici
+    response = f"Bonjour! Je suis Ora, votre assistant pour le Parc National des Virunga. " \
+               f"Vous avez dit: '{user_message}'. " \
+               f"Je suis en cours de configuration."
+    
+    return {
+        "response": response,
+        "status": "success"
+    }
+
+
+if __name__ == "__main__":
+    import uvicorn
+    uvicorn.run(app, host="0.0.0.0", port=8000)

@@ -1,0 +1,102 @@
+"""
+Virunga Dashboard API - Backend Principal
+==========================================
+"""
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from contextlib import asynccontextmanager
+import logging
+
+# Configuration du logging
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger(__name__)
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    """Gestion du cycle de vie de l'application"""
+    logger.info("🚀 Démarrage de Virunga Dashboard API...")
+    yield
+    logger.info("🛑 Arrêt de Virunga Dashboard API...")
+
+
+# Création de l'application
+app = FastAPI(
+    title="Virunga Dashboard API",
+    description="API pour le monitoring du Parc National des Virunga",
+    version="2.0.0",
+    lifespan=lifespan,
+    docs_url="/docs",
+    redoc_url="/redoc"
+)
+
+# Configuration CORS
+origins = [
+    "http://localhost:3000",
+    "http://localhost:8000",
+    "http://127.0.0.1:3000",
+    "http://127.0.0.1:8000",
+    "https://virunga-dashboard.vercel.app",
+    "https://*.vercel.app",
+]
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=origins,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+
+# ==========================================
+# ROUTES PRINCIPALES
+# ==========================================
+
+@app.get("/")
+async def root():
+    """Route racine - Information sur l'API"""
+    return {
+        "name": "Virunga Dashboard API",
+        "version": "2.0.0",
+        "status": "operational",
+        "documentation": "/docs"
+    }
+
+
+@app.get("/health")
+async def health_check():
+    """Health check endpoint pour Docker et monitoring"""
+    return {
+        "status": "healthy",
+        "service": "virunga-backend"
+    }
+
+
+@app.get("/api/v1/status")
+async def api_status():
+    """Status de l'API"""
+    return {
+        "api": "v1",
+        "status": "active",
+        "services": {
+            "database": "connected",
+            "cache": "connected",
+            "google_sheets": "available"
+        }
+    }
+
+
+# ==========================================
+# IMPORT DES ROUTES (À DÉCOMMENTER)
+# ==========================================
+# from app.api.v1 import auth, newsletter, data, ora
+# app.include_router(auth.router, prefix="/api/v1/auth", tags=["Authentication"])
+# app.include_router(newsletter.router, prefix="/api/v1/newsletter", tags=["Newsletter"])
+# app.include_router(data.router, prefix="/api/v1/data", tags=["Data"])
+# app.include_router(ora.router, prefix="/api/v1/ora", tags=["Ora AI"])
+
+
+if __name__ == "__main__":
+    import uvicorn
+    uvicorn.run(app, host="0.0.0.0", port=8000)

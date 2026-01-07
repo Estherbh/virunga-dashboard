@@ -1,0 +1,101 @@
+# ==========================================
+# VIRUNGA DASHBOARD - GITIGNORE
+# ==========================================
+
+# ==========================================
+# DÉPENDANCES
+# ==========================================
+node_modules/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+env/
+venv/
+.venv/
+pip-log.txt
+pip-delete-this-directory.txt
+
+# ==========================================
+# IDE ET ÉDITEURS
+# ==========================================
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# ==========================================
+# ENVIRONNEMENT ET SECRETS
+# ==========================================
+.env
+.env.local
+.env.production
+.env.*.local
+
+# ==========================================
+# CREDENTIALS GOOGLE (TRÈS IMPORTANT)
+# ==========================================
+credentials/
+*.json
+!package.json
+!package-lock.json
+!tsconfig.json
+!vercel.json
+
+# ==========================================
+# BUILD ET COMPILATION
+# ==========================================
+.next/
+out/
+build/
+dist/
+*.egg-info/
+.eggs/
+
+# ==========================================
+# LOGS
+# ==========================================
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# ==========================================
+# BASE DE DONNÉES
+# ==========================================
+*.db
+*.sqlite
+*.sqlite3
+
+# ==========================================
+# FICHIERS TEMPORAIRES
+# ==========================================
+/tmp/
+temp/
+uploads/
+*.tmp
+
+# ==========================================
+# TESTS
+# ==========================================
+.coverage
+htmlcov/
+.pytest_cache/
+.tox/
+.nox/
+coverage.xml
+*.cover
+*.coverage
+
+# ==========================================
+# DOCKER
+# ==========================================
+# Ne pas ignorer les Dockerfiles, mais ignorer les données
+postgres-data/
+redis-data/
