@@ -26,7 +26,6 @@ export default function DashboardPage() {
 
   useEffect(() => {
     fetchStats()
-    // Refresh toutes les 5 minutes
     const interval = setInterval(fetchStats, 5 * 60 * 1000)
     return () => clearInterval(interval)
   }, [])
@@ -43,22 +42,20 @@ export default function DashboardPage() {
     <div className="min-h-screen bg-[#050505] text-white p-8">
       <div className="max-w-6xl mx-auto">
         <div className="flex justify-between items-center mb-8">
-          <h1 className="text-3xl font-bold">
-            🦍 Dashboard Virunga
-          </h1>
+          <h1 className="text-3xl font-bold">🦍 Dashboard Virunga</h1>
           <div className="text-sm text-zinc-500">
             Dernière sync: {lastSync}
+            <button onClick={fetchStats} className="ml-4 text-[#FF8B3D] hover:underline">⟳ Rafraîchir</button>
           </div>
         </div>
 
         {/* Statistiques */}
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 mb-8">
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 mb-8">
           <StatCard title="Activités" value={stats?.activites || 0} icon="📊" />
           <StatCard title="Visites" value={stats?.visites || 0} icon="👥" />
-          <StatCard title="Contenus" value={stats?.contenus || 0} icon="🎬" />
-          <StatCard title="Newsletter" value={stats?.newsletter || 0} icon="📧" />
           <StatCard title="Presse" value={stats?.presse || 0} icon="📰" />
-          <StatCard title="Terrains" value={stats?.terrains || 0} icon="🗺️" />
+          <StatCard title="Newsletter" value={stats?.newsletter || 0} icon="📧" />
+          <StatCard title="Limites" value={stats?.limites || 0} icon="🗺️" />
         </div>
 
         {/* Navigation */}
@@ -76,28 +73,28 @@ export default function DashboardPage() {
             icon="👥"
           />
           <NavCard 
-            title="Newsletter" 
-            description="Gérer les abonnés newsletter"
-            href="/dashboard/newsletter"
-            icon="📧"
-          />
-          <NavCard 
             title="Revue de Presse" 
             description="Articles et mentions presse"
             href="/dashboard/presse"
             icon="📰"
           />
           <NavCard 
+            title="Newsletter" 
+            description="Gérer les abonnés newsletter"
+            href="/dashboard/newsletter"
+            icon="📧"
+          />
+          <NavCard 
+            title="Limites du Parc" 
+            description="Documentation des limites GPS"
+            href="/dashboard/limites"
+            icon="🗺️"
+          />
+          <NavCard 
             title="Ora AI" 
             description="Assistant intelligent"
             href="/dashboard/ora"
             icon="🤖"
-          />
-          <NavCard 
-            title="Paramètres" 
-            description="Configuration du compte"
-            href="/dashboard/settings"
-            icon="⚙️"
           />
         </div>
       </div>
