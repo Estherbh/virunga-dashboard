@@ -291,37 +291,37 @@ Parc National des Virunga - Relations Extérieures
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
           <button
             onClick={() => setFilterTon('')}
-            className={`rounded-lg p-5 text-center shadow-sm transition-all ${!filterTon ? 'ring-2 ring-offset-2' : ''}`}
-            style={{ backgroundColor: COLORS.WHITE, borderTop: `5px solid ${COLORS.DARK_HEADER}`, ringColor: COLORS.DARK_HEADER }}
+            className={`rounded-lg p-5 text-center shadow-sm transition-all ${!filterTon ? 'ring-2 ring-offset-2 ring-gray-800' : ''}`}
+            style={{ backgroundColor: COLORS.WHITE, borderTop: `5px solid ${COLORS.DARK_HEADER}` }}
           >
             <div className="text-3xl font-bold" style={{ color: COLORS.ORANGE }}>{totalArticles}</div>
             <div className="text-sm uppercase" style={{ color: COLORS.GRAY }}>Total</div>
           </button>
-          
+
           <button
             onClick={() => setFilterTon(filterTon === 'Positif' ? '' : 'Positif')}
-            className={`rounded-lg p-5 text-center shadow-sm transition-all ${filterTon === 'Positif' ? 'ring-2 ring-offset-2' : ''}`}
-            style={{ backgroundColor: COLORS.WHITE, borderTop: `5px solid ${COLORS.FOREST_GREEN}`, ringColor: COLORS.FOREST_GREEN }}
+            className={`rounded-lg p-5 text-center shadow-sm transition-all ${filterTon === 'Positif' ? 'ring-2 ring-offset-2 ring-green-500' : ''}`}
+            style={{ backgroundColor: COLORS.WHITE, borderTop: `5px solid ${COLORS.FOREST_GREEN}` }}
           >
             <div className="text-3xl font-bold" style={{ color: COLORS.FOREST_GREEN }}>{positifs}</div>
             <div className="text-sm uppercase" style={{ color: COLORS.GRAY }}>Positifs</div>
             <div className="text-xs mt-1" style={{ color: COLORS.FOREST_GREEN }}>Cliquer pour filtrer</div>
           </button>
-          
+
           <button
             onClick={() => setFilterTon(filterTon === 'Neutre' ? '' : 'Neutre')}
-            className={`rounded-lg p-5 text-center shadow-sm transition-all ${filterTon === 'Neutre' ? 'ring-2 ring-offset-2' : ''}`}
-            style={{ backgroundColor: COLORS.WHITE, borderTop: `5px solid ${COLORS.GRAY}`, ringColor: COLORS.GRAY }}
+            className={`rounded-lg p-5 text-center shadow-sm transition-all ${filterTon === 'Neutre' ? 'ring-2 ring-offset-2 ring-gray-500' : ''}`}
+            style={{ backgroundColor: COLORS.WHITE, borderTop: `5px solid ${COLORS.GRAY}` }}
           >
             <div className="text-3xl font-bold" style={{ color: COLORS.GRAY }}>{neutres}</div>
             <div className="text-sm uppercase" style={{ color: COLORS.GRAY }}>Neutres</div>
             <div className="text-xs mt-1" style={{ color: COLORS.GRAY }}>Cliquer pour filtrer</div>
           </button>
-          
+
           <button
             onClick={() => setFilterTon(filterTon === 'Négatif' ? '' : 'Négatif')}
-            className={`rounded-lg p-5 text-center shadow-sm transition-all ${filterTon === 'Négatif' ? 'ring-2 ring-offset-2' : ''}`}
-            style={{ backgroundColor: COLORS.WHITE, borderTop: `5px solid ${COLORS.DANGER}`, ringColor: COLORS.DANGER }}
+            className={`rounded-lg p-5 text-center shadow-sm transition-all ${filterTon === 'Négatif' ? 'ring-2 ring-offset-2 ring-red-500' : ''}`}
+            style={{ backgroundColor: COLORS.WHITE, borderTop: `5px solid ${COLORS.DANGER}` }}
           >
             <div className="text-3xl font-bold" style={{ color: COLORS.DANGER }}>{negatifs}</div>
             <div className="text-sm uppercase" style={{ color: COLORS.GRAY }}>Négatifs</div>

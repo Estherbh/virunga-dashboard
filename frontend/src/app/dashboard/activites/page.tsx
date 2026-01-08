@@ -327,11 +327,10 @@ Parc National des Virunga - Relations Extérieures
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
           <button
             onClick={() => setActiveKPI(activeKPI === 'all' ? null : 'all')}
-            className={`rounded-lg p-5 text-center shadow-sm transition-all ${activeKPI === 'all' ? 'ring-2 ring-offset-2' : ''}`}
-            style={{ 
-              backgroundColor: COLORS.WHITE, 
-              borderTop: `5px solid ${COLORS.FOREST_GREEN}`,
-              ringColor: COLORS.FOREST_GREEN
+            className={`rounded-lg p-5 text-center shadow-sm transition-all ${activeKPI === 'all' ? 'ring-2 ring-offset-2 ring-green-500' : ''}`}
+            style={{
+              backgroundColor: COLORS.WHITE,
+              borderTop: `5px solid ${COLORS.FOREST_GREEN}`
             }}
           >
             <div className="text-3xl font-bold" style={{ color: COLORS.ORANGE }}>{totalActivites.toLocaleString()}</div>
@@ -349,11 +348,10 @@ Parc National des Virunga - Relations Extérieures
           
           <button
             onClick={() => setActiveKPI(activeKPI === 'high_participation' ? null : 'high_participation')}
-            className={`rounded-lg p-5 text-center shadow-sm transition-all ${activeKPI === 'high_participation' ? 'ring-2 ring-offset-2' : ''}`}
-            style={{ 
-              backgroundColor: COLORS.WHITE, 
-              borderTop: `5px solid ${COLORS.LAKE_BLUE}`,
-              ringColor: COLORS.LAKE_BLUE
+            className={`rounded-lg p-5 text-center shadow-sm transition-all ${activeKPI === 'high_participation' ? 'ring-2 ring-offset-2 ring-blue-500' : ''}`}
+            style={{
+              backgroundColor: COLORS.WHITE,
+              borderTop: `5px solid ${COLORS.LAKE_BLUE}`
             }}
           >
             <div className="text-3xl font-bold" style={{ color: COLORS.ORANGE }}>{highParticipation}</div>
