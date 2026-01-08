@@ -26,9 +26,10 @@ interface Stats {
   presse: number
   newsletter: number
   limites: number
+  terrains: number
 }
 
-type Tab = 'dashboard' | 'activites' | 'visites' | 'presse' | 'newsletter' | 'limites'
+type Tab = 'dashboard' | 'activites' | 'terrains' | 'visites' | 'presse' | 'newsletter' | 'limites'
 
 export default function DashboardPage() {
   const [activeTab, setActiveTab] = useState<Tab>('dashboard')
@@ -160,6 +161,13 @@ export default function DashboardPage() {
               badge={stats?.activites}
             />
             <TabButton
+              active={activeTab === 'terrains'}
+              onClick={() => setActiveTab('terrains')}
+              icon="🏞️"
+              label="BD Terrains"
+              badge={stats?.terrains}
+            />
+            <TabButton
               active={activeTab === 'visites'}
               onClick={() => setActiveTab('visites')}
               icon="👥"
@@ -288,6 +296,14 @@ export default function DashboardPage() {
             href="/dashboard/activites"
             icon="📊"
             color={COLORS.GREEN}
+          />
+        ) : activeTab === 'terrains' ? (
+          <RedirectCard
+            title="BD des Terrains"
+            description="Base de données complète des terrains du Parc National des Virunga"
+            href="/dashboard/terrains"
+            icon="🏞️"
+            color={COLORS.PURPLE}
           />
         ) : activeTab === 'visites' ? (
           <RedirectCard
