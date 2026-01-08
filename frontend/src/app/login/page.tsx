@@ -15,17 +15,20 @@ export default function LoginPage() {
     setError('')
 
     try {
-      // TODO: Implémenter l'authentification
       const response = await fetch('/api/auth/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, password })
       })
 
-      if (response.ok) {
+      const data = await response.json()
+
+      if (response.ok && data.success) {
+        // Sauvegarder l'utilisateur dans localStorage
+        localStorage.setItem('virunga_user', JSON.stringify(data.user))
         window.location.href = '/dashboard'
       } else {
-        setError('Email ou mot de passe incorrect')
+        setError(data.message || 'Email ou mot de passe incorrect')
       }
     } catch (err) {
       setError('Erreur de connexion au serveur')
