@@ -209,29 +209,128 @@ export default function DashboardPage() {
         ])
       }
 
-      // Terrains
+      // Terrains - Données de démo (6 mois)
       if (terrainsRes?.ok) {
         const data = await terrainsRes.json()
         setTerrainsData(data.data || [])
+      } else {
+        setTerrainsData([
+          // Janvier 2025
+          { 'Date': '2025-01-20', 'Mois': '2025-01', 'Type': 'Enquête', 'Secteur': 'Mikeno', 'Thème': 'Agriculture', 'Participants': '85', 'Satisfaction': '4.2' },
+          { 'Date': '2025-01-15', 'Mois': '2025-01', 'Type': 'Focus Group', 'Secteur': 'Nyiragongo', 'Thème': 'Éducation', 'Participants': '32', 'Satisfaction': '4.5' },
+          { 'Date': '2025-01-08', 'Mois': '2025-01', 'Type': 'Interview', 'Secteur': 'Bukima', 'Thème': 'Conservation', 'Participants': '18', 'Satisfaction': '4.8' },
+
+          // Décembre 2024
+          { 'Date': '2024-12-22', 'Mois': '2024-12', 'Type': 'Enquête', 'Secteur': 'Djomba', 'Thème': 'Santé', 'Participants': '92', 'Satisfaction': '3.9' },
+          { 'Date': '2024-12-15', 'Mois': '2024-12', 'Type': 'Focus Group', 'Secteur': 'Tongo', 'Thème': 'Agriculture', 'Participants': '28', 'Satisfaction': '4.3' },
+          { 'Date': '2024-12-08', 'Mois': '2024-12', 'Type': 'Interview', 'Secteur': 'Mikeno', 'Thème': 'Tourisme', 'Participants': '15', 'Satisfaction': '4.6' },
+
+          // Novembre 2024
+          { 'Date': '2024-11-25', 'Mois': '2024-11', 'Type': 'Enquête', 'Secteur': 'Nyiragongo', 'Thème': 'Éducation', 'Participants': '78', 'Satisfaction': '4.1' },
+          { 'Date': '2024-11-18', 'Mois': '2024-11', 'Type': 'Focus Group', 'Secteur': 'Bukima', 'Thème': 'Conservation', 'Participants': '35', 'Satisfaction': '4.7' },
+          { 'Date': '2024-11-10', 'Mois': '2024-11', 'Type': 'Interview', 'Secteur': 'Djomba', 'Thème': 'Agriculture', 'Participants': '22', 'Satisfaction': '4.4' },
+
+          // Octobre 2024
+          { 'Date': '2024-10-22', 'Mois': '2024-10', 'Type': 'Enquête', 'Secteur': 'Tongo', 'Thème': 'Santé', 'Participants': '88', 'Satisfaction': '4.0' },
+          { 'Date': '2024-10-15', 'Mois': '2024-10', 'Type': 'Focus Group', 'Secteur': 'Mikeno', 'Thème': 'Tourisme', 'Participants': '30', 'Satisfaction': '4.5' },
+          { 'Date': '2024-10-08', 'Mois': '2024-10', 'Type': 'Interview', 'Secteur': 'Nyiragongo', 'Thème': 'Éducation', 'Participants': '20', 'Satisfaction': '4.3' },
+
+          // Septembre 2024
+          { 'Date': '2024-09-20', 'Mois': '2024-09', 'Type': 'Enquête', 'Secteur': 'Bukima', 'Thème': 'Conservation', 'Participants': '95', 'Satisfaction': '4.6' },
+          { 'Date': '2024-09-15', 'Mois': '2024-09', 'Type': 'Focus Group', 'Secteur': 'Djomba', 'Thème': 'Agriculture', 'Participants': '38', 'Satisfaction': '4.2' },
+          { 'Date': '2024-09-08', 'Mois': '2024-09', 'Type': 'Interview', 'Secteur': 'Tongo', 'Thème': 'Santé', 'Participants': '25', 'Satisfaction': '4.4' },
+
+          // Août 2024
+          { 'Date': '2024-08-25', 'Mois': '2024-08', 'Type': 'Enquête', 'Secteur': 'Mikeno', 'Thème': 'Tourisme', 'Participants': '82', 'Satisfaction': '4.1' },
+          { 'Date': '2024-08-18', 'Mois': '2024-08', 'Type': 'Focus Group', 'Secteur': 'Nyiragongo', 'Thème': 'Éducation', 'Participants': '33', 'Satisfaction': '4.5' },
+          { 'Date': '2024-08-10', 'Mois': '2024-08', 'Type': 'Interview', 'Secteur': 'Bukima', 'Thème': 'Conservation', 'Participants': '19', 'Satisfaction': '4.7' },
+        ])
       }
 
-      // Visites
+      // Visites - Données de démo (6 mois)
       if (visitesRes?.ok) {
         const data = await visitesRes.json()
         setVisitesData(data.data || [])
+      } else {
+        setVisitesData([
+          // Janvier 2025
+          { 'Date': '2025-01-18', 'Mois': '2025-01', 'Type': 'Touristes', 'Groupe': 'International', 'Nombre': '145', 'Durée': '3 jours', 'Secteur': 'Mikeno' },
+          { 'Date': '2025-01-12', 'Mois': '2025-01', 'Type': 'Stagiaires', 'Groupe': 'Universitaires', 'Nombre': '22', 'Durée': '2 semaines', 'Secteur': 'Nyiragongo' },
+          { 'Date': '2025-01-05', 'Mois': '2025-01', 'Type': 'Touristes', 'Groupe': 'National', 'Nombre': '68', 'Durée': '1 jour', 'Secteur': 'Bukima' },
+
+          // Décembre 2024
+          { 'Date': '2024-12-22', 'Mois': '2024-12', 'Type': 'Touristes', 'Groupe': 'International', 'Nombre': '198', 'Durée': '4 jours', 'Secteur': 'Djomba' },
+          { 'Date': '2024-12-15', 'Mois': '2024-12', 'Type': 'Stagiaires', 'Groupe': 'Chercheurs', 'Nombre': '15', 'Durée': '1 mois', 'Secteur': 'Tongo' },
+          { 'Date': '2024-12-08', 'Mois': '2024-12', 'Type': 'Touristes', 'Groupe': 'National', 'Nombre': '85', 'Durée': '2 jours', 'Secteur': 'Mikeno' },
+
+          // Novembre 2024
+          { 'Date': '2024-11-25', 'Mois': '2024-11', 'Type': 'Touristes', 'Groupe': 'International', 'Nombre': '167', 'Durée': '3 jours', 'Secteur': 'Nyiragongo' },
+          { 'Date': '2024-11-18', 'Mois': '2024-11', 'Type': 'Stagiaires', 'Groupe': 'Universitaires', 'Nombre': '28', 'Durée': '3 semaines', 'Secteur': 'Bukima' },
+          { 'Date': '2024-11-10', 'Mois': '2024-11', 'Type': 'Touristes', 'Groupe': 'National', 'Nombre': '72', 'Durée': '1 jour', 'Secteur': 'Djomba' },
+
+          // Octobre 2024
+          { 'Date': '2024-10-22', 'Mois': '2024-10', 'Type': 'Touristes', 'Groupe': 'International', 'Nombre': '189', 'Durée': '5 jours', 'Secteur': 'Tongo' },
+          { 'Date': '2024-10-15', 'Mois': '2024-10', 'Type': 'Stagiaires', 'Groupe': 'Chercheurs', 'Nombre': '18', 'Durée': '6 semaines', 'Secteur': 'Mikeno' },
+          { 'Date': '2024-10-08', 'Mois': '2024-10', 'Type': 'Touristes', 'Groupe': 'National', 'Nombre': '95', 'Durée': '2 jours', 'Secteur': 'Nyiragongo' },
+
+          // Septembre 2024
+          { 'Date': '2024-09-20', 'Mois': '2024-09', 'Type': 'Touristes', 'Groupe': 'International', 'Nombre': '176', 'Durée': '4 jours', 'Secteur': 'Bukima' },
+          { 'Date': '2024-09-15', 'Mois': '2024-09', 'Type': 'Stagiaires', 'Groupe': 'Universitaires', 'Nombre': '25', 'Durée': '2 semaines', 'Secteur': 'Djomba' },
+          { 'Date': '2024-09-08', 'Mois': '2024-09', 'Type': 'Touristes', 'Groupe': 'National', 'Nombre': '78', 'Durée': '1 jour', 'Secteur': 'Tongo' },
+
+          // Août 2024
+          { 'Date': '2024-08-25', 'Mois': '2024-08', 'Type': 'Touristes', 'Groupe': 'International', 'Nombre': '203', 'Durée': '3 jours', 'Secteur': 'Mikeno' },
+          { 'Date': '2024-08-18', 'Mois': '2024-08', 'Type': 'Stagiaires', 'Groupe': 'Chercheurs', 'Nombre': '20', 'Durée': '4 semaines', 'Secteur': 'Nyiragongo' },
+          { 'Date': '2024-08-10', 'Mois': '2024-08', 'Type': 'Touristes', 'Groupe': 'National', 'Nombre': '88', 'Durée': '2 jours', 'Secteur': 'Bukima' },
+        ])
       }
 
-      // Presse
+      // Presse - Données de démo (6 mois)
       if (presseRes?.ok) {
         const data = await presseRes.json()
         setPresseData(data.data || [])
+      } else {
+        setPresseData([
+          // Janvier 2025
+          { 'Date': '2025-01-20', 'Mois': '2025-01', 'Titre': 'Conservation des Gorilles', 'Source': 'Le Potentiel', 'Type': 'Article', 'Sentiment': 'Positif', 'Portée': 'National' },
+          { 'Date': '2025-01-15', 'Mois': '2025-01', 'Titre': 'Projet Hydroélectrique', 'Source': 'Radio Okapi', 'Type': 'Interview', 'Sentiment': 'Neutre', 'Portée': 'National' },
+          { 'Date': '2025-01-08', 'Mois': '2025-01', 'Titre': 'Tourisme Durable', 'Source': 'BBC Africa', 'Type': 'Reportage', 'Sentiment': 'Positif', 'Portée': 'International' },
+
+          // Décembre 2024
+          { 'Date': '2024-12-22', 'Mois': '2024-12', 'Titre': 'Protection Biodiversité', 'Source': 'National Geographic', 'Type': 'Article', 'Sentiment': 'Positif', 'Portée': 'International' },
+          { 'Date': '2024-12-15', 'Mois': '2024-12', 'Titre': 'Partenariat Communautaire', 'Source': 'L\'Avenir', 'Type': 'Article', 'Sentiment': 'Positif', 'Portée': 'Local' },
+          { 'Date': '2024-12-08', 'Mois': '2024-12', 'Titre': 'Reboisement Massif', 'Source': 'Congo Green', 'Type': 'Reportage', 'Sentiment': 'Positif', 'Portée': 'National' },
+
+          // Novembre 2024
+          { 'Date': '2024-11-25', 'Mois': '2024-11', 'Titre': 'Sécurité Rangers', 'Source': 'Reuters', 'Type': 'Article', 'Sentiment': 'Neutre', 'Portée': 'International' },
+          { 'Date': '2024-11-18', 'Mois': '2024-11', 'Titre': 'Éducation Environnementale', 'Source': 'Radio Maendeleo', 'Type': 'Interview', 'Sentiment': 'Positif', 'Portée': 'Local' },
+          { 'Date': '2024-11-10', 'Mois': '2024-11', 'Titre': 'Volcan Nyiragongo', 'Source': 'AFP', 'Type': 'Reportage', 'Sentiment': 'Neutre', 'Portée': 'International' },
+
+          // Octobre 2024
+          { 'Date': '2024-10-22', 'Mois': '2024-10', 'Titre': 'Agriculture Durable', 'Source': 'Le Potentiel', 'Type': 'Article', 'Sentiment': 'Positif', 'Portée': 'National' },
+          { 'Date': '2024-10-15', 'Mois': '2024-10', 'Titre': 'Formation Rangers', 'Source': 'Radio Okapi', 'Type': 'Interview', 'Sentiment': 'Positif', 'Portée': 'National' },
+          { 'Date': '2024-10-08', 'Mois': '2024-10', 'Titre': 'Impact Climatique', 'Source': 'The Guardian', 'Type': 'Article', 'Sentiment': 'Neutre', 'Portée': 'International' },
+
+          // Septembre 2024
+          { 'Date': '2024-09-20', 'Mois': '2024-09', 'Titre': 'Écotourisme', 'Source': 'Travel Africa', 'Type': 'Reportage', 'Sentiment': 'Positif', 'Portée': 'International' },
+          { 'Date': '2024-09-15', 'Mois': '2024-09', 'Titre': 'Santé Communautaire', 'Source': 'L\'Avenir', 'Type': 'Article', 'Sentiment': 'Positif', 'Portée': 'Local' },
+          { 'Date': '2024-09-08', 'Mois': '2024-09', 'Titre': 'Patrouilles Anti-Braconnage', 'Source': 'Radio Maendeleo', 'Type': 'Interview', 'Sentiment': 'Positif', 'Portée': 'Local' },
+
+          // Août 2024
+          { 'Date': '2024-08-25', 'Mois': '2024-08', 'Titre': 'Patrimoine UNESCO', 'Source': 'UNESCO News', 'Type': 'Article', 'Sentiment': 'Positif', 'Portée': 'International' },
+          { 'Date': '2024-08-18', 'Mois': '2024-08', 'Titre': 'Apiculture Communautaire', 'Source': 'Congo Green', 'Type': 'Reportage', 'Sentiment': 'Positif', 'Portée': 'National' },
+          { 'Date': '2024-08-10', 'Mois': '2024-08', 'Titre': 'Recherche Scientifique', 'Source': 'Science Magazine', 'Type': 'Article', 'Sentiment': 'Positif', 'Portée': 'International' },
+        ])
       }
 
-      // Mock newsletter campaigns
+      // Mock newsletter campaigns (6 mois)
       setNewsletterCampaigns([
-        { id: 1, titre: 'Newsletter Décembre 2024', theme: 'Conservation', sent_at: '2024-12-15', total_recipients: 245, opens: 189, clicks: 67 },
-        { id: 2, titre: 'Newsletter Novembre 2024', theme: 'Communauté', sent_at: '2024-11-15', total_recipients: 238, opens: 175, clicks: 54 },
-        { id: 3, titre: 'Newsletter Octobre 2024', theme: 'Tourisme', sent_at: '2024-10-15', total_recipients: 230, opens: 168, clicks: 49 },
+        { id: 1, titre: 'Newsletter Janvier 2025', theme: 'Conservation', sent_at: '2025-01-15', mois: '2025-01', total_recipients: 258, opens: 201, clicks: 78 },
+        { id: 2, titre: 'Newsletter Décembre 2024', theme: 'Tourisme', sent_at: '2024-12-15', mois: '2024-12', total_recipients: 245, opens: 189, clicks: 67 },
+        { id: 3, titre: 'Newsletter Novembre 2024', theme: 'Communauté', sent_at: '2024-11-15', mois: '2024-11', total_recipients: 238, opens: 175, clicks: 54 },
+        { id: 4, titre: 'Newsletter Octobre 2024', theme: 'Recherche', sent_at: '2024-10-15', mois: '2024-10', total_recipients: 230, opens: 168, clicks: 49 },
+        { id: 5, titre: 'Newsletter Septembre 2024', theme: 'Éducation', sent_at: '2024-09-15', mois: '2024-09', total_recipients: 225, opens: 162, clicks: 45 },
+        { id: 6, titre: 'Newsletter Août 2024', theme: 'Conservation', sent_at: '2024-08-15', mois: '2024-08', total_recipients: 218, opens: 155, clicks: 42 },
       ])
 
       // Mock contenu media data (6 mois)
@@ -575,6 +674,102 @@ export default function DashboardPage() {
         {/* NEWSLETTER TAB */}
         {activeTab === 'newsletter' && (
           <div className="space-y-4">
+            {/* Évolution Temporelle */}
+            <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
+              <h3 className="text-sm font-medium text-white mb-4">Évolution des Ouvertures (6 mois)</h3>
+              <div className="w-full h-[250px]">
+                <Line
+                  data={{
+                    labels: newsletterCampaigns.slice().reverse().map(c => {
+                      const [year, month] = c.mois.split('-')
+                      const monthNames = ['Jan', 'Fév', 'Mar', 'Avr', 'Mai', 'Jun', 'Jul', 'Aoû', 'Sep', 'Oct', 'Nov', 'Déc']
+                      return monthNames[parseInt(month) - 1]
+                    }),
+                    datasets: [{
+                      label: 'Ouvertures',
+                      data: newsletterCampaigns.slice().reverse().map(c => c.opens),
+                      borderColor: '#8B5CF6',
+                      backgroundColor: 'rgba(139, 92, 246, 0.1)',
+                      fill: true,
+                      tension: 0.4,
+                      borderWidth: 2,
+                      pointBackgroundColor: '#0A0A0A',
+                      pointBorderColor: '#8B5CF6',
+                      pointBorderWidth: 2,
+                      pointRadius: 4,
+                      pointHoverRadius: 6,
+                    }]
+                  }}
+                  options={chartOptions}
+                />
+              </div>
+            </div>
+
+            {/* Graphiques KPI Style Google Forms */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {/* Taux d'Ouverture */}
+              <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
+                <h3 className="text-sm font-medium text-white mb-4">Taux d'Ouverture par Thème</h3>
+                <div className="h-[200px]">
+                  <Bar
+                    data={{
+                      labels: [...new Set(newsletterCampaigns.map(c => c.theme))],
+                      datasets: [{
+                        label: 'Taux (%)',
+                        data: [...new Set(newsletterCampaigns.map(c => c.theme))].map(theme => {
+                          const campaigns = newsletterCampaigns.filter(c => c.theme === theme)
+                          const avgRate = campaigns.reduce((sum, c) => sum + (c.opens / c.total_recipients * 100), 0) / campaigns.length
+                          return Math.round(avgRate)
+                        }),
+                        backgroundColor: ['#4285F4', '#34A853', '#FBBC04', '#EA4335', '#8B5CF6'],
+                        borderWidth: 0,
+                      }]
+                    }}
+                    options={{
+                      responsive: true,
+                      maintainAspectRatio: false,
+                      plugins: {
+                        legend: { display: false },
+                        tooltip: { backgroundColor: '#0A0A0A', titleColor: '#ffffff', bodyColor: '#a1a1aa' }
+                      },
+                      scales: {
+                        x: { grid: { color: 'rgba(255, 255, 255, 0.03)' }, ticks: { color: '#71717a', font: { size: 10 } } },
+                        y: { grid: { color: 'rgba(255, 255, 255, 0.03)' }, ticks: { color: '#71717a', font: { size: 10 } } }
+                      }
+                    }}
+                  />
+                </div>
+              </div>
+
+              {/* Répartition par Thème */}
+              <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
+                <h3 className="text-sm font-medium text-white mb-4">Répartition par Thème</h3>
+                <div className="h-[200px]">
+                  <Doughnut
+                    data={{
+                      labels: [...new Set(newsletterCampaigns.map(c => c.theme))],
+                      datasets: [{
+                        data: [...new Set(newsletterCampaigns.map(c => c.theme))].map(theme =>
+                          newsletterCampaigns.filter(c => c.theme === theme).length
+                        ),
+                        backgroundColor: ['#4285F4', '#34A853', '#FBBC04', '#EA4335', '#8B5CF6'],
+                        borderWidth: 0,
+                      }]
+                    }}
+                    options={{
+                      responsive: true,
+                      maintainAspectRatio: false,
+                      plugins: {
+                        legend: { display: true, position: 'bottom', labels: { color: '#a1a1aa', font: { size: 10 } } },
+                        tooltip: { backgroundColor: '#0A0A0A', titleColor: '#ffffff', bodyColor: '#a1a1aa' }
+                      }
+                    }}
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* Campagnes */}
             <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
               <div className="flex items-center justify-between mb-4">
                 <h3 className="text-sm font-medium text-white">Newsletter - Campagnes</h3>
@@ -827,14 +1022,506 @@ export default function DashboardPage() {
           </div>
         )}
 
-        {/* OTHER TABS - Simple placeholders */}
-        {(activeTab === 'terrains' || activeTab === 'visites' || activeTab === 'presse') && (
-          <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
-            <h3 className="text-sm font-medium text-white mb-4">
-              {activeTab.charAt(0).toUpperCase() + activeTab.slice(1)}
-            </h3>
-            <div className="text-zinc-400 text-sm">
-              Module en cours de développement...
+        {/* VISITES TAB */}
+        {activeTab === 'visites' && (
+          <div className="space-y-4">
+            {/* Évolution Temporelle */}
+            <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
+              <h3 className="text-sm font-medium text-white mb-4">Évolution des Visites (6 mois)</h3>
+              <div className="w-full h-[250px]">
+                <Line
+                  data={{
+                    labels: (() => {
+                      const monthly: { [key: string]: number } = {}
+                      visitesData.forEach((item: any) => {
+                        const month = item['Mois']
+                        if (month) {
+                          const nombre = parseInt(item['Nombre'] || 0)
+                          monthly[month] = (monthly[month] || 0) + nombre
+                        }
+                      })
+                      return Object.keys(monthly).sort().slice(-6).map(m => {
+                        const [year, monthNum] = m.split('-')
+                        const monthNames = ['Jan', 'Fév', 'Mar', 'Avr', 'Mai', 'Jun', 'Jul', 'Aoû', 'Sep', 'Oct', 'Nov', 'Déc']
+                        return monthNames[parseInt(monthNum) - 1]
+                      })
+                    })(),
+                    datasets: [{
+                      label: 'Visiteurs',
+                      data: (() => {
+                        const monthly: { [key: string]: number } = {}
+                        visitesData.forEach((item: any) => {
+                          const month = item['Mois']
+                          if (month) {
+                            const nombre = parseInt(item['Nombre'] || 0)
+                            monthly[month] = (monthly[month] || 0) + nombre
+                          }
+                        })
+                        return Object.entries(monthly).sort().slice(-6).map(([, count]) => count)
+                      })(),
+                      borderColor: '#8B5CF6',
+                      backgroundColor: 'rgba(139, 92, 246, 0.1)',
+                      fill: true,
+                      tension: 0.4,
+                      borderWidth: 2,
+                      pointBackgroundColor: '#0A0A0A',
+                      pointBorderColor: '#8B5CF6',
+                      pointBorderWidth: 2,
+                      pointRadius: 4,
+                      pointHoverRadius: 6,
+                    }]
+                  }}
+                  options={chartOptions}
+                />
+              </div>
+            </div>
+
+            {/* Graphiques KPI Style Google Forms */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {/* Par Type */}
+              <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
+                <h3 className="text-sm font-medium text-white mb-4">Répartition par Type</h3>
+                <div className="h-[200px]">
+                  <Doughnut
+                    data={{
+                      labels: ['Touristes', 'Stagiaires'],
+                      datasets: [{
+                        data: [
+                          visitesData.filter(v => v['Type'] === 'Touristes').reduce((sum, v) => sum + parseInt(v['Nombre'] || 0), 0),
+                          visitesData.filter(v => v['Type'] === 'Stagiaires').reduce((sum, v) => sum + parseInt(v['Nombre'] || 0), 0)
+                        ],
+                        backgroundColor: ['#4285F4', '#FBBC04'],
+                        borderWidth: 0,
+                      }]
+                    }}
+                    options={{
+                      responsive: true,
+                      maintainAspectRatio: false,
+                      plugins: {
+                        legend: { display: true, position: 'bottom', labels: { color: '#a1a1aa', font: { size: 10 } } },
+                        tooltip: { backgroundColor: '#0A0A0A', titleColor: '#ffffff', bodyColor: '#a1a1aa' }
+                      }
+                    }}
+                  />
+                </div>
+              </div>
+
+              {/* Par Groupe */}
+              <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
+                <h3 className="text-sm font-medium text-white mb-4">Répartition par Groupe</h3>
+                <div className="h-[200px]">
+                  <Bar
+                    data={{
+                      labels: ['International', 'National', 'Universitaires', 'Chercheurs'],
+                      datasets: [{
+                        label: 'Visiteurs',
+                        data: [
+                          visitesData.filter(v => v['Groupe'] === 'International').reduce((sum, v) => sum + parseInt(v['Nombre'] || 0), 0),
+                          visitesData.filter(v => v['Groupe'] === 'National').reduce((sum, v) => sum + parseInt(v['Nombre'] || 0), 0),
+                          visitesData.filter(v => v['Groupe'] === 'Universitaires').reduce((sum, v) => sum + parseInt(v['Nombre'] || 0), 0),
+                          visitesData.filter(v => v['Groupe'] === 'Chercheurs').reduce((sum, v) => sum + parseInt(v['Nombre'] || 0), 0)
+                        ],
+                        backgroundColor: ['#4285F4', '#34A853', '#FBBC04', '#EA4335'],
+                        borderWidth: 0,
+                      }]
+                    }}
+                    options={{
+                      responsive: true,
+                      maintainAspectRatio: false,
+                      plugins: {
+                        legend: { display: false },
+                        tooltip: { backgroundColor: '#0A0A0A', titleColor: '#ffffff', bodyColor: '#a1a1aa' }
+                      },
+                      scales: {
+                        x: { grid: { color: 'rgba(255, 255, 255, 0.03)' }, ticks: { color: '#71717a', font: { size: 10 } } },
+                        y: { grid: { color: 'rgba(255, 255, 255, 0.03)' }, ticks: { color: '#71717a', font: { size: 10 } } }
+                      }
+                    }}
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* Table */}
+            <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
+              <div className="flex items-center justify-between mb-4">
+                <div>
+                  <h3 className="text-sm font-medium text-white">Visites & Stages</h3>
+                  <div className="text-zinc-400 text-sm mt-1">
+                    Total: {visitesData.reduce((sum, v) => sum + parseInt(v['Nombre'] || 0), 0)} visiteurs
+                  </div>
+                </div>
+                <ExportButton data={visitesData} filename="Visites_Stages" title="Visites & Stages - Virunga" />
+              </div>
+              <div className="mt-4 max-h-[400px] overflow-y-auto">
+                <table className="w-full text-xs">
+                  <thead className="bg-surfaceHighlight sticky top-0">
+                    <tr className="text-left text-zinc-500">
+                      <th className="p-2">Date</th>
+                      <th className="p-2">Type</th>
+                      <th className="p-2">Groupe</th>
+                      <th className="p-2">Nombre</th>
+                      <th className="p-2">Durée</th>
+                      <th className="p-2">Secteur</th>
+                    </tr>
+                  </thead>
+                  <tbody className="text-zinc-300">
+                    {visitesData.map((item, i) => (
+                      <tr key={i} className="border-t border-border hover:bg-surfaceHighlight/30">
+                        <td className="p-2">{item['Date']}</td>
+                        <td className="p-2">
+                          <span className={`px-2 py-0.5 rounded text-[10px] ${
+                            item['Type'] === 'Touristes' ? 'bg-blue-500/20 text-blue-400' : 'bg-yellow-500/20 text-yellow-400'
+                          }`}>
+                            {item['Type']}
+                          </span>
+                        </td>
+                        <td className="p-2">{item['Groupe']}</td>
+                        <td className="p-2 font-mono">{item['Nombre']}</td>
+                        <td className="p-2">{item['Durée']}</td>
+                        <td className="p-2">{item['Secteur']}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* PRESSE TAB */}
+        {activeTab === 'presse' && (
+          <div className="space-y-4">
+            {/* Évolution Temporelle */}
+            <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
+              <h3 className="text-sm font-medium text-white mb-4">Évolution de la Couverture Presse (6 mois)</h3>
+              <div className="w-full h-[250px]">
+                <Line
+                  data={{
+                    labels: (() => {
+                      const monthly: { [key: string]: number } = {}
+                      presseData.forEach((item: any) => {
+                        const month = item['Mois']
+                        if (month) monthly[month] = (monthly[month] || 0) + 1
+                      })
+                      return Object.keys(monthly).sort().slice(-6).map(m => {
+                        const [year, monthNum] = m.split('-')
+                        const monthNames = ['Jan', 'Fév', 'Mar', 'Avr', 'Mai', 'Jun', 'Jul', 'Aoû', 'Sep', 'Oct', 'Nov', 'Déc']
+                        return monthNames[parseInt(monthNum) - 1]
+                      })
+                    })(),
+                    datasets: [{
+                      label: 'Articles',
+                      data: (() => {
+                        const monthly: { [key: string]: number } = {}
+                        presseData.forEach((item: any) => {
+                          const month = item['Mois']
+                          if (month) monthly[month] = (monthly[month] || 0) + 1
+                        })
+                        return Object.entries(monthly).sort().slice(-6).map(([, count]) => count)
+                      })(),
+                      borderColor: '#EA4335',
+                      backgroundColor: 'rgba(234, 67, 53, 0.1)',
+                      fill: true,
+                      tension: 0.4,
+                      borderWidth: 2,
+                      pointBackgroundColor: '#0A0A0A',
+                      pointBorderColor: '#EA4335',
+                      pointBorderWidth: 2,
+                      pointRadius: 4,
+                      pointHoverRadius: 6,
+                    }]
+                  }}
+                  options={chartOptions}
+                />
+              </div>
+            </div>
+
+            {/* Graphiques KPI Style Google Forms */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {/* Par Sentiment */}
+              <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
+                <h3 className="text-sm font-medium text-white mb-4">Répartition par Sentiment</h3>
+                <div className="h-[200px]">
+                  <Doughnut
+                    data={{
+                      labels: ['Positif', 'Neutre'],
+                      datasets: [{
+                        data: [
+                          presseData.filter(p => p['Sentiment'] === 'Positif').length,
+                          presseData.filter(p => p['Sentiment'] === 'Neutre').length
+                        ],
+                        backgroundColor: ['#34A853', '#FBBC04'],
+                        borderWidth: 0,
+                      }]
+                    }}
+                    options={{
+                      responsive: true,
+                      maintainAspectRatio: false,
+                      plugins: {
+                        legend: { display: true, position: 'bottom', labels: { color: '#a1a1aa', font: { size: 10 } } },
+                        tooltip: { backgroundColor: '#0A0A0A', titleColor: '#ffffff', bodyColor: '#a1a1aa' }
+                      }
+                    }}
+                  />
+                </div>
+              </div>
+
+              {/* Par Portée */}
+              <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
+                <h3 className="text-sm font-medium text-white mb-4">Répartition par Portée</h3>
+                <div className="h-[200px]">
+                  <Bar
+                    data={{
+                      labels: ['International', 'National', 'Local'],
+                      datasets: [{
+                        label: 'Articles',
+                        data: [
+                          presseData.filter(p => p['Portée'] === 'International').length,
+                          presseData.filter(p => p['Portée'] === 'National').length,
+                          presseData.filter(p => p['Portée'] === 'Local').length
+                        ],
+                        backgroundColor: ['#4285F4', '#34A853', '#FBBC04'],
+                        borderWidth: 0,
+                      }]
+                    }}
+                    options={{
+                      responsive: true,
+                      maintainAspectRatio: false,
+                      plugins: {
+                        legend: { display: false },
+                        tooltip: { backgroundColor: '#0A0A0A', titleColor: '#ffffff', bodyColor: '#a1a1aa' }
+                      },
+                      scales: {
+                        x: { grid: { color: 'rgba(255, 255, 255, 0.03)' }, ticks: { color: '#71717a', font: { size: 10 } } },
+                        y: { grid: { color: 'rgba(255, 255, 255, 0.03)' }, ticks: { color: '#71717a', font: { size: 10 } } }
+                      }
+                    }}
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* Table */}
+            <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
+              <div className="flex items-center justify-between mb-4">
+                <div>
+                  <h3 className="text-sm font-medium text-white">Revue de Presse</h3>
+                  <div className="text-zinc-400 text-sm mt-1">Total: {presseData.length} articles</div>
+                </div>
+                <ExportButton data={presseData} filename="Revue_Presse" title="Revue de Presse - Virunga" />
+              </div>
+              <div className="mt-4 max-h-[400px] overflow-y-auto">
+                <table className="w-full text-xs">
+                  <thead className="bg-surfaceHighlight sticky top-0">
+                    <tr className="text-left text-zinc-500">
+                      <th className="p-2">Date</th>
+                      <th className="p-2">Titre</th>
+                      <th className="p-2">Source</th>
+                      <th className="p-2">Type</th>
+                      <th className="p-2">Sentiment</th>
+                      <th className="p-2">Portée</th>
+                    </tr>
+                  </thead>
+                  <tbody className="text-zinc-300">
+                    {presseData.map((item, i) => (
+                      <tr key={i} className="border-t border-border hover:bg-surfaceHighlight/30">
+                        <td className="p-2">{item['Date']}</td>
+                        <td className="p-2">{item['Titre']}</td>
+                        <td className="p-2">{item['Source']}</td>
+                        <td className="p-2">
+                          <span className="px-2 py-0.5 rounded text-[10px] bg-purple-500/20 text-purple-400">
+                            {item['Type']}
+                          </span>
+                        </td>
+                        <td className="p-2">
+                          <span className={`px-2 py-0.5 rounded text-[10px] ${
+                            item['Sentiment'] === 'Positif' ? 'bg-green-500/20 text-green-400' : 'bg-yellow-500/20 text-yellow-400'
+                          }`}>
+                            {item['Sentiment']}
+                          </span>
+                        </td>
+                        <td className="p-2">{item['Portée']}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* TERRAINS TAB */}
+        {activeTab === 'terrains' && (
+          <div className="space-y-4">
+            {/* Évolution Temporelle */}
+            <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
+              <h3 className="text-sm font-medium text-white mb-4">Évolution des Collectes (6 mois)</h3>
+              <div className="w-full h-[250px]">
+                <Line
+                  data={{
+                    labels: (() => {
+                      const monthly: { [key: string]: number } = {}
+                      terrainsData.forEach((item: any) => {
+                        const month = item['Mois']
+                        if (month) {
+                          const participants = parseInt(item['Participants'] || 0)
+                          monthly[month] = (monthly[month] || 0) + participants
+                        }
+                      })
+                      return Object.keys(monthly).sort().slice(-6).map(m => {
+                        const [year, monthNum] = m.split('-')
+                        const monthNames = ['Jan', 'Fév', 'Mar', 'Avr', 'Mai', 'Jun', 'Jul', 'Aoû', 'Sep', 'Oct', 'Nov', 'Déc']
+                        return monthNames[parseInt(monthNum) - 1]
+                      })
+                    })(),
+                    datasets: [{
+                      label: 'Participants',
+                      data: (() => {
+                        const monthly: { [key: string]: number } = {}
+                        terrainsData.forEach((item: any) => {
+                          const month = item['Mois']
+                          if (month) {
+                            const participants = parseInt(item['Participants'] || 0)
+                            monthly[month] = (monthly[month] || 0) + participants
+                          }
+                        })
+                        return Object.entries(monthly).sort().slice(-6).map(([, count]) => count)
+                      })(),
+                      borderColor: '#FBBC04',
+                      backgroundColor: 'rgba(251, 188, 4, 0.1)',
+                      fill: true,
+                      tension: 0.4,
+                      borderWidth: 2,
+                      pointBackgroundColor: '#0A0A0A',
+                      pointBorderColor: '#FBBC04',
+                      pointBorderWidth: 2,
+                      pointRadius: 4,
+                      pointHoverRadius: 6,
+                    }]
+                  }}
+                  options={chartOptions}
+                />
+              </div>
+            </div>
+
+            {/* Graphiques KPI Style Google Forms */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {/* Par Type */}
+              <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
+                <h3 className="text-sm font-medium text-white mb-4">Répartition par Type</h3>
+                <div className="h-[200px]">
+                  <Doughnut
+                    data={{
+                      labels: ['Enquête', 'Focus Group', 'Interview'],
+                      datasets: [{
+                        data: [
+                          terrainsData.filter(t => t['Type'] === 'Enquête').length,
+                          terrainsData.filter(t => t['Type'] === 'Focus Group').length,
+                          terrainsData.filter(t => t['Type'] === 'Interview').length
+                        ],
+                        backgroundColor: ['#4285F4', '#34A853', '#EA4335'],
+                        borderWidth: 0,
+                      }]
+                    }}
+                    options={{
+                      responsive: true,
+                      maintainAspectRatio: false,
+                      plugins: {
+                        legend: { display: true, position: 'bottom', labels: { color: '#a1a1aa', font: { size: 10 } } },
+                        tooltip: { backgroundColor: '#0A0A0A', titleColor: '#ffffff', bodyColor: '#a1a1aa' }
+                      }
+                    }}
+                  />
+                </div>
+              </div>
+
+              {/* Par Thème */}
+              <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
+                <h3 className="text-sm font-medium text-white mb-4">Répartition par Thème</h3>
+                <div className="h-[200px]">
+                  <Bar
+                    data={{
+                      labels: ['Agriculture', 'Éducation', 'Conservation', 'Santé', 'Tourisme'],
+                      datasets: [{
+                        label: 'Collectes',
+                        data: [
+                          terrainsData.filter(t => t['Thème'] === 'Agriculture').length,
+                          terrainsData.filter(t => t['Thème'] === 'Éducation').length,
+                          terrainsData.filter(t => t['Thème'] === 'Conservation').length,
+                          terrainsData.filter(t => t['Thème'] === 'Santé').length,
+                          terrainsData.filter(t => t['Thème'] === 'Tourisme').length
+                        ],
+                        backgroundColor: ['#34A853', '#4285F4', '#FBBC04', '#EA4335', '#8B5CF6'],
+                        borderWidth: 0,
+                      }]
+                    }}
+                    options={{
+                      responsive: true,
+                      maintainAspectRatio: false,
+                      plugins: {
+                        legend: { display: false },
+                        tooltip: { backgroundColor: '#0A0A0A', titleColor: '#ffffff', bodyColor: '#a1a1aa' }
+                      },
+                      scales: {
+                        x: { grid: { color: 'rgba(255, 255, 255, 0.03)' }, ticks: { color: '#71717a', font: { size: 10 } } },
+                        y: { grid: { color: 'rgba(255, 255, 255, 0.03)' }, ticks: { color: '#71717a', font: { size: 10 } } }
+                      }
+                    }}
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* Table */}
+            <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
+              <div className="flex items-center justify-between mb-4">
+                <div>
+                  <h3 className="text-sm font-medium text-white">BD Terrains</h3>
+                  <div className="text-zinc-400 text-sm mt-1">
+                    Total: {terrainsData.reduce((sum, t) => sum + parseInt(t['Participants'] || 0), 0)} participants
+                  </div>
+                </div>
+                <ExportButton data={terrainsData} filename="BD_Terrains" title="BD Terrains - Virunga" />
+              </div>
+              <div className="mt-4 max-h-[400px] overflow-y-auto">
+                <table className="w-full text-xs">
+                  <thead className="bg-surfaceHighlight sticky top-0">
+                    <tr className="text-left text-zinc-500">
+                      <th className="p-2">Date</th>
+                      <th className="p-2">Type</th>
+                      <th className="p-2">Thème</th>
+                      <th className="p-2">Secteur</th>
+                      <th className="p-2">Participants</th>
+                      <th className="p-2">Satisfaction</th>
+                    </tr>
+                  </thead>
+                  <tbody className="text-zinc-300">
+                    {terrainsData.map((item, i) => (
+                      <tr key={i} className="border-t border-border hover:bg-surfaceHighlight/30">
+                        <td className="p-2">{item['Date']}</td>
+                        <td className="p-2">
+                          <span className={`px-2 py-0.5 rounded text-[10px] ${
+                            item['Type'] === 'Enquête' ? 'bg-blue-500/20 text-blue-400' :
+                            item['Type'] === 'Focus Group' ? 'bg-green-500/20 text-green-400' :
+                            'bg-red-500/20 text-red-400'
+                          }`}>
+                            {item['Type']}
+                          </span>
+                        </td>
+                        <td className="p-2">{item['Thème']}</td>
+                        <td className="p-2">{item['Secteur']}</td>
+                        <td className="p-2 font-mono">{item['Participants']}</td>
+                        <td className="p-2">
+                          <span className="px-2 py-0.5 rounded text-[10px] bg-yellow-500/20 text-yellow-400">
+                            ⭐ {item['Satisfaction']}
+                          </span>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             </div>
           </div>
         )}
