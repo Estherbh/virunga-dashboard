@@ -3,6 +3,13 @@ import { NextRequest, NextResponse } from 'next/server'
 // Mot de passe unique pour tous les utilisateurs
 const MASTER_PASSWORD = 'owner&12'
 
+// Définition des rôles basés sur les emails
+const ROLE_MAPPING: { [key: string]: 'owner' | 'admin' | 'viewer' } = {
+  'owner@virunga.org': 'owner',
+  'admin@virunga.org': 'admin',
+  // Par défaut, tous les autres sont viewers
+}
+
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json()
@@ -26,13 +33,16 @@ export async function POST(request: NextRequest) {
     // Extraire le nom depuis l'email
     const nom = email.split('@')[0].charAt(0).toUpperCase() + email.split('@')[0].slice(1)
 
+    // Déterminer le rôle
+    const role = ROLE_MAPPING[email.toLowerCase()] || 'viewer'
+
     // Authentification réussie
     return NextResponse.json({
       success: true,
       user: {
         email: email,
         nom: nom,
-        role: 'user'
+        role: role
       }
     })
   } catch (error) {

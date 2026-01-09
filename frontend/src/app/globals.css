@@ -2,13 +2,18 @@
 @tailwind components;
 @tailwind utilities;
 
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
 :root {
+  color-scheme: dark;
   --background: #050505;
   --foreground: #ffffff;
   --surface: #0A0A0A;
+  --surfaceHighlight: #121212;
   --border: #1F1F1F;
   --accent: #3B82F6;
-  --virunga-orange: #FF8B3D;
+  --virunga-orange: #EF7D00;
+  --virunga-green: #00A87D;
 }
 
 * {
@@ -20,23 +25,38 @@
 html,
 body {
   min-height: 100vh;
-  color: var(--foreground);
-  background: var(--background);
+  color: #a1a1aa;
+  background: #050505;
+  font-family: 'Inter', sans-serif;
 }
 
 @layer base {
   * {
-    @apply border-[#1F1F1F];
+    @apply border-border;
   }
-  
+
   body {
-    @apply bg-[#050505] text-white antialiased;
+    @apply bg-bg text-zinc-400 antialiased text-sm;
   }
 }
 
 @layer utilities {
   .text-balance {
     text-wrap: balance;
+  }
+
+  /* Custom noise texture */
+  .bg-noise {
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.03'/%3E%3C/svg%3E");
+  }
+
+  /* Hide scrollbar but keep functionality */
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
   }
 }
 
@@ -67,6 +87,28 @@ body {
 
 /* Sélection */
 ::selection {
-  background: var(--accent);
+  background: rgba(255, 255, 255, 0.2);
   color: white;
+}
+
+/* Autofill styling for dark mode */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+input:-webkit-autofill:active {
+  -webkit-box-shadow: 0 0 0 30px #0A0A0A inset !important;
+  -webkit-text-fill-color: white !important;
+  transition: background-color 5000s ease-in-out 0s;
+}
+
+/* Subtle animations */
+.hover-trigger .hover-target {
+  opacity: 0;
+  transform: translateX(-5px);
+  transition: all 0.2s ease;
+}
+
+.hover-trigger:hover .hover-target {
+  opacity: 1;
+  transform: translateX(0);
 }

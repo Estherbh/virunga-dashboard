@@ -26,6 +26,8 @@ export default function LoginPage() {
       if (response.ok && data.success) {
         // Sauvegarder l'utilisateur dans localStorage
         localStorage.setItem('virunga_user', JSON.stringify(data.user))
+        localStorage.setItem('userName', data.user.nom)
+        localStorage.setItem('userRole', data.user.role)
         window.location.href = '/dashboard'
       } else {
         setError(data.message || 'Email ou mot de passe incorrect')
