@@ -38,6 +38,7 @@ export default function Sidebar({ activeTab, onTabChange, userName = 'Utilisateu
   const navItems: NavItem[] = [
     { id: 'dashboard', label: 'Vue Générale', icon: LayoutGrid, group: 'workspace' },
     { id: 'activites', label: 'Activités Terrain', icon: Radar, group: 'data' },
+    { id: 'contenu-media', label: 'Contenu Média', icon: CalendarDays, group: 'data' },
     { id: 'visites', label: 'Visites & Stages', icon: Users, group: 'data' },
     { id: 'presse', label: 'Revue de Presse', icon: Newspaper, group: 'data' },
     { id: 'newsletter', label: 'Newsletter', icon: FileText, group: 'data' },

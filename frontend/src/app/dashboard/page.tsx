@@ -52,7 +52,7 @@ interface Stats {
   terrains: number
 }
 
-type TabType = 'dashboard' | 'activites' | 'terrains' | 'visites' | 'presse' | 'newsletter' | 'limites' | 'ora'
+type TabType = 'dashboard' | 'activites' | 'contenu-media' | 'terrains' | 'visites' | 'presse' | 'newsletter' | 'limites' | 'ora'
 
 export default function DashboardPage() {
   const [activeTab, setActiveTab] = useState<TabType>('dashboard')
@@ -62,6 +62,7 @@ export default function DashboardPage() {
   const [visitesData, setVisitesData] = useState<any[]>([])
   const [presseData, setPresseData] = useState<any[]>([])
   const [newsletterCampaigns, setNewsletterCampaigns] = useState<any[]>([])
+  const [contenuMediaData, setContenuMediaData] = useState<any[]>([])
   const [limitesData, setLimitesData] = useState<any[]>([])
   const [loading, setLoading] = useState(true)
   const [userName, setUserName] = useState('Emmanuel M.')
@@ -166,15 +167,45 @@ export default function DashboardPage() {
         })
       }
 
-      // Activités - Données de démo
+      // Activités - Données de démo (6 mois de données)
       if (activitesRes?.ok) {
         const data = await activitesRes.json()
         setActivitesData(data.data || [])
       } else {
         setActivitesData([
-          { 'Date': '2025-01-05', "Type d'activité": 'Sensibilisation', 'Secteur': 'Mikeno', 'Organisateur': 'PNVi', 'Nombre hommes': '45', 'Nombre femmes': '38', 'Nombre enfants': '22' },
-          { 'Date': '2025-01-04', "Type d'activité": 'Formation', 'Secteur': 'Nyiragongo', 'Organisateur': 'WWF', 'Nombre hommes': '28', 'Nombre femmes': '32', 'Nombre enfants': '15' },
-          { 'Date': '2025-01-03', "Type d'activité": 'Patrouille', 'Secteur': 'Tongo', 'Organisateur': 'PNVi', 'Nombre hommes': '15', 'Nombre femmes': '8', 'Nombre enfants': '0' },
+          // Janvier 2025
+          { 'Date': '2025-01-15', 'Mois': '2025-01', "Type d'activité": 'Sensibilisation', 'Secteur': 'Mikeno', 'Organisateur': 'PNVi', 'Nombre hommes': '45', 'Nombre femmes': '38', 'Nombre enfants': '22' },
+          { 'Date': '2025-01-12', 'Mois': '2025-01', "Type d'activité": 'Formation', 'Secteur': 'Nyiragongo', 'Organisateur': 'WWF', 'Nombre hommes': '28', 'Nombre femmes': '32', 'Nombre enfants': '15' },
+          { 'Date': '2025-01-08', 'Mois': '2025-01', "Type d'activité": 'Patrouille', 'Secteur': 'Tongo', 'Organisateur': 'PNVi', 'Nombre hommes': '15', 'Nombre femmes': '8', 'Nombre enfants': '0' },
+          { 'Date': '2025-01-05', 'Mois': '2025-01', "Type d'activité": 'Reboisement', 'Secteur': 'Mikeno', 'Organisateur': 'PNVi', 'Nombre hommes': '52', 'Nombre femmes': '48', 'Nombre enfants': '30' },
+
+          // Décembre 2024
+          { 'Date': '2024-12-20', 'Mois': '2024-12', "Type d'activité": 'Sensibilisation', 'Secteur': 'Djomba', 'Organisateur': 'PNVi', 'Nombre hommes': '35', 'Nombre femmes': '42', 'Nombre enfants': '18' },
+          { 'Date': '2024-12-15', 'Mois': '2024-12', "Type d'activité": 'Formation', 'Secteur': 'Bukima', 'Organisateur': 'WWF', 'Nombre hommes': '20', 'Nombre femmes': '25', 'Nombre enfants': '10' },
+          { 'Date': '2024-12-10', 'Mois': '2024-12', "Type d'activité": 'Distribution', 'Secteur': 'Nyiragongo', 'Organisateur': 'PNVi', 'Nombre hommes': '60', 'Nombre femmes': '70', 'Nombre enfants': '45' },
+          { 'Date': '2024-12-05', 'Mois': '2024-12', "Type d'activité": 'Réunion', 'Secteur': 'Tongo', 'Organisateur': 'PNVi', 'Nombre hommes': '30', 'Nombre femmes': '28', 'Nombre enfants': '5' },
+
+          // Novembre 2024
+          { 'Date': '2024-11-25', 'Mois': '2024-11', "Type d'activité": 'Sensibilisation', 'Secteur': 'Mikeno', 'Organisateur': 'PNVi', 'Nombre hommes': '40', 'Nombre femmes': '35', 'Nombre enfants': '20' },
+          { 'Date': '2024-11-18', 'Mois': '2024-11', "Type d'activité": 'Formation', 'Secteur': 'Bukima', 'Organisateur': 'ICCN', 'Nombre hommes': '25', 'Nombre femmes': '30', 'Nombre enfants': '12' },
+          { 'Date': '2024-11-10', 'Mois': '2024-11', "Type d'activité": 'Patrouille', 'Secteur': 'Djomba', 'Organisateur': 'PNVi', 'Nombre hommes': '12', 'Nombre femmes': '8', 'Nombre enfants': '0' },
+
+          // Octobre 2024
+          { 'Date': '2024-10-22', 'Mois': '2024-10', "Type d'activité": 'Reboisement', 'Secteur': 'Nyiragongo', 'Organisateur': 'PNVi', 'Nombre hommes': '55', 'Nombre femmes': '50', 'Nombre enfants': '35' },
+          { 'Date': '2024-10-15', 'Mois': '2024-10', "Type d'activité": 'Sensibilisation', 'Secteur': 'Tongo', 'Organisateur': 'WWF', 'Nombre hommes': '38', 'Nombre femmes': '40', 'Nombre enfants': '22' },
+          { 'Date': '2024-10-08', 'Mois': '2024-10', "Type d'activité": 'Formation', 'Secteur': 'Mikeno', 'Organisateur': 'PNVi', 'Nombre hommes': '22', 'Nombre femmes': '28', 'Nombre enfants': '15' },
+          { 'Date': '2024-10-03', 'Mois': '2024-10', "Type d'activité": 'Distribution', 'Secteur': 'Bukima', 'Organisateur': 'PNVi', 'Nombre hommes': '48', 'Nombre femmes': '52', 'Nombre enfants': '28' },
+
+          // Septembre 2024
+          { 'Date': '2024-09-20', 'Mois': '2024-09', "Type d'activité": 'Sensibilisation', 'Secteur': 'Djomba', 'Organisateur': 'PNVi', 'Nombre hommes': '42', 'Nombre femmes': '38', 'Nombre enfants': '25' },
+          { 'Date': '2024-09-12', 'Mois': '2024-09', "Type d'activité": 'Réunion', 'Secteur': 'Nyiragongo', 'Organisateur': 'ICCN', 'Nombre hommes': '35', 'Nombre femmes': '30', 'Nombre enfants': '8' },
+          { 'Date': '2024-09-05', 'Mois': '2024-09', "Type d'activité": 'Patrouille', 'Secteur': 'Tongo', 'Organisateur': 'PNVi', 'Nombre hommes': '18', 'Nombre femmes': '10', 'Nombre enfants': '0' },
+
+          // Août 2024
+          { 'Date': '2024-08-25', 'Mois': '2024-08', "Type d'activité": 'Formation', 'Secteur': 'Mikeno', 'Organisateur': 'WWF', 'Nombre hommes': '30', 'Nombre femmes': '35', 'Nombre enfants': '18' },
+          { 'Date': '2024-08-18', 'Mois': '2024-08', "Type d'activité": 'Sensibilisation', 'Secteur': 'Bukima', 'Organisateur': 'PNVi', 'Nombre hommes': '45', 'Nombre femmes': '42', 'Nombre enfants': '20' },
+          { 'Date': '2024-08-10', 'Mois': '2024-08', "Type d'activité": 'Reboisement', 'Secteur': 'Djomba', 'Organisateur': 'PNVi', 'Nombre hommes': '50', 'Nombre femmes': '48', 'Nombre enfants': '32' },
+          { 'Date': '2024-08-03', 'Mois': '2024-08', "Type d'activité": 'Distribution', 'Secteur': 'Nyiragongo', 'Organisateur': 'PNVi', 'Nombre hommes': '40', 'Nombre femmes': '45', 'Nombre enfants': '25' },
         ])
       }
 
@@ -201,6 +232,51 @@ export default function DashboardPage() {
         { id: 1, titre: 'Newsletter Décembre 2024', theme: 'Conservation', sent_at: '2024-12-15', total_recipients: 245, opens: 189, clicks: 67 },
         { id: 2, titre: 'Newsletter Novembre 2024', theme: 'Communauté', sent_at: '2024-11-15', total_recipients: 238, opens: 175, clicks: 54 },
         { id: 3, titre: 'Newsletter Octobre 2024', theme: 'Tourisme', sent_at: '2024-10-15', total_recipients: 230, opens: 168, clicks: 49 },
+      ])
+
+      // Mock contenu media data (6 mois)
+      setContenuMediaData([
+        // Janvier 2025
+        { 'Date': '2025-01-18', 'Mois': '2025-01', 'Type': 'Video', 'Titre': 'Patrouille Mikeno', 'Secteur': 'Mikeno', 'Statut': 'Publié', 'Vues': '1245' },
+        { 'Date': '2025-01-10', 'Mois': '2025-01', 'Type': 'Photo', 'Titre': 'Formation Rangers', 'Secteur': 'Nyiragongo', 'Statut': 'Publié', 'Vues': '856' },
+        { 'Date': '2025-01-05', 'Mois': '2025-01', 'Type': 'Article', 'Titre': 'Reboisement Communautaire', 'Secteur': 'Djomba', 'Statut': 'En cours', 'Vues': '0' },
+
+        // Décembre 2024
+        { 'Date': '2024-12-22', 'Mois': '2024-12', 'Type': 'Video', 'Titre': 'Gorilles de Montagne', 'Secteur': 'Bukima', 'Statut': 'Publié', 'Vues': '3245' },
+        { 'Date': '2024-12-15', 'Mois': '2024-12', 'Type': 'Photo', 'Titre': 'Sensibilisation Écoles', 'Secteur': 'Tongo', 'Statut': 'Publié', 'Vues': '1102' },
+        { 'Date': '2024-12-08', 'Mois': '2024-12', 'Type': 'Article', 'Titre': 'Protection Biodiversité', 'Secteur': 'Mikeno', 'Statut': 'Publié', 'Vues': '2145' },
+
+        // Novembre 2024
+        { 'Date': '2024-11-25', 'Mois': '2024-11', 'Type': 'Video', 'Titre': 'Volcan Nyiragongo', 'Secteur': 'Nyiragongo', 'Statut': 'Publié', 'Vues': '4532' },
+        { 'Date': '2024-11-18', 'Mois': '2024-11', 'Type': 'Photo', 'Titre': 'Tourisme Durable', 'Secteur': 'Djomba', 'Statut': 'Publié', 'Vues': '1876' },
+        { 'Date': '2024-11-10', 'Mois': '2024-11', 'Type': 'Article', 'Titre': 'Partenariat Local', 'Secteur': 'Bukima', 'Statut': 'Publié', 'Vues': '945' },
+
+        // Octobre 2024
+        { 'Date': '2024-10-20', 'Mois': '2024-10', 'Type': 'Video', 'Titre': 'Conservation Faune', 'Secteur': 'Mikeno', 'Statut': 'Publié', 'Vues': '2876' },
+        { 'Date': '2024-10-12', 'Mois': '2024-10', 'Type': 'Photo', 'Titre': 'Réunion Communauté', 'Secteur': 'Tongo', 'Statut': 'Publié', 'Vues': '1234' },
+        { 'Date': '2024-10-05', 'Mois': '2024-10', 'Type': 'Article', 'Titre': 'Éducation Environnement', 'Secteur': 'Nyiragongo', 'Statut': 'Publié', 'Vues': '1567' },
+
+        // Septembre 2024
+        { 'Date': '2024-09-22', 'Mois': '2024-09', 'Type': 'Video', 'Titre': 'Projet Apiculture', 'Secteur': 'Djomba', 'Statut': 'Publié', 'Vues': '1987' },
+        { 'Date': '2024-09-15', 'Mois': '2024-09', 'Type': 'Photo', 'Titre': 'Récolte Miel', 'Secteur': 'Bukima', 'Statut': 'Publié', 'Vues': '1432' },
+        { 'Date': '2024-09-08', 'Mois': '2024-09', 'Type': 'Article', 'Titre': 'Agriculture Durable', 'Secteur': 'Mikeno', 'Statut': 'Publié', 'Vues': '1098' },
+
+        // Août 2024
+        { 'Date': '2024-08-25', 'Mois': '2024-08', 'Type': 'Video', 'Titre': 'Inauguration Centre', 'Secteur': 'Tongo', 'Statut': 'Publié', 'Vues': '3456' },
+        { 'Date': '2024-08-18', 'Mois': '2024-08', 'Type': 'Photo', 'Titre': 'Formation Femmes', 'Secteur': 'Nyiragongo', 'Statut': 'Publié', 'Vues': '2145' },
+        { 'Date': '2024-08-10', 'Mois': '2024-08', 'Type': 'Article', 'Titre': 'Impact Communautaire', 'Secteur': 'Djomba', 'Statut': 'Publié', 'Vues': '1876' },
+      ])
+
+      // Mock limites GPS data
+      setLimitesData([
+        { 'Wpt_Id': 'BP001', 'Site': 'Mikeno', 'Secteur': 'Sud', 'Catégorie': 'Borne Primaire', 'Latitude': '-1.4589', 'Longitude': '29.4532', 'Date': '2024-01-15' },
+        { 'Wpt_Id': 'BP002', 'Site': 'Nyiragongo', 'Secteur': 'Centre', 'Catégorie': 'Borne Primaire', 'Latitude': '-1.5208', 'Longitude': '29.2500', 'Date': '2024-01-20' },
+        { 'Wpt_Id': 'BP003', 'Site': 'Bukima', 'Secteur': 'Nord', 'Catégorie': 'Borne Primaire', 'Latitude': '-1.3500', 'Longitude': '29.5000', 'Date': '2024-02-10' },
+        { 'Wpt_Id': 'BP004', 'Site': 'Djomba', 'Secteur': 'Nord-Ouest', 'Catégorie': 'Borne Primaire', 'Latitude': '-1.3200', 'Longitude': '29.3800', 'Date': '2024-02-15' },
+        { 'Wpt_Id': 'BP005', 'Site': 'Tongo', 'Secteur': 'Est', 'Catégorie': 'Borne Primaire', 'Latitude': '-1.4800', 'Longitude': '29.5800', 'Date': '2024-03-05' },
+        { 'Wpt_Id': 'BS001', 'Site': 'Mikeno', 'Secteur': 'Sud', 'Catégorie': 'Borne Secondaire', 'Latitude': '-1.4700', 'Longitude': '29.4650', 'Date': '2024-03-12' },
+        { 'Wpt_Id': 'BS002', 'Site': 'Nyiragongo', 'Secteur': 'Centre', 'Catégorie': 'Borne Secondaire', 'Latitude': '-1.5300', 'Longitude': '29.2650', 'Date': '2024-03-18' },
+        { 'Wpt_Id': 'BS003', 'Site': 'Bukima', 'Secteur': 'Nord', 'Catégorie': 'Borne Secondaire', 'Latitude': '-1.3600', 'Longitude': '29.5100', 'Date': '2024-04-05' },
       ])
     } catch (error) {
       console.error('Error fetching data:', error)
@@ -442,6 +518,15 @@ export default function DashboardPage() {
         {/* ACTIVITES TAB */}
         {activeTab === 'activites' && (
           <div className="space-y-4">
+            {/* Évolution Temporelle */}
+            <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
+              <h3 className="text-sm font-medium text-white mb-4">Évolution des Activités (6 mois)</h3>
+              <div className="w-full h-[250px]">
+                <Line data={chartData} options={chartOptions} />
+              </div>
+            </div>
+
+            {/* Table de données */}
             <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
               <div className="flex items-center justify-between mb-4">
                 <div>
@@ -621,6 +706,114 @@ export default function DashboardPage() {
                 </div>
               </>
             )}
+          </div>
+        )}
+
+        {/* CONTENU MEDIA TAB */}
+        {activeTab === 'contenu-media' && (
+          <div className="space-y-4">
+            {/* Évolution Temporelle */}
+            <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
+              <h3 className="text-sm font-medium text-white mb-4">Évolution de la Production (6 mois)</h3>
+              <div className="w-full h-[250px]">
+                <Line
+                  data={{
+                    labels: (() => {
+                      const monthly: { [key: string]: number } = {}
+                      contenuMediaData.forEach((item: any) => {
+                        const month = item['Mois']
+                        if (month) monthly[month] = (monthly[month] || 0) + 1
+                      })
+                      return Object.keys(monthly).sort().slice(-6).map(m => {
+                        const [year, monthNum] = m.split('-')
+                        const monthNames = ['Jan', 'Fév', 'Mar', 'Avr', 'Mai', 'Jun', 'Jul', 'Aoû', 'Sep', 'Oct', 'Nov', 'Déc']
+                        return monthNames[parseInt(monthNum) - 1]
+                      })
+                    })(),
+                    datasets: [{
+                      label: 'Contenus Créés',
+                      data: (() => {
+                        const monthly: { [key: string]: number } = {}
+                        contenuMediaData.forEach((item: any) => {
+                          const month = item['Mois']
+                          if (month) monthly[month] = (monthly[month] || 0) + 1
+                        })
+                        return Object.entries(monthly).sort().slice(-6).map(([, count]) => count)
+                      })(),
+                      borderColor: '#10b981',
+                      backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                      fill: true,
+                      tension: 0.4,
+                      borderWidth: 2,
+                      pointBackgroundColor: '#0A0A0A',
+                      pointBorderColor: '#10b981',
+                      pointBorderWidth: 2,
+                      pointRadius: 4,
+                      pointHoverRadius: 6,
+                    }]
+                  }}
+                  options={chartOptions}
+                />
+              </div>
+            </div>
+
+            {/* Table de données */}
+            <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
+              <div className="flex items-center justify-between mb-4">
+                <div>
+                  <h3 className="text-sm font-medium text-white">Contenu Média</h3>
+                  <div className="text-zinc-400 text-sm mt-1">
+                    Total: {contenuMediaData.length} contenus créés
+                  </div>
+                </div>
+                <ExportButton
+                  data={contenuMediaData}
+                  filename="Contenu_Media"
+                  title="Contenu Média - Virunga"
+                />
+              </div>
+              <div className="mt-4 max-h-[500px] overflow-y-auto">
+                <table className="w-full text-xs">
+                  <thead className="bg-surfaceHighlight sticky top-0">
+                    <tr className="text-left text-zinc-500">
+                      <th className="p-2">Date</th>
+                      <th className="p-2">Type</th>
+                      <th className="p-2">Titre</th>
+                      <th className="p-2">Secteur</th>
+                      <th className="p-2">Statut</th>
+                      <th className="p-2">Vues</th>
+                    </tr>
+                  </thead>
+                  <tbody className="text-zinc-300">
+                    {contenuMediaData.map((item, i) => (
+                      <tr key={i} className="border-t border-border hover:bg-surfaceHighlight/30">
+                        <td className="p-2">{item['Date']}</td>
+                        <td className="p-2">
+                          <span className={`px-2 py-0.5 rounded text-[10px] ${
+                            item['Type'] === 'Video' ? 'bg-blue-500/20 text-blue-400' :
+                            item['Type'] === 'Photo' ? 'bg-purple-500/20 text-purple-400' :
+                            'bg-green-500/20 text-green-400'
+                          }`}>
+                            {item['Type']}
+                          </span>
+                        </td>
+                        <td className="p-2">{item['Titre']}</td>
+                        <td className="p-2">{item['Secteur']}</td>
+                        <td className="p-2">
+                          <span className={`px-2 py-0.5 rounded text-[10px] ${
+                            item['Statut'] === 'Publié' ? 'bg-emerald-500/20 text-emerald-400' :
+                            'bg-yellow-500/20 text-yellow-400'
+                          }`}>
+                            {item['Statut']}
+                          </span>
+                        </td>
+                        <td className="p-2 font-mono">{item['Vues']}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
           </div>
         )}
 
