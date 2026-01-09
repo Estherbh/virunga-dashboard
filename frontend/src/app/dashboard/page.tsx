@@ -40,8 +40,8 @@ ChartJS.register(
   Filler
 )
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'https://virunga-backend-330868703848.europe-west1.run.app'
-const ORA_API_URL = process.env.NEXT_PUBLIC_ORA_API_URL || 'https://ora-ai-assistant-330868703848.europe-west1.run.app'
+const API_URL = 'https://virunga-backend-330868703848.europe-west1.run.app'
+const ORA_API_URL = 'https://ora-ai-assistant-330868703848.europe-west1.run.app'
 
 interface Stats {
   activites: number
@@ -554,28 +554,27 @@ export default function DashboardPage() {
                       <p className="text-zinc-500 mt-1">En quoi puis-je t'aider aujourd'hui ?</p>
                     </div>
                   ) : (
-                oraMessages.map((msg, i) => (
-                  <div key={i} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
-                    <div className={`max-w-[80%] p-3 rounded-lg ${
-                      msg.role === 'user'
-                        ? 'bg-white text-black'
-                        : 'bg-surface border border-border text-zinc-300'
-                    }`}>
-                      {msg.content}
+                    oraMessages.map((msg, i) => (
+                      <div key={i} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
+                        <div className={`max-w-[80%] p-3 rounded-lg ${msg.role === 'user'
+                            ? 'bg-white text-black'
+                            : 'bg-surface border border-border text-zinc-300'
+                          }`}>
+                          {msg.content}
+                        </div>
+                      </div>
+                    ))
+                  )}
+                  {oraLoading && (
+                    <div className="flex justify-start">
+                      <div className="bg-surface border border-border p-3 rounded-lg">
+                        <div className="flex gap-1">
+                          <div className="w-2 h-2 bg-zinc-600 rounded-full animate-pulse"></div>
+                          <div className="w-2 h-2 bg-zinc-600 rounded-full animate-pulse" style={{ animationDelay: '0.2s' }}></div>
+                          <div className="w-2 h-2 bg-zinc-600 rounded-full animate-pulse" style={{ animationDelay: '0.4s' }}></div>
+                        </div>
+                      </div>
                     </div>
-                  </div>
-                ))
-              )}
-              {oraLoading && (
-                <div className="flex justify-start">
-                  <div className="bg-surface border border-border p-3 rounded-lg">
-                    <div className="flex gap-1">
-                      <div className="w-2 h-2 bg-zinc-600 rounded-full animate-pulse"></div>
-                      <div className="w-2 h-2 bg-zinc-600 rounded-full animate-pulse" style={{animationDelay: '0.2s'}}></div>
-                      <div className="w-2 h-2 bg-zinc-600 rounded-full animate-pulse" style={{animationDelay: '0.4s'}}></div>
-                    </div>
-                  </div>
-                </div>
                   )}
                 </div>
 
