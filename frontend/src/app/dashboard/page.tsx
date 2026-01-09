@@ -62,6 +62,7 @@ export default function DashboardPage() {
   const [visitesData, setVisitesData] = useState<any[]>([])
   const [presseData, setPresseData] = useState<any[]>([])
   const [newsletterCampaigns, setNewsletterCampaigns] = useState<any[]>([])
+  const [limitesData, setLimitesData] = useState<any[]>([])
   const [loading, setLoading] = useState(true)
   const [userName, setUserName] = useState('Emmanuel M.')
   const [userRole, setUserRole] = useState('owner') // owner, admin, viewer
@@ -605,7 +606,7 @@ export default function DashboardPage() {
           <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
             <h3 className="text-sm font-medium text-white mb-4">Limites du Parc National des Virunga</h3>
             <div className="h-[600px] rounded-lg overflow-hidden">
-              <MapLimites />
+              <MapLimites data={limitesData} />
             </div>
           </div>
         )}
