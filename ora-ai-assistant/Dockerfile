@@ -29,8 +29,8 @@ RUN mkdir -p /app/credentials
 # Copier le code source
 COPY api/ ./api/
 
-# Exposer le port
-EXPOSE 8000
+# Exposer le port (Cloud Run utilise PORT=8080 par défaut)
+EXPOSE 8080
 
-# Commande de démarrage
-CMD ["uvicorn", "api.main:app", "--host", "0.0.0.0", "--port", "8000", "--reload"]
+# Commande de démarrage - Utilise la variable d'environnement PORT
+CMD uvicorn api.main:app --host 0.0.0.0 --port ${PORT:-8080}
