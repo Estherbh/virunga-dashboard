@@ -272,7 +272,7 @@ export default function DashboardPage() {
                 En parcourant cette interface, vous le découvrirez très rapidement.
               </p>
               <p className="mt-6 font-bold text-2xl text-virunga-green">
-                C'est parti! 🦍
+                C'est parti! 😊
               </p>
             </div>
 
@@ -441,8 +441,9 @@ export default function DashboardPage() {
 
             <div className="flex-1 overflow-y-auto space-y-3 mb-4">
               {oraMessages.length === 0 ? (
-                <div className="text-center text-zinc-500 mt-20">
-                  <p>Posez-moi une question sur les données du parc...</p>
+                <div className="text-center text-zinc-300 mt-20">
+                  <p className="text-lg font-medium mb-2">Bonjour, je suis Ora, ton assistant personnel 😊</p>
+                  <p className="text-zinc-500">En quoi puis-je t'aider ?</p>
                 </div>
               ) : (
                 oraMessages.map((msg, i) => (
