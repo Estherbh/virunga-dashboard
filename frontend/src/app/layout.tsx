@@ -3,6 +3,7 @@
 import { Inter, JetBrains_Mono } from 'next/font/google'
 import './globals.css'
 import { PresentationProvider, PresentationControls } from '@/components/PresentationMode'
+import { ToastProvider } from '@/components/Toast'
 
 const inter = Inter({
   subsets: ['latin'],
@@ -22,10 +23,12 @@ export default function RootLayout({
   return (
     <html lang="fr">
       <body className={`${inter.variable} ${jetbrainsMono.variable} font-sans antialiased bg-[#050505] text-white`}>
-        <PresentationProvider>
-          {children}
-          <PresentationControls />
-        </PresentationProvider>
+        <ToastProvider>
+          <PresentationProvider>
+            {children}
+            <PresentationControls />
+          </PresentationProvider>
+        </ToastProvider>
       </body>
     </html>
   )

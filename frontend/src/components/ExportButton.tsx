@@ -5,6 +5,7 @@ import { useState } from 'react'
 import * as XLSX from 'xlsx'
 import jsPDF from 'jspdf'
 import autoTable from 'jspdf-autotable'
+import { useToast } from './Toast'
 
 interface ExportButtonProps {
   data: any[]
@@ -14,69 +15,94 @@ interface ExportButtonProps {
 
 export default function ExportButton({ data, filename, title }: ExportButtonProps) {
   const [isOpen, setIsOpen] = useState(false)
+  const toast = useToast()
 
   const exportToExcel = () => {
-    const worksheet = XLSX.utils.json_to_sheet(data)
-    const workbook = XLSX.utils.book_new()
-    XLSX.utils.book_append_sheet(workbook, worksheet, 'Données')
-    XLSX.writeFile(workbook, `${filename}.xlsx`)
-    setIsOpen(false)
+    try {
+      const worksheet = XLSX.utils.json_to_sheet(data)
+      const workbook = XLSX.utils.book_new()
+      XLSX.utils.book_append_sheet(workbook, worksheet, 'Données')
+      XLSX.writeFile(workbook, `${filename}.xlsx`)
+      toast.success(`Export Excel réussi : ${filename}.xlsx`)
+      setIsOpen(false)
+    } catch (error) {
+      toast.error('Erreur lors de l\'export Excel')
+    }
   }
 
   const exportToCSV = () => {
-    const worksheet = XLSX.utils.json_to_sheet(data)
-    const csv = XLSX.utils.sheet_to_csv(worksheet)
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' })
-    const link = document.createElement('a')
-    link.href = URL.createObjectURL(blob)
-    link.download = `${filename}.csv`
-    link.click()
-    setIsOpen(false)
+    try {
+      const worksheet = XLSX.utils.json_to_sheet(data)
+      const csv = XLSX.utils.sheet_to_csv(worksheet)
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' })
+      const link = document.createElement('a')
+      link.href = URL.createObjectURL(blob)
+      link.download = `${filename}.csv`
+      link.click()
+      toast.success(`Export CSV réussi : ${filename}.csv`)
+      setIsOpen(false)
+    } catch (error) {
+      toast.error('Erreur lors de l\'export CSV')
+    }
   }
 
   const exportToPDF = () => {
-    const doc = new jsPDF()
+    try {
+      const doc = new jsPDF()
 
-    // Header
-    doc.setFontSize(18)
-    doc.text(title || filename, 14, 20)
-    doc.setFontSize(10)
-    doc.text(`Généré le ${new Date().toLocaleString('fr-FR')}`, 14, 28)
+      // Header
+      doc.setFontSize(18)
+      doc.text(title || filename, 14, 20)
+      doc.setFontSize(10)
+      doc.text(`Généré le ${new Date().toLocaleString('fr-FR')}`, 14, 28)
 
-    // Table
-    if (data.length > 0) {
-      const columns = Object.keys(data[0])
-      const rows = data.map(item => columns.map(col => item[col] || ''))
+      // Table
+      if (data.length > 0) {
+        const columns = Object.keys(data[0])
+        const rows = data.map(item => columns.map(col => item[col] || ''))
 
-      autoTable(doc, {
-        head: [columns],
-        body: rows,
-        startY: 35,
-        theme: 'striped',
-        styles: { fontSize: 8 },
-        headStyles: { fillColor: [0, 168, 125] }, // Virunga green
-      })
+        autoTable(doc, {
+          head: [columns],
+          body: rows,
+          startY: 35,
+          theme: 'striped',
+          styles: { fontSize: 8 },
+          headStyles: { fillColor: [0, 168, 125] }, // Virunga green
+        })
+      }
+
+      doc.save(`${filename}.pdf`)
+      toast.success(`Export PDF réussi : ${filename}.pdf`)
+      setIsOpen(false)
+    } catch (error) {
+      toast.error('Erreur lors de l\'export PDF')
     }
-
-    doc.save(`${filename}.pdf`)
-    setIsOpen(false)
   }
 
   const exportToJSON = () => {
-    const json = JSON.stringify(data, null, 2)
-    const blob = new Blob([json], { type: 'application/json' })
-    const link = document.createElement('a')
-    link.href = URL.createObjectURL(blob)
-    link.download = `${filename}.json`
-    link.click()
-    setIsOpen(false)
+    try {
+      const json = JSON.stringify(data, null, 2)
+      const blob = new Blob([json], { type: 'application/json' })
+      const link = document.createElement('a')
+      link.href = URL.createObjectURL(blob)
+      link.download = `${filename}.json`
+      link.click()
+      toast.success(`Export JSON réussi : ${filename}.json`)
+      setIsOpen(false)
+    } catch (error) {
+      toast.error('Erreur lors de l\'export JSON')
+    }
   }
 
   const copyToClipboard = () => {
-    const text = JSON.stringify(data, null, 2)
-    navigator.clipboard.writeText(text)
-    alert('Données copiées dans le presse-papier !')
-    setIsOpen(false)
+    try {
+      const text = JSON.stringify(data, null, 2)
+      navigator.clipboard.writeText(text)
+      toast.success('Données copiées dans le presse-papier !')
+      setIsOpen(false)
+    } catch (error) {
+      toast.error('Erreur lors de la copie')
+    }
   }
 
   return (
