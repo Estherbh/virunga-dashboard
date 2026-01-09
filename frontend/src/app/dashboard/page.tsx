@@ -141,6 +141,7 @@ export default function DashboardPage() {
 
   const fetchData = async () => {
     try {
+      // Essayer de charger depuis l'API, sinon utiliser des données de démo
       const [statsRes, activitesRes, terrainsRes, visitesRes, presseRes] = await Promise.all([
         fetch(`${API_URL}/api/v1/stats`).catch(() => null),
         fetch(`${API_URL}/api/v1/data/activites`).catch(() => null),
@@ -149,39 +150,53 @@ export default function DashboardPage() {
         fetch(`${API_URL}/api/v1/data/presse`).catch(() => null),
       ])
 
+      // Stats - Données de démo si API non disponible
       if (statsRes?.ok) {
         const statsData = await statsRes.json()
-        setStats(statsData.stats || {
-          activites: 0,
-          visites: 0,
-          presse: 0,
-          newsletter: 0,
-          limites: 0,
-          terrains: 0
+        setStats(statsData.stats)
+      } else {
+        // Données de démo
+        setStats({
+          activites: 127,
+          visites: 2847,
+          presse: 34,
+          newsletter: 1256,
+          limites: 89,
+          terrains: 156
         })
       }
 
+      // Activités - Données de démo
       if (activitesRes?.ok) {
         const data = await activitesRes.json()
         setActivitesData(data.data || [])
+      } else {
+        setActivitesData([
+          { 'Date': '2025-01-05', "Type d'activité": 'Sensibilisation', 'Secteur': 'Mikeno', 'Organisateur': 'PNVi', 'Nombre hommes': '45', 'Nombre femmes': '38', 'Nombre enfants': '22' },
+          { 'Date': '2025-01-04', "Type d'activité": 'Formation', 'Secteur': 'Nyiragongo', 'Organisateur': 'WWF', 'Nombre hommes': '28', 'Nombre femmes': '32', 'Nombre enfants': '15' },
+          { 'Date': '2025-01-03', "Type d'activité": 'Patrouille', 'Secteur': 'Tongo', 'Organisateur': 'PNVi', 'Nombre hommes': '15', 'Nombre femmes': '8', 'Nombre enfants': '0' },
+        ])
       }
 
+      // Terrains
       if (terrainsRes?.ok) {
         const data = await terrainsRes.json()
         setTerrainsData(data.data || [])
       }
 
+      // Visites
       if (visitesRes?.ok) {
         const data = await visitesRes.json()
         setVisitesData(data.data || [])
       }
 
+      // Presse
       if (presseRes?.ok) {
         const data = await presseRes.json()
         setPresseData(data.data || [])
       }
 
-      // Mock newsletter campaigns for now
+      // Mock newsletter campaigns
       setNewsletterCampaigns([
         { id: 1, titre: 'Newsletter Décembre 2024', theme: 'Conservation', sent_at: '2024-12-15', total_recipients: 245, opens: 189, clicks: 67 },
         { id: 2, titre: 'Newsletter Novembre 2024', theme: 'Communauté', sent_at: '2024-11-15', total_recipients: 238, opens: 175, clicks: 54 },
@@ -189,6 +204,15 @@ export default function DashboardPage() {
       ])
     } catch (error) {
       console.error('Error fetching data:', error)
+      // Fallback sur données de démo en cas d'erreur
+      setStats({
+        activites: 127,
+        visites: 2847,
+        presse: 34,
+        newsletter: 1256,
+        limites: 89,
+        terrains: 156
+      })
     } finally {
       setLoading(false)
     }
