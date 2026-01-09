@@ -2,6 +2,8 @@
 
 import { useState, useEffect } from 'react'
 import DashboardLayout from '@/components/DashboardLayout'
+import CountUp from '@/components/CountUp'
+import ExportButton from '@/components/ExportButton'
 import { Line, Bar, Doughnut } from 'react-chartjs-2'
 import {
   Chart as ChartJS,
@@ -286,7 +288,9 @@ export default function DashboardPage() {
                   </svg>
                 </div>
                 <div>
-                  <div className="text-2xl text-white font-medium tracking-tight font-mono">{stats?.activites || 0}</div>
+                  <div className="text-2xl text-white font-medium tracking-tight font-mono">
+                    <CountUp end={stats?.activites || 0} duration={2} />
+                  </div>
                   <div className="text-[10px] text-emerald-500 mt-1">+12% ce mois</div>
                 </div>
               </div>
@@ -299,7 +303,9 @@ export default function DashboardPage() {
                   </svg>
                 </div>
                 <div>
-                  <div className="text-2xl text-white font-medium tracking-tight font-mono">{totalParticipants.toLocaleString()}</div>
+                  <div className="text-2xl text-white font-medium tracking-tight font-mono">
+                    <CountUp end={totalParticipants} duration={2.5} />
+                  </div>
                   <div className="w-full bg-zinc-800 h-0.5 mt-2 rounded-full overflow-hidden">
                     <div className="bg-white h-full w-[70%]"></div>
                   </div>
@@ -314,7 +320,9 @@ export default function DashboardPage() {
                   </svg>
                 </div>
                 <div>
-                  <div className="text-2xl text-white font-medium tracking-tight font-mono">{stats?.presse || 0}</div>
+                  <div className="text-2xl text-white font-medium tracking-tight font-mono">
+                    <CountUp end={stats?.presse || 0} duration={1.8} />
+                  </div>
                   <div className="text-[10px] text-zinc-500 mt-1">Cette semaine</div>
                 </div>
               </div>
@@ -348,9 +356,18 @@ export default function DashboardPage() {
         {activeTab === 'activites' && (
           <div className="space-y-4">
             <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
-              <h3 className="text-sm font-medium text-white mb-4">Activités Terrain</h3>
-              <div className="text-zinc-400 text-sm">
-                Total: {activitesData.length} activités | Participants: {totalParticipants}
+              <div className="flex items-center justify-between mb-4">
+                <div>
+                  <h3 className="text-sm font-medium text-white">Activités Terrain</h3>
+                  <div className="text-zinc-400 text-sm mt-1">
+                    Total: {activitesData.length} activités | Participants: {totalParticipants}
+                  </div>
+                </div>
+                <ExportButton
+                  data={activitesData}
+                  filename="Activites_Terrain"
+                  title="Activités Terrain - Virunga"
+                />
               </div>
               <div className="mt-4 max-h-[500px] overflow-y-auto">
                 <table className="w-full text-xs">
@@ -387,7 +404,14 @@ export default function DashboardPage() {
         {activeTab === 'newsletter' && (
           <div className="space-y-4">
             <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
-              <h3 className="text-sm font-medium text-white mb-4">Newsletter - Campagnes</h3>
+              <div className="flex items-center justify-between mb-4">
+                <h3 className="text-sm font-medium text-white">Newsletter - Campagnes</h3>
+                <ExportButton
+                  data={newsletterCampaigns}
+                  filename="Newsletter_Campagnes"
+                  title="Campagnes Newsletter - Virunga"
+                />
+              </div>
 
               {userRole === 'owner' ? (
                 <div className="space-y-3">
@@ -439,13 +463,34 @@ export default function DashboardPage() {
           <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4 h-[600px] flex flex-col">
             <h3 className="text-sm font-medium text-white mb-4">Assistant IA - Ora</h3>
 
-            <div className="flex-1 overflow-y-auto space-y-3 mb-4">
-              {oraMessages.length === 0 ? (
-                <div className="text-center text-zinc-300 mt-20">
-                  <p className="text-lg font-medium mb-2">Bonjour, je suis Ora, ton assistant personnel 😊</p>
-                  <p className="text-zinc-500">En quoi puis-je t'aider ?</p>
+            {/* Restriction pour viewers */}
+            {userRole === 'viewer' ? (
+              <div className="flex-1 flex items-center justify-center">
+                <div className="bg-surface border border-border rounded-lg p-6 max-w-md text-center">
+                  <div className="text-4xl mb-4">🔒</div>
+                  <h4 className="text-white font-medium mb-2">Accès Restreint</h4>
+                  <p className="text-zinc-400 text-sm mb-4">
+                    L'assistant Ora est réservé aux administrateurs et propriétaires du système.
+                  </p>
+                  <div className="bg-surfaceHighlight/50 border border-border rounded p-3 text-xs">
+                    <p className="text-zinc-300 mb-1">Pour obtenir l'accès, contactez :</p>
+                    <p className="text-white font-medium">Bienvenu Bwende</p>
+                    <p className="text-virunga-green">owner@virunga.org</p>
+                  </div>
                 </div>
-              ) : (
+              </div>
+            ) : (
+              <>
+                <div className="flex-1 overflow-y-auto space-y-3 mb-4">
+                  {oraMessages.length === 0 ? (
+                    <div className="text-center text-zinc-300 mt-20">
+                      <p className="text-lg font-medium mb-2">
+                        Bonjour {userName === 'Emmanuel M.' ? 'Bienvenu' : userName} ! 😊
+                      </p>
+                      <p className="text-zinc-500">Je suis Ora, ton assistant personnel.</p>
+                      <p className="text-zinc-500 mt-1">En quoi puis-je t'aider aujourd'hui ?</p>
+                    </div>
+                  ) : (
                 oraMessages.map((msg, i) => (
                   <div key={i} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
                     <div className={`max-w-[80%] p-3 rounded-lg ${
@@ -468,26 +513,28 @@ export default function DashboardPage() {
                     </div>
                   </div>
                 </div>
-              )}
-            </div>
+                  )}
+                </div>
 
-            <div className="flex gap-2">
-              <input
-                type="text"
-                value={oraInput}
-                onChange={(e) => setOraInput(e.target.value)}
-                onKeyPress={(e) => e.key === 'Enter' && sendOraMessage()}
-                placeholder="Tapez votre message..."
-                className="flex-1 bg-surface border border-border rounded-lg px-3 py-2 text-white placeholder-zinc-600 focus:outline-none focus:border-zinc-600 text-sm"
-              />
-              <button
-                onClick={sendOraMessage}
-                disabled={oraLoading}
-                className="bg-white text-black px-4 py-2 rounded-lg hover:bg-zinc-200 transition-colors text-sm font-medium disabled:opacity-50"
-              >
-                Envoyer
-              </button>
-            </div>
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    value={oraInput}
+                    onChange={(e) => setOraInput(e.target.value)}
+                    onKeyPress={(e) => e.key === 'Enter' && sendOraMessage()}
+                    placeholder="Tapez votre message..."
+                    className="flex-1 bg-surface border border-border rounded-lg px-3 py-2 text-white placeholder-zinc-600 focus:outline-none focus:border-zinc-600 text-sm"
+                  />
+                  <button
+                    onClick={sendOraMessage}
+                    disabled={oraLoading}
+                    className="bg-white text-black px-4 py-2 rounded-lg hover:bg-zinc-200 transition-colors text-sm font-medium disabled:opacity-50"
+                  >
+                    Envoyer
+                  </button>
+                </div>
+              </>
+            )}
           </div>
         )}
 

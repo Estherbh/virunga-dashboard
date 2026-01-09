@@ -3,6 +3,7 @@
 import { ReactNode } from 'react'
 import Sidebar from './Sidebar'
 import { Search, Bell } from 'lucide-react'
+import { PresentationButton } from './PresentationMode'
 
 interface DashboardLayoutProps {
   children: ReactNode
@@ -44,6 +45,7 @@ export default function DashboardLayout({
               <span className="text-[11px] text-zinc-400 font-mono">LIVE</span>
             </div>
             <div className="h-4 w-[1px] bg-border mx-1"></div>
+            <PresentationButton />
             <button className="text-zinc-500 hover:text-white transition-colors">
               <Search className="w-4 h-4" />
             </button>
