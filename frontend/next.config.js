@@ -2,10 +2,10 @@
 const nextConfig = {
   // Pour le déploiement en standalone (production)
   output: 'standalone',
-  
+
   reactStrictMode: true,
   swcMinify: true,
-  
+
   // Configuration des images
   images: {
     domains: ['drive.google.com', 'lh3.googleusercontent.com'],
@@ -15,7 +15,7 @@ const nextConfig = {
 
   // Proxy vers le backend en développement
   async rewrites() {
-    const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
+    const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'https://virunga-backend-330868703848.europe-west1.run.app';
     return [
       {
         source: '/api/:path*',
@@ -53,8 +53,8 @@ const nextConfig = {
 
   // Variables d'environnement publiques
   env: {
-    NEXT_PUBLIC_API_URL: process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000',
-    NEXT_PUBLIC_ORA_API_URL: process.env.NEXT_PUBLIC_ORA_API_URL || 'http://localhost:8001',
+    NEXT_PUBLIC_API_URL: process.env.NEXT_PUBLIC_API_URL || 'https://virunga-backend-330868703848.europe-west1.run.app',
+    NEXT_PUBLIC_ORA_API_URL: process.env.NEXT_PUBLIC_ORA_API_URL || 'https://ora-ai-assistant-330868703848.europe-west1.run.app',
   }
 }
 
