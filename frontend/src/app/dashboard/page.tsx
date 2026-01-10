@@ -595,9 +595,200 @@ export default function DashboardPage() {
         {/* ACTIVITES TAB */}
         {activeTab === 'activites' && (
           <div className="space-y-4">
-            {/* Évolution Temporelle */}
+            {/* Filtres */}
             <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
-              <h3 className="text-sm font-medium text-white mb-4">Évolution des Activités (6 mois)</h3>
+              <h3 className="text-sm font-medium text-white mb-3">Filtres</h3>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                <select
+                  value={filterMois}
+                  onChange={(e) => setFilterMois(e.target.value)}
+                  className="bg-background border border-border rounded px-3 py-2 text-sm text-textPrimary focus:outline-none focus:ring-2 focus:ring-primary"
+                >
+                  <option value="all">Tous les mois</option>
+                  {Array.from(new Set(activitesData.map(a => a.Mois))).sort().reverse().map(mois => (
+                    <option key={mois} value={mois}>{mois}</option>
+                  ))}
+                </select>
+
+                <select
+                  value={filterActiviteType}
+                  onChange={(e) => setFilterActiviteType(e.target.value)}
+                  className="bg-background border border-border rounded px-3 py-2 text-sm text-textPrimary focus:outline-none focus:ring-2 focus:ring-primary"
+                >
+                  <option value="all">Tous les types</option>
+                  {Array.from(new Set(activitesData.map(a => a["Type d'activité"] || a.Type))).sort().map(type => (
+                    <option key={type} value={type}>{type}</option>
+                  ))}
+                </select>
+
+                <select
+                  onChange={(e) => {
+                    const secteur = e.target.value
+                    // Utiliser un filtre de secteur local si nécessaire
+                  }}
+                  className="bg-background border border-border rounded px-3 py-2 text-sm text-textPrimary focus:outline-none focus:ring-2 focus:ring-primary"
+                >
+                  <option value="all">Tous les secteurs</option>
+                  {Array.from(new Set(activitesData.map(a => a.Secteur))).sort().map(secteur => (
+                    <option key={secteur} value={secteur}>{secteur}</option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            {/* Graphiques KPI Style Google Forms - EN HAUT */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              {/* Par Type d'Activité */}
+              <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
+                <h3 className="text-sm font-medium text-white mb-4">Répartition par Type</h3>
+                <div className="h-[200px]">
+                  <Doughnut
+                    data={{
+                      labels: (() => {
+                        const filtered = activitesData.filter(a =>
+                          filterMois === 'all' || a.Mois === filterMois
+                        )
+                        const types: { [key: string]: number } = {}
+                        filtered.forEach(a => {
+                          const type = a["Type d'activité"] || a.Type
+                          types[type] = (types[type] || 0) + 1
+                        })
+                        return Object.keys(types)
+                      })(),
+                      datasets: [{
+                        data: (() => {
+                          const filtered = activitesData.filter(a =>
+                            filterMois === 'all' || a.Mois === filterMois
+                          )
+                          const types: { [key: string]: number } = {}
+                          filtered.forEach(a => {
+                            const type = a["Type d'activité"] || a.Type
+                            types[type] = (types[type] || 0) + 1
+                          })
+                          return Object.values(types)
+                        })(),
+                        backgroundColor: ['#4285F4', '#34A853', '#FBBC04', '#EA4335', '#8B5CF6'],
+                        borderWidth: 0,
+                      }]
+                    }}
+                    options={{
+                      responsive: true,
+                      maintainAspectRatio: false,
+                      plugins: {
+                        legend: { display: true, position: 'bottom', labels: { color: '#a1a1aa', font: { size: 10 } } },
+                        tooltip: { backgroundColor: '#0A0A0A', titleColor: '#ffffff', bodyColor: '#a1a1aa' }
+                      }
+                    }}
+                  />
+                </div>
+              </div>
+
+              {/* Par Secteur */}
+              <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
+                <h3 className="text-sm font-medium text-white mb-4">Répartition par Secteur</h3>
+                <div className="h-[200px]">
+                  <Bar
+                    data={{
+                      labels: (() => {
+                        const filtered = activitesData.filter(a =>
+                          (filterMois === 'all' || a.Mois === filterMois) &&
+                          (filterActiviteType === 'all' || a["Type d'activité"] === filterActiviteType || a.Type === filterActiviteType)
+                        )
+                        const secteurs: { [key: string]: number } = {}
+                        filtered.forEach(a => {
+                          secteurs[a.Secteur] = (secteurs[a.Secteur] || 0) + 1
+                        })
+                        return Object.keys(secteurs).sort((a, b) => secteurs[b] - secteurs[a]).slice(0, 5)
+                      })(),
+                      datasets: [{
+                        label: 'Activités',
+                        data: (() => {
+                          const filtered = activitesData.filter(a =>
+                            (filterMois === 'all' || a.Mois === filterMois) &&
+                            (filterActiviteType === 'all' || a["Type d'activité"] === filterActiviteType || a.Type === filterActiviteType)
+                          )
+                          const secteurs: { [key: string]: number } = {}
+                          filtered.forEach(a => {
+                            secteurs[a.Secteur] = (secteurs[a.Secteur] || 0) + 1
+                          })
+                          return Object.keys(secteurs).sort((a, b) => secteurs[b] - secteurs[a]).slice(0, 5).map(s => secteurs[s])
+                        })(),
+                        backgroundColor: ['#4285F4', '#34A853', '#FBBC04', '#EA4335', '#8B5CF6'],
+                        borderWidth: 0,
+                      }]
+                    }}
+                    options={{
+                      responsive: true,
+                      maintainAspectRatio: false,
+                      plugins: {
+                        legend: { display: false },
+                        tooltip: { backgroundColor: '#0A0A0A', titleColor: '#ffffff', bodyColor: '#a1a1aa' }
+                      },
+                      scales: {
+                        x: { grid: { color: 'rgba(255, 255, 255, 0.03)' }, ticks: { color: '#71717a', font: { size: 10 } } },
+                        y: { grid: { color: 'rgba(255, 255, 255, 0.03)' }, ticks: { color: '#71717a', font: { size: 10 } } }
+                      }
+                    }}
+                  />
+                </div>
+              </div>
+
+              {/* Participants par Type */}
+              <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
+                <h3 className="text-sm font-medium text-white mb-4">Participants par Type</h3>
+                <div className="h-[200px]">
+                  <Bar
+                    data={{
+                      labels: (() => {
+                        const filtered = activitesData.filter(a =>
+                          filterMois === 'all' || a.Mois === filterMois
+                        )
+                        const types: { [key: string]: number } = {}
+                        filtered.forEach(a => {
+                          const type = a["Type d'activité"] || a.Type
+                          const participants = parseInt(a['Nombre hommes'] || 0) + parseInt(a['Nombre femmes'] || 0) + parseInt(a['Nombre enfants'] || 0)
+                          types[type] = (types[type] || 0) + participants
+                        })
+                        return Object.keys(types)
+                      })(),
+                      datasets: [{
+                        label: 'Participants',
+                        data: (() => {
+                          const filtered = activitesData.filter(a =>
+                            filterMois === 'all' || a.Mois === filterMois
+                          )
+                          const types: { [key: string]: number } = {}
+                          filtered.forEach(a => {
+                            const type = a["Type d'activité"] || a.Type
+                            const participants = parseInt(a['Nombre hommes'] || 0) + parseInt(a['Nombre femmes'] || 0) + parseInt(a['Nombre enfants'] || 0)
+                            types[type] = (types[type] || 0) + participants
+                          })
+                          return Object.values(types)
+                        })(),
+                        backgroundColor: ['#4285F4', '#34A853', '#FBBC04', '#EA4335', '#8B5CF6'],
+                        borderWidth: 0,
+                      }]
+                    }}
+                    options={{
+                      responsive: true,
+                      maintainAspectRatio: false,
+                      plugins: {
+                        legend: { display: false },
+                        tooltip: { backgroundColor: '#0A0A0A', titleColor: '#ffffff', bodyColor: '#a1a1aa' }
+                      },
+                      scales: {
+                        x: { grid: { color: 'rgba(255, 255, 255, 0.03)' }, ticks: { color: '#71717a', font: { size: 10 } } },
+                        y: { grid: { color: 'rgba(255, 255, 255, 0.03)' }, ticks: { color: '#71717a', font: { size: 10 } } }
+                      }
+                    }}
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* Évolution Temporelle - EN BAS */}
+            <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
+              <h3 className="text-sm font-medium text-white mb-4">Évolution des Activités</h3>
               <div className="w-full h-[250px]">
                 <Line data={chartData} options={chartOptions} />
               </div>
@@ -609,7 +800,15 @@ export default function DashboardPage() {
                 <div>
                   <h3 className="text-sm font-medium text-white">Activités Terrain</h3>
                   <div className="text-zinc-400 text-sm mt-1">
-                    Total: {activitesData.length} activités | Participants: {totalParticipants}
+                    Total: {activitesData
+                      .filter(a => filterMois === 'all' || a.Mois === filterMois)
+                      .filter(a => filterActiviteType === 'all' || a["Type d'activité"] === filterActiviteType || a.Type === filterActiviteType)
+                      .length} activités | Participants: {activitesData
+                        .filter(a => filterMois === 'all' || a.Mois === filterMois)
+                        .filter(a => filterActiviteType === 'all' || a["Type d'activité"] === filterActiviteType || a.Type === filterActiviteType)
+                        .reduce((sum, item) => {
+                          return sum + parseInt(item['Nombre hommes'] || 0) + parseInt(item['Nombre femmes'] || 0) + parseInt(item['Nombre enfants'] || 0)
+                        }, 0)}
                   </div>
                 </div>
                 <ExportButton
@@ -630,18 +829,29 @@ export default function DashboardPage() {
                     </tr>
                   </thead>
                   <tbody className="text-zinc-300">
-                    {activitesData.slice(0, 50).map((item, i) => {
-                      const total = parseInt(item['Nombre hommes'] || 0) + parseInt(item['Nombre femmes'] || 0) + parseInt(item['Nombre enfants'] || 0)
-                      return (
-                        <tr key={i} className="border-t border-border hover:bg-surfaceHighlight/30">
-                          <td className="p-2">{item['Date'] || item['Mois']}</td>
-                          <td className="p-2">{item["Type d'activité"] || item['Type']}</td>
-                          <td className="p-2">{item['Secteur']}</td>
-                          <td className="p-2">{item['Organisateur']}</td>
-                          <td className="p-2">{total}</td>
-                        </tr>
-                      )
-                    })}
+                    {activitesData
+                      .filter(a => filterMois === 'all' || a.Mois === filterMois)
+                      .filter(a => filterActiviteType === 'all' || a["Type d'activité"] === filterActiviteType || a.Type === filterActiviteType)
+                      .slice(0, 50).map((item, i) => {
+                        const total = parseInt(item['Nombre hommes'] || 0) + parseInt(item['Nombre femmes'] || 0) + parseInt(item['Nombre enfants'] || 0)
+                        return (
+                          <tr key={i} className="border-t border-border hover:bg-surfaceHighlight/30">
+                            <td className="p-2">{item['Date'] || item['Mois']}</td>
+                            <td className="p-2">
+                              <span className={`px-2 py-0.5 rounded text-[10px] ${
+                                item["Type d'activité"] === 'Sensibilisation' || item.Type === 'Sensibilisation' ? 'bg-blue-500/20 text-blue-400' :
+                                item["Type d'activité"] === 'Patrouille' || item.Type === 'Patrouille' ? 'bg-green-500/20 text-green-400' :
+                                'bg-purple-500/20 text-purple-400'
+                              }`}>
+                                {item["Type d'activité"] || item.Type}
+                              </span>
+                            </td>
+                            <td className="p-2">{item['Secteur']}</td>
+                            <td className="p-2 text-[10px]">{item['Organisateur']}</td>
+                            <td className="p-2 font-mono">{total}</td>
+                          </tr>
+                        )
+                      })}
                   </tbody>
                 </table>
               </div>
