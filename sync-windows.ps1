@@ -125,14 +125,14 @@ Write-Host ""
 Write-Host "   Puis ouvrir: http://localhost:3000/demo" -ForegroundColor White
 Write-Host ""
 Write-Host "🎯 Ce que vous devriez maintenant voir:" -ForegroundColor Cyan
-Write-Host "   ✅ 9 onglets dans la sidebar (incluant 'Contenu Média')" -ForegroundColor White
+Write-Host "   ✅ 9 onglets dans la sidebar (incluant Contenu Media)" -ForegroundColor White
 Write-Host "   ✅ Graphiques d'évolution temporelle avec lignes connectées" -ForegroundColor White
 Write-Host "   ✅ Graphiques style Google Forms (Doughnut + Bar)" -ForegroundColor White
 Write-Host "   ✅ Carte interactive avec 8 points GPS" -ForegroundColor White
-Write-Host "   ✅ Plus aucun message 'Module en production'" -ForegroundColor White
-Write-Host "   ✅ 6 mois de données (Août 2024 - Janvier 2025)" -ForegroundColor White
+Write-Host "   ✅ Plus aucun message Module en production" -ForegroundColor White
+Write-Host "   ✅ 6 mois de donnees (Aout 2024 - Janvier 2025)" -ForegroundColor White
 Write-Host ""
-Write-Host "📧 Login de démo:" -ForegroundColor Cyan
+Write-Host "📧 Login de demo:" -ForegroundColor Cyan
 Write-Host "   Email: demo@virunga.org" -ForegroundColor White
 Write-Host "   Mot de passe: demo123" -ForegroundColor White
 Write-Host ""
