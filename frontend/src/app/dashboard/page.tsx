@@ -73,6 +73,16 @@ export default function DashboardPage() {
   const [userName, setUserName] = useState('Emmanuel M.')
   const [userRole, setUserRole] = useState('owner') // owner, admin, viewer
 
+  // Filtres globaux
+  const [filterMois, setFilterMois] = useState<string>('all')
+  const [filterActiviteType, setFilterActiviteType] = useState<string>('all')
+  const [filterVisiteType, setFilterVisiteType] = useState<string>('all')
+  const [filterPresseTon, setFilterPresseTon] = useState<string>('all')
+  const [filterPresseTheme, setFilterPresseTheme] = useState<string>('all')
+  const [filterPresseMedia, setFilterPresseMedia] = useState<string>('all')
+  const [filterNewsletterTheme, setFilterNewsletterTheme] = useState<string>('all')
+  const [filterNewsletterSecteur, setFilterNewsletterSecteur] = useState<string>('all')
+
   // Ora Chat
   const [oraMessages, setOraMessages] = useState<any[]>([])
   const [oraInput, setOraInput] = useState('')
@@ -1160,33 +1170,215 @@ export default function DashboardPage() {
         {/* PRESSE TAB */}
         {activeTab === 'presse' && (
           <div className="space-y-4">
-            {/* Évolution Temporelle */}
+            {/* Filtres */}
             <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
-              <h3 className="text-sm font-medium text-white mb-4">Évolution de la Couverture Presse (6 mois)</h3>
+              <h3 className="text-sm font-medium text-white mb-3">Filtres</h3>
+              <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
+                <select
+                  value={filterMois}
+                  onChange={(e) => setFilterMois(e.target.value)}
+                  className="bg-background border border-border rounded px-3 py-2 text-sm text-textPrimary focus:outline-none focus:ring-2 focus:ring-primary"
+                >
+                  <option value="all">Tous les mois</option>
+                  {Array.from(new Set(presseData.map(p => p.Mois))).sort().reverse().map(mois => (
+                    <option key={mois} value={mois}>{mois}</option>
+                  ))}
+                </select>
+
+                <select
+                  value={filterPresseTon}
+                  onChange={(e) => setFilterPresseTon(e.target.value)}
+                  className="bg-background border border-border rounded px-3 py-2 text-sm text-textPrimary focus:outline-none focus:ring-2 focus:ring-primary"
+                >
+                  <option value="all">Tous les tons</option>
+                  <option value="Positif">Positif</option>
+                  <option value="Neutre">Neutre</option>
+                  <option value="Négatif">Négatif</option>
+                </select>
+
+                <select
+                  value={filterPresseTheme}
+                  onChange={(e) => setFilterPresseTheme(e.target.value)}
+                  className="bg-background border border-border rounded px-3 py-2 text-sm text-textPrimary focus:outline-none focus:ring-2 focus:ring-primary"
+                >
+                  <option value="all">Tous les thèmes</option>
+                  {Array.from(new Set(presseData.map(p => p.Thematique))).sort().map(theme => (
+                    <option key={theme} value={theme}>{theme}</option>
+                  ))}
+                </select>
+
+                <select
+                  value={filterPresseMedia}
+                  onChange={(e) => setFilterPresseMedia(e.target.value)}
+                  className="bg-background border border-border rounded px-3 py-2 text-sm text-textPrimary focus:outline-none focus:ring-2 focus:ring-primary"
+                >
+                  <option value="all">Tous les médias</option>
+                  {Array.from(new Set(presseData.map(p => p.Media))).sort().map(media => (
+                    <option key={media} value={media}>{media}</option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            {/* Graphiques KPI Style Google Forms - EN HAUT */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              {/* Par Ton */}
+              <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
+                <h3 className="text-sm font-medium text-white mb-4">Répartition par Ton</h3>
+                <div className="h-[200px]">
+                  <Doughnut
+                    data={{
+                      labels: ['Positif', 'Neutre', 'Négatif'],
+                      datasets: [{
+                        data: [
+                          presseData.filter(p => (filterMois === 'all' || p.Mois === filterMois) && p.Ton === 'Positif').length,
+                          presseData.filter(p => (filterMois === 'all' || p.Mois === filterMois) && p.Ton === 'Neutre').length,
+                          presseData.filter(p => (filterMois === 'all' || p.Mois === filterMois) && p.Ton === 'Négatif').length
+                        ],
+                        backgroundColor: ['#34A853', '#FBBC04', '#EA4335'],
+                        borderWidth: 0,
+                      }]
+                    }}
+                    options={{
+                      responsive: true,
+                      maintainAspectRatio: false,
+                      plugins: {
+                        legend: { display: true, position: 'bottom', labels: { color: '#a1a1aa', font: { size: 10 } } },
+                        tooltip: { backgroundColor: '#0A0A0A', titleColor: '#ffffff', bodyColor: '#a1a1aa' }
+                      }
+                    }}
+                  />
+                </div>
+              </div>
+
+              {/* Par Thématique */}
+              <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
+                <h3 className="text-sm font-medium text-white mb-4">Top 5 Thématiques</h3>
+                <div className="h-[200px]">
+                  <Bar
+                    data={{
+                      labels: (() => {
+                        const themes: { [key: string]: number } = {}
+                        presseData
+                          .filter(p => filterMois === 'all' || p.Mois === filterMois)
+                          .forEach(p => {
+                            themes[p.Thematique] = (themes[p.Thematique] || 0) + 1
+                          })
+                        return Object.entries(themes).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([theme]) => theme)
+                      })(),
+                      datasets: [{
+                        label: 'Articles',
+                        data: (() => {
+                          const themes: { [key: string]: number } = {}
+                          presseData
+                            .filter(p => filterMois === 'all' || p.Mois === filterMois)
+                            .forEach(p => {
+                              themes[p.Thematique] = (themes[p.Thematique] || 0) + 1
+                            })
+                          return Object.entries(themes).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([, count]) => count)
+                        })(),
+                        backgroundColor: ['#4285F4', '#34A853', '#FBBC04', '#EA4335', '#8B5CF6'],
+                        borderWidth: 0,
+                      }]
+                    }}
+                    options={{
+                      responsive: true,
+                      maintainAspectRatio: false,
+                      plugins: {
+                        legend: { display: false },
+                        tooltip: { backgroundColor: '#0A0A0A', titleColor: '#ffffff', bodyColor: '#a1a1aa' }
+                      },
+                      scales: {
+                        x: { grid: { color: 'rgba(255, 255, 255, 0.03)' }, ticks: { color: '#71717a', font: { size: 9 } } },
+                        y: { grid: { color: 'rgba(255, 255, 255, 0.03)' }, ticks: { color: '#71717a', font: { size: 10 } } }
+                      }
+                    }}
+                  />
+                </div>
+              </div>
+
+              {/* Par Média */}
+              <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
+                <h3 className="text-sm font-medium text-white mb-4">Top 5 Médias</h3>
+                <div className="h-[200px]">
+                  <Bar
+                    data={{
+                      labels: (() => {
+                        const medias: { [key: string]: number } = {}
+                        presseData
+                          .filter(p => filterMois === 'all' || p.Mois === filterMois)
+                          .forEach(p => {
+                            medias[p.Media] = (medias[p.Media] || 0) + 1
+                          })
+                        return Object.entries(medias).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([media]) => media.split('.')[0])
+                      })(),
+                      datasets: [{
+                        label: 'Articles',
+                        data: (() => {
+                          const medias: { [key: string]: number } = {}
+                          presseData
+                            .filter(p => filterMois === 'all' || p.Mois === filterMois)
+                            .forEach(p => {
+                              medias[p.Media] = (medias[p.Media] || 0) + 1
+                            })
+                          return Object.entries(medias).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([, count]) => count)
+                        })(),
+                        backgroundColor: ['#4285F4', '#34A853', '#FBBC04', '#EA4335', '#8B5CF6'],
+                        borderWidth: 0,
+                      }]
+                    }}
+                    options={{
+                      responsive: true,
+                      maintainAspectRatio: false,
+                      plugins: {
+                        legend: { display: false },
+                        tooltip: { backgroundColor: '#0A0A0A', titleColor: '#ffffff', bodyColor: '#a1a1aa' }
+                      },
+                      scales: {
+                        x: { grid: { color: 'rgba(255, 255, 255, 0.03)' }, ticks: { color: '#71717a', font: { size: 9 } } },
+                        y: { grid: { color: 'rgba(255, 255, 255, 0.03)' }, ticks: { color: '#71717a', font: { size: 10 } } }
+                      }
+                    }}
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* Évolution Temporelle - EN BAS */}
+            <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
+              <h3 className="text-sm font-medium text-white mb-4">Évolution de la Couverture Presse</h3>
               <div className="w-full h-[250px]">
                 <Line
                   data={{
                     labels: (() => {
                       const monthly: { [key: string]: number } = {}
-                      presseData.forEach((item: any) => {
-                        const month = item['Mois']
-                        if (month) monthly[month] = (monthly[month] || 0) + 1
-                      })
-                      return Object.keys(monthly).sort().slice(-6).map(m => {
+                      presseData
+                        .filter(p => filterPresseTon === 'all' || p.Ton === filterPresseTon)
+                        .filter(p => filterPresseTheme === 'all' || p.Thematique === filterPresseTheme)
+                        .filter(p => filterPresseMedia === 'all' || p.Media === filterPresseMedia)
+                        .forEach((item: any) => {
+                          const month = item.Mois
+                          if (month) monthly[month] = (monthly[month] || 0) + 1
+                        })
+                      const monthNames = ['Jan', 'Fév', 'Mar', 'Avr', 'Mai', 'Jun', 'Jul', 'Aoû', 'Sep', 'Oct', 'Nov', 'Déc']
+                      return Object.keys(monthly).sort().map(m => {
                         const [year, monthNum] = m.split('-')
-                        const monthNames = ['Jan', 'Fév', 'Mar', 'Avr', 'Mai', 'Jun', 'Jul', 'Aoû', 'Sep', 'Oct', 'Nov', 'Déc']
-                        return monthNames[parseInt(monthNum) - 1]
+                        return `${monthNames[parseInt(monthNum) - 1]} ${year}`
                       })
                     })(),
                     datasets: [{
                       label: 'Articles',
                       data: (() => {
                         const monthly: { [key: string]: number } = {}
-                        presseData.forEach((item: any) => {
-                          const month = item['Mois']
-                          if (month) monthly[month] = (monthly[month] || 0) + 1
-                        })
-                        return Object.entries(monthly).sort().slice(-6).map(([, count]) => count)
+                        presseData
+                          .filter(p => filterPresseTon === 'all' || p.Ton === filterPresseTon)
+                          .filter(p => filterPresseTheme === 'all' || p.Thematique === filterPresseTheme)
+                          .filter(p => filterPresseMedia === 'all' || p.Media === filterPresseMedia)
+                          .forEach((item: any) => {
+                            const month = item.Mois
+                            if (month) monthly[month] = (monthly[month] || 0) + 1
+                          })
+                        return Object.entries(monthly).sort().map(([, count]) => count)
                       })(),
                       borderColor: '#EA4335',
                       backgroundColor: 'rgba(234, 67, 53, 0.1)',
@@ -1205,77 +1397,19 @@ export default function DashboardPage() {
               </div>
             </div>
 
-            {/* Graphiques KPI Style Google Forms */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {/* Par Sentiment */}
-              <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
-                <h3 className="text-sm font-medium text-white mb-4">Répartition par Sentiment</h3>
-                <div className="h-[200px]">
-                  <Doughnut
-                    data={{
-                      labels: ['Positif', 'Neutre'],
-                      datasets: [{
-                        data: [
-                          presseData.filter(p => p['Sentiment'] === 'Positif').length,
-                          presseData.filter(p => p['Sentiment'] === 'Neutre').length
-                        ],
-                        backgroundColor: ['#34A853', '#FBBC04'],
-                        borderWidth: 0,
-                      }]
-                    }}
-                    options={{
-                      responsive: true,
-                      maintainAspectRatio: false,
-                      plugins: {
-                        legend: { display: true, position: 'bottom', labels: { color: '#a1a1aa', font: { size: 10 } } },
-                        tooltip: { backgroundColor: '#0A0A0A', titleColor: '#ffffff', bodyColor: '#a1a1aa' }
-                      }
-                    }}
-                  />
-                </div>
-              </div>
-
-              {/* Par Portée */}
-              <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
-                <h3 className="text-sm font-medium text-white mb-4">Répartition par Portée</h3>
-                <div className="h-[200px]">
-                  <Bar
-                    data={{
-                      labels: ['International', 'National', 'Local'],
-                      datasets: [{
-                        label: 'Articles',
-                        data: [
-                          presseData.filter(p => p['Portée'] === 'International').length,
-                          presseData.filter(p => p['Portée'] === 'National').length,
-                          presseData.filter(p => p['Portée'] === 'Local').length
-                        ],
-                        backgroundColor: ['#4285F4', '#34A853', '#FBBC04'],
-                        borderWidth: 0,
-                      }]
-                    }}
-                    options={{
-                      responsive: true,
-                      maintainAspectRatio: false,
-                      plugins: {
-                        legend: { display: false },
-                        tooltip: { backgroundColor: '#0A0A0A', titleColor: '#ffffff', bodyColor: '#a1a1aa' }
-                      },
-                      scales: {
-                        x: { grid: { color: 'rgba(255, 255, 255, 0.03)' }, ticks: { color: '#71717a', font: { size: 10 } } },
-                        y: { grid: { color: 'rgba(255, 255, 255, 0.03)' }, ticks: { color: '#71717a', font: { size: 10 } } }
-                      }
-                    }}
-                  />
-                </div>
-              </div>
-            </div>
-
             {/* Table */}
             <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
               <div className="flex items-center justify-between mb-4">
                 <div>
                   <h3 className="text-sm font-medium text-white">Revue de Presse</h3>
-                  <div className="text-zinc-400 text-sm mt-1">Total: {presseData.length} articles</div>
+                  <div className="text-zinc-400 text-sm mt-1">
+                    Total: {presseData
+                      .filter(p => filterMois === 'all' || p.Mois === filterMois)
+                      .filter(p => filterPresseTon === 'all' || p.Ton === filterPresseTon)
+                      .filter(p => filterPresseTheme === 'all' || p.Thematique === filterPresseTheme)
+                      .filter(p => filterPresseMedia === 'all' || p.Media === filterPresseMedia)
+                      .length} articles
+                  </div>
                 </div>
                 <ExportButton data={presseData} filename="Revue_Presse" title="Revue de Presse - Virunga" />
               </div>
@@ -1284,34 +1418,51 @@ export default function DashboardPage() {
                   <thead className="bg-surfaceHighlight sticky top-0">
                     <tr className="text-left text-zinc-500">
                       <th className="p-2">Date</th>
-                      <th className="p-2">Titre</th>
-                      <th className="p-2">Source</th>
-                      <th className="p-2">Type</th>
-                      <th className="p-2">Sentiment</th>
-                      <th className="p-2">Portée</th>
+                      <th className="p-2">Sujet</th>
+                      <th className="p-2">Média</th>
+                      <th className="p-2">Zone</th>
+                      <th className="p-2">Thématique</th>
+                      <th className="p-2">Ton</th>
+                      <th className="p-2">Lien</th>
                     </tr>
                   </thead>
                   <tbody className="text-zinc-300">
-                    {presseData.map((item, i) => (
-                      <tr key={i} className="border-t border-border hover:bg-surfaceHighlight/30">
-                        <td className="p-2">{item['Date']}</td>
-                        <td className="p-2">{item['Titre']}</td>
-                        <td className="p-2">{item['Source']}</td>
-                        <td className="p-2">
-                          <span className="px-2 py-0.5 rounded text-[10px] bg-purple-500/20 text-purple-400">
-                            {item['Type']}
-                          </span>
-                        </td>
-                        <td className="p-2">
-                          <span className={`px-2 py-0.5 rounded text-[10px] ${
-                            item['Sentiment'] === 'Positif' ? 'bg-green-500/20 text-green-400' : 'bg-yellow-500/20 text-yellow-400'
-                          }`}>
-                            {item['Sentiment']}
-                          </span>
-                        </td>
-                        <td className="p-2">{item['Portée']}</td>
-                      </tr>
-                    ))}
+                    {presseData
+                      .filter(p => filterMois === 'all' || p.Mois === filterMois)
+                      .filter(p => filterPresseTon === 'all' || p.Ton === filterPresseTon)
+                      .filter(p => filterPresseTheme === 'all' || p.Thematique === filterPresseTheme)
+                      .filter(p => filterPresseMedia === 'all' || p.Media === filterPresseMedia)
+                      .map((item, i) => (
+                        <tr key={i} className="border-t border-border hover:bg-surfaceHighlight/30">
+                          <td className="p-2">{item.Date}</td>
+                          <td className="p-2 max-w-xs truncate" title={item.Sujet}>{item.Sujet}</td>
+                          <td className="p-2 text-[10px]">{item.Media.split('/')[2] || item.Media}</td>
+                          <td className="p-2">{item.Zone}</td>
+                          <td className="p-2">
+                            <span className={`px-2 py-0.5 rounded text-[10px] ${
+                              item.Thematique === 'Conservation' ? 'bg-green-500/20 text-green-400' :
+                              item.Thematique === 'Relations communautaires' ? 'bg-blue-500/20 text-blue-400' :
+                              'bg-purple-500/20 text-purple-400'
+                            }`}>
+                              {item.Thematique}
+                            </span>
+                          </td>
+                          <td className="p-2">
+                            <span className={`px-2 py-0.5 rounded text-[10px] ${
+                              item.Ton === 'Positif' ? 'bg-green-500/20 text-green-400' :
+                              item.Ton === 'Neutre' ? 'bg-yellow-500/20 text-yellow-400' :
+                              'bg-red-500/20 text-red-400'
+                            }`}>
+                              {item.Ton}
+                            </span>
+                          </td>
+                          <td className="p-2">
+                            <a href={item.Lien} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline text-[10px]">
+                              Voir
+                            </a>
+                          </td>
+                        </tr>
+                      ))}
                   </tbody>
                 </table>
               </div>
