@@ -773,6 +773,161 @@ export default function DashboardPage() {
               </div>
             </div>
 
+            {/* Nouveaux Graphiques - Deuxième Ligne */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              {/* Par Organisateur */}
+              <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
+                <h3 className="text-sm font-medium text-white mb-4">Top 5 Organisateurs</h3>
+                <div className="h-[200px]">
+                  <Bar
+                    data={{
+                      labels: (() => {
+                        const filtered = activitesData.filter(a =>
+                          (filterMois === 'all' || a.Mois === filterMois) &&
+                          (filterActiviteType === 'all' || a["Type d'activité"] === filterActiviteType || a.Type === filterActiviteType)
+                        )
+                        const organisateurs: { [key: string]: number } = {}
+                        filtered.forEach(a => {
+                          const org = a.Organisateur || 'Non spécifié'
+                          organisateurs[org] = (organisateurs[org] || 0) + 1
+                        })
+                        return Object.keys(organisateurs).sort((a, b) => organisateurs[b] - organisateurs[a]).slice(0, 5)
+                      })(),
+                      datasets: [{
+                        label: 'Activités',
+                        data: (() => {
+                          const filtered = activitesData.filter(a =>
+                            (filterMois === 'all' || a.Mois === filterMois) &&
+                            (filterActiviteType === 'all' || a["Type d'activité"] === filterActiviteType || a.Type === filterActiviteType)
+                          )
+                          const organisateurs: { [key: string]: number } = {}
+                          filtered.forEach(a => {
+                            const org = a.Organisateur || 'Non spécifié'
+                            organisateurs[org] = (organisateurs[org] || 0) + 1
+                          })
+                          return Object.keys(organisateurs).sort((a, b) => organisateurs[b] - organisateurs[a]).slice(0, 5).map(o => organisateurs[o])
+                        })(),
+                        backgroundColor: ['#4285F4', '#34A853', '#FBBC04', '#EA4335', '#8B5CF6'],
+                        borderWidth: 0,
+                      }]
+                    }}
+                    options={{
+                      indexAxis: 'y',
+                      responsive: true,
+                      maintainAspectRatio: false,
+                      plugins: {
+                        legend: { display: false },
+                        tooltip: { backgroundColor: '#0A0A0A', titleColor: '#ffffff', bodyColor: '#a1a1aa' }
+                      },
+                      scales: {
+                        x: { grid: { color: 'rgba(255, 255, 255, 0.03)' }, ticks: { color: '#71717a', font: { size: 10 } } },
+                        y: { grid: { color: 'rgba(255, 255, 255, 0.03)' }, ticks: { color: '#71717a', font: { size: 10 } } }
+                      }
+                    }}
+                  />
+                </div>
+              </div>
+
+              {/* Démographie (Hommes/Femmes/Enfants) */}
+              <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
+                <h3 className="text-sm font-medium text-white mb-4">Démographie (H/F/E)</h3>
+                <div className="h-[200px]">
+                  <Doughnut
+                    data={{
+                      labels: ['Hommes', 'Femmes', 'Enfants'],
+                      datasets: [{
+                        data: (() => {
+                          const filtered = activitesData.filter(a =>
+                            (filterMois === 'all' || a.Mois === filterMois) &&
+                            (filterActiviteType === 'all' || a["Type d'activité"] === filterActiviteType || a.Type === filterActiviteType)
+                          )
+                          const totalHommes = filtered.reduce((sum, a) => sum + parseInt(a['Nombre hommes'] || 0), 0)
+                          const totalFemmes = filtered.reduce((sum, a) => sum + parseInt(a['Nombre femmes'] || 0), 0)
+                          const totalEnfants = filtered.reduce((sum, a) => sum + parseInt(a['Nombre enfants'] || 0), 0)
+                          return [totalHommes, totalFemmes, totalEnfants]
+                        })(),
+                        backgroundColor: ['#4285F4', '#EA4335', '#FBBC04'],
+                        borderWidth: 0,
+                      }]
+                    }}
+                    options={{
+                      responsive: true,
+                      maintainAspectRatio: false,
+                      plugins: {
+                        legend: { display: true, position: 'bottom', labels: { color: '#a1a1aa', font: { size: 10 } } },
+                        tooltip: {
+                          backgroundColor: '#0A0A0A',
+                          titleColor: '#ffffff',
+                          bodyColor: '#a1a1aa',
+                          callbacks: {
+                            label: function(context) {
+                              const label = context.label || ''
+                              const value = context.parsed || 0
+                              const total = context.dataset.data.reduce((a: number, b: number) => a + b, 0)
+                              const percentage = ((value / total) * 100).toFixed(1)
+                              return `${label}: ${value} (${percentage}%)`
+                            }
+                          }
+                        }
+                      }
+                    }}
+                  />
+                </div>
+              </div>
+
+              {/* Par Lieu Précis */}
+              <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
+                <h3 className="text-sm font-medium text-white mb-4">Top 5 Lieux</h3>
+                <div className="h-[200px]">
+                  <Bar
+                    data={{
+                      labels: (() => {
+                        const filtered = activitesData.filter(a =>
+                          (filterMois === 'all' || a.Mois === filterMois) &&
+                          (filterActiviteType === 'all' || a["Type d'activité"] === filterActiviteType || a.Type === filterActiviteType)
+                        )
+                        const lieux: { [key: string]: number } = {}
+                        filtered.forEach(a => {
+                          const lieu = a['Lieu précis'] || a.Lieu || 'Non spécifié'
+                          lieux[lieu] = (lieux[lieu] || 0) + 1
+                        })
+                        return Object.keys(lieux).sort((a, b) => lieux[b] - lieux[a]).slice(0, 5)
+                      })(),
+                      datasets: [{
+                        label: 'Activités',
+                        data: (() => {
+                          const filtered = activitesData.filter(a =>
+                            (filterMois === 'all' || a.Mois === filterMois) &&
+                            (filterActiviteType === 'all' || a["Type d'activité"] === filterActiviteType || a.Type === filterActiviteType)
+                          )
+                          const lieux: { [key: string]: number } = {}
+                          filtered.forEach(a => {
+                            const lieu = a['Lieu précis'] || a.Lieu || 'Non spécifié'
+                            lieux[lieu] = (lieux[lieu] || 0) + 1
+                          })
+                          return Object.keys(lieux).sort((a, b) => lieux[b] - lieux[a]).slice(0, 5).map(l => lieux[l])
+                        })(),
+                        backgroundColor: ['#4285F4', '#34A853', '#FBBC04', '#EA4335', '#8B5CF6'],
+                        borderWidth: 0,
+                      }]
+                    }}
+                    options={{
+                      responsive: true,
+                      maintainAspectRatio: false,
+                      plugins: {
+                        legend: { display: false },
+                        tooltip: { backgroundColor: '#0A0A0A', titleColor: '#ffffff', bodyColor: '#a1a1aa' }
+                      },
+                      scales: {
+                        x: { grid: { color: 'rgba(255, 255, 255, 0.03)' }, ticks: { color: '#71717a', font: { size: 9 } } },
+                        y: { grid: { color: 'rgba(255, 255, 255, 0.03)' }, ticks: { color: '#71717a', font: { size: 10 } } }
+                      }
+                    }}
+                  />
+                </div>
+              </div>
+            </div>
+
             {/* Évolution Temporelle - EN BAS */}
             <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
               <h3 className="text-sm font-medium text-white mb-4">Évolution des Activités</h3>
