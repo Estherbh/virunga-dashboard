@@ -31,6 +31,7 @@ const OraFloatingChat = dynamic(() => import('@/components/OraFloatingChat'), { 
 // Import des données de démo
 import { presseDataDemo } from '@/data/presseData'
 import { newsletterDataDemo } from '@/data/newsletterData'
+import { terrainVirungaData } from '@/data/terrainData'
 
 ChartJS.register(
   CategoryScale,
@@ -232,42 +233,12 @@ export default function DashboardPage() {
         ])
       }
 
-      // Terrains - Données de démo (6 mois)
+      // Terrains Virunga - Propriétés foncières
       if (terrainsRes?.ok) {
         const data = await terrainsRes.json()
         setTerrainsData(data.data || [])
       } else {
-        setTerrainsData([
-          // Janvier 2025
-          { 'Date': '2025-01-20', 'Mois': '2025-01', 'Type': 'Enquête', 'Secteur': 'Mikeno', 'Thème': 'Agriculture', 'Participants': '85', 'Satisfaction': '4.2' },
-          { 'Date': '2025-01-15', 'Mois': '2025-01', 'Type': 'Focus Group', 'Secteur': 'Nyiragongo', 'Thème': 'Éducation', 'Participants': '32', 'Satisfaction': '4.5' },
-          { 'Date': '2025-01-08', 'Mois': '2025-01', 'Type': 'Interview', 'Secteur': 'Bukima', 'Thème': 'Conservation', 'Participants': '18', 'Satisfaction': '4.8' },
-
-          // Décembre 2024
-          { 'Date': '2024-12-22', 'Mois': '2024-12', 'Type': 'Enquête', 'Secteur': 'Djomba', 'Thème': 'Santé', 'Participants': '92', 'Satisfaction': '3.9' },
-          { 'Date': '2024-12-15', 'Mois': '2024-12', 'Type': 'Focus Group', 'Secteur': 'Tongo', 'Thème': 'Agriculture', 'Participants': '28', 'Satisfaction': '4.3' },
-          { 'Date': '2024-12-08', 'Mois': '2024-12', 'Type': 'Interview', 'Secteur': 'Mikeno', 'Thème': 'Tourisme', 'Participants': '15', 'Satisfaction': '4.6' },
-
-          // Novembre 2024
-          { 'Date': '2024-11-25', 'Mois': '2024-11', 'Type': 'Enquête', 'Secteur': 'Nyiragongo', 'Thème': 'Éducation', 'Participants': '78', 'Satisfaction': '4.1' },
-          { 'Date': '2024-11-18', 'Mois': '2024-11', 'Type': 'Focus Group', 'Secteur': 'Bukima', 'Thème': 'Conservation', 'Participants': '35', 'Satisfaction': '4.7' },
-          { 'Date': '2024-11-10', 'Mois': '2024-11', 'Type': 'Interview', 'Secteur': 'Djomba', 'Thème': 'Agriculture', 'Participants': '22', 'Satisfaction': '4.4' },
-
-          // Octobre 2024
-          { 'Date': '2024-10-22', 'Mois': '2024-10', 'Type': 'Enquête', 'Secteur': 'Tongo', 'Thème': 'Santé', 'Participants': '88', 'Satisfaction': '4.0' },
-          { 'Date': '2024-10-15', 'Mois': '2024-10', 'Type': 'Focus Group', 'Secteur': 'Mikeno', 'Thème': 'Tourisme', 'Participants': '30', 'Satisfaction': '4.5' },
-          { 'Date': '2024-10-08', 'Mois': '2024-10', 'Type': 'Interview', 'Secteur': 'Nyiragongo', 'Thème': 'Éducation', 'Participants': '20', 'Satisfaction': '4.3' },
-
-          // Septembre 2024
-          { 'Date': '2024-09-20', 'Mois': '2024-09', 'Type': 'Enquête', 'Secteur': 'Bukima', 'Thème': 'Conservation', 'Participants': '95', 'Satisfaction': '4.6' },
-          { 'Date': '2024-09-15', 'Mois': '2024-09', 'Type': 'Focus Group', 'Secteur': 'Djomba', 'Thème': 'Agriculture', 'Participants': '38', 'Satisfaction': '4.2' },
-          { 'Date': '2024-09-08', 'Mois': '2024-09', 'Type': 'Interview', 'Secteur': 'Tongo', 'Thème': 'Santé', 'Participants': '25', 'Satisfaction': '4.4' },
-
-          // Août 2024
-          { 'Date': '2024-08-25', 'Mois': '2024-08', 'Type': 'Enquête', 'Secteur': 'Mikeno', 'Thème': 'Tourisme', 'Participants': '82', 'Satisfaction': '4.1' },
-          { 'Date': '2024-08-18', 'Mois': '2024-08', 'Type': 'Focus Group', 'Secteur': 'Nyiragongo', 'Thème': 'Éducation', 'Participants': '33', 'Satisfaction': '4.5' },
-          { 'Date': '2024-08-10', 'Mois': '2024-08', 'Type': 'Interview', 'Secteur': 'Bukima', 'Thème': 'Conservation', 'Participants': '19', 'Satisfaction': '4.7' },
-        ])
+        setTerrainsData(terrainVirungaData)
       }
 
       // Visites - Données de démo (6 mois)
