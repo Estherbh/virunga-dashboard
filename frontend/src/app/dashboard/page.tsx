@@ -878,6 +878,54 @@ export default function DashboardPage() {
         {/* NEWSLETTER TAB */}
         {activeTab === 'newsletter' && (
           <div className="space-y-4">
+            {/* Gestion des abonnes - OWNER ONLY */}
+            {userRole === 'owner' && (
+              <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-6">
+                <div className="flex items-center justify-between mb-4">
+                  <h3 className="text-lg font-semibold text-white">Gestion des Abonnes</h3>
+                  <a
+                    href="/newsletter/subscribe"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="px-4 py-2 bg-virunga-green hover:bg-emerald-600 text-white text-sm font-medium rounded-lg transition-colors flex items-center gap-2"
+                  >
+                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                    </svg>
+                    Page d'Inscription
+                  </a>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-4">
+                  <div className="bg-surface border border-border rounded-lg p-4">
+                    <div className="text-zinc-400 text-xs mb-1">Total Abonnes</div>
+                    <div className="text-2xl font-bold text-white">1,247</div>
+                    <div className="text-emerald-400 text-xs mt-1">+8% ce mois</div>
+                  </div>
+                  <div className="bg-surface border border-border rounded-lg p-4">
+                    <div className="text-zinc-400 text-xs mb-1">Taux d'Ouverture Moyen</div>
+                    <div className="text-2xl font-bold text-white">68%</div>
+                    <div className="text-emerald-400 text-xs mt-1">+12% ce mois</div>
+                  </div>
+                  <div className="bg-surface border border-border rounded-lg p-4">
+                    <div className="text-zinc-400 text-xs mb-1">Taux de Clic Moyen</div>
+                    <div className="text-2xl font-bold text-white">24%</div>
+                    <div className="text-yellow-400 text-xs mt-1">-2% ce mois</div>
+                  </div>
+                  <div className="bg-surface border border-border rounded-lg p-4">
+                    <div className="text-zinc-400 text-xs mb-1">Newsletters Envoyees</div>
+                    <div className="text-2xl font-bold text-white">{newsletterCampaigns.length}</div>
+                    <div className="text-zinc-400 text-xs mt-1">Total</div>
+                  </div>
+                </div>
+
+                <div className="text-sm text-zinc-400">
+                  <p>Lien public d'inscription: <code className="bg-surface px-2 py-1 rounded text-virunga-green">{typeof window !== 'undefined' ? window.location.origin : ''}/newsletter/subscribe</code></p>
+                  <p className="mt-2 text-xs">Partagez ce lien sur vos reseaux sociaux pour permettre aux gens de s'inscrire a votre newsletter.</p>
+                </div>
+              </div>
+            )}
+
             {/* Filtres */}
             <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
               <h3 className="text-sm font-medium text-white mb-3">Filtres</h3>
