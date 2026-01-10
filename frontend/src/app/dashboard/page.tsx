@@ -652,20 +652,246 @@ export default function DashboardPage() {
         {/* NEWSLETTER TAB */}
         {activeTab === 'newsletter' && (
           <div className="space-y-4">
-            {/* Évolution Temporelle */}
+            {/* Filtres */}
             <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
-              <h3 className="text-sm font-medium text-white mb-4">Évolution des Ouvertures (6 mois)</h3>
+              <h3 className="text-sm font-medium text-white mb-3">Filtres</h3>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                <select
+                  value={filterMois}
+                  onChange={(e) => setFilterMois(e.target.value)}
+                  className="bg-background border border-border rounded px-3 py-2 text-sm text-textPrimary focus:outline-none focus:ring-2 focus:ring-primary"
+                >
+                  <option value="all">Tous les mois</option>
+                  {Array.from(new Set(newsletterCampaigns.map(c => c.mois))).sort().reverse().map(mois => (
+                    <option key={mois} value={mois}>{mois}</option>
+                  ))}
+                </select>
+
+                <select
+                  value={filterNewsletterTheme}
+                  onChange={(e) => setFilterNewsletterTheme(e.target.value)}
+                  className="bg-background border border-border rounded px-3 py-2 text-sm text-textPrimary focus:outline-none focus:ring-2 focus:ring-primary"
+                >
+                  <option value="all">Tous les thèmes</option>
+                  {Array.from(new Set(newsletterCampaigns.map(c => c.theme))).sort().map(theme => (
+                    <option key={theme} value={theme}>{theme}</option>
+                  ))}
+                </select>
+
+                <select
+                  value={filterNewsletterSecteur}
+                  onChange={(e) => setFilterNewsletterSecteur(e.target.value)}
+                  className="bg-background border border-border rounded px-3 py-2 text-sm text-textPrimary focus:outline-none focus:ring-2 focus:ring-primary"
+                >
+                  <option value="all">Tous les secteurs</option>
+                  {Array.from(new Set(newsletterCampaigns.map(c => c.secteur))).sort().map(secteur => (
+                    <option key={secteur} value={secteur}>{secteur}</option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            {/* Graphiques KPI Style Google Forms - EN HAUT */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              {/* Répartition par Thème */}
+              <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
+                <h3 className="text-sm font-medium text-white mb-4">Répartition par Thème</h3>
+                <div className="h-[200px]">
+                  <Doughnut
+                    data={{
+                      labels: (() => {
+                        const filtered = newsletterCampaigns.filter(c =>
+                          (filterMois === 'all' || c.mois === filterMois) &&
+                          (filterNewsletterSecteur === 'all' || c.secteur === filterNewsletterSecteur)
+                        )
+                        return [...new Set(filtered.map(c => c.theme))]
+                      })(),
+                      datasets: [{
+                        data: (() => {
+                          const filtered = newsletterCampaigns.filter(c =>
+                            (filterMois === 'all' || c.mois === filterMois) &&
+                            (filterNewsletterSecteur === 'all' || c.secteur === filterNewsletterSecteur)
+                          )
+                          return [...new Set(filtered.map(c => c.theme))].map(theme =>
+                            filtered.filter(c => c.theme === theme).length
+                          )
+                        })(),
+                        backgroundColor: ['#4285F4', '#34A853', '#FBBC04', '#EA4335', '#8B5CF6'],
+                        borderWidth: 0,
+                      }]
+                    }}
+                    options={{
+                      responsive: true,
+                      maintainAspectRatio: false,
+                      plugins: {
+                        legend: { display: true, position: 'bottom', labels: { color: '#a1a1aa', font: { size: 10 } } },
+                        tooltip: { backgroundColor: '#0A0A0A', titleColor: '#ffffff', bodyColor: '#a1a1aa' }
+                      }
+                    }}
+                  />
+                </div>
+              </div>
+
+              {/* Répartition par Secteur */}
+              <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
+                <h3 className="text-sm font-medium text-white mb-4">Répartition par Secteur</h3>
+                <div className="h-[200px]">
+                  <Doughnut
+                    data={{
+                      labels: (() => {
+                        const filtered = newsletterCampaigns.filter(c =>
+                          (filterMois === 'all' || c.mois === filterMois) &&
+                          (filterNewsletterTheme === 'all' || c.theme === filterNewsletterTheme)
+                        )
+                        return [...new Set(filtered.map(c => c.secteur))]
+                      })(),
+                      datasets: [{
+                        data: (() => {
+                          const filtered = newsletterCampaigns.filter(c =>
+                            (filterMois === 'all' || c.mois === filterMois) &&
+                            (filterNewsletterTheme === 'all' || c.theme === filterNewsletterTheme)
+                          )
+                          return [...new Set(filtered.map(c => c.secteur))].map(secteur =>
+                            filtered.filter(c => c.secteur === secteur).length
+                          )
+                        })(),
+                        backgroundColor: ['#4285F4', '#34A853', '#FBBC04', '#EA4335', '#8B5CF6', '#EA4335'],
+                        borderWidth: 0,
+                      }]
+                    }}
+                    options={{
+                      responsive: true,
+                      maintainAspectRatio: false,
+                      plugins: {
+                        legend: { display: true, position: 'bottom', labels: { color: '#a1a1aa', font: { size: 9 } } },
+                        tooltip: { backgroundColor: '#0A0A0A', titleColor: '#ffffff', bodyColor: '#a1a1aa' }
+                      }
+                    }}
+                  />
+                </div>
+              </div>
+
+              {/* Taux d'Ouverture par Thème (Owner only) */}
+              <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
+                <h3 className="text-sm font-medium text-white mb-4">
+                  {userRole === 'owner' ? 'Taux d\'Ouverture par Thème' : 'Campagnes par Thème'}
+                </h3>
+                <div className="h-[200px]">
+                  {userRole === 'owner' ? (
+                    <Bar
+                      data={{
+                        labels: (() => {
+                          const filtered = newsletterCampaigns.filter(c =>
+                            (filterMois === 'all' || c.mois === filterMois) &&
+                            (filterNewsletterSecteur === 'all' || c.secteur === filterNewsletterSecteur)
+                          )
+                          return [...new Set(filtered.map(c => c.theme))]
+                        })(),
+                        datasets: [{
+                          label: 'Taux (%)',
+                          data: (() => {
+                            const filtered = newsletterCampaigns.filter(c =>
+                              (filterMois === 'all' || c.mois === filterMois) &&
+                              (filterNewsletterSecteur === 'all' || c.secteur === filterNewsletterSecteur)
+                            )
+                            return [...new Set(filtered.map(c => c.theme))].map(theme => {
+                              const campaigns = filtered.filter(c => c.theme === theme)
+                              const avgRate = campaigns.reduce((sum, c) => sum + (c.open_rate || 0), 0) / campaigns.length
+                              return Math.round(avgRate)
+                            })
+                          })(),
+                          backgroundColor: ['#4285F4', '#34A853', '#FBBC04', '#EA4335', '#8B5CF6'],
+                          borderWidth: 0,
+                        }]
+                      }}
+                      options={{
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                          legend: { display: false },
+                          tooltip: { backgroundColor: '#0A0A0A', titleColor: '#ffffff', bodyColor: '#a1a1aa' }
+                        },
+                        scales: {
+                          x: { grid: { color: 'rgba(255, 255, 255, 0.03)' }, ticks: { color: '#71717a', font: { size: 10 } } },
+                          y: { grid: { color: 'rgba(255, 255, 255, 0.03)' }, ticks: { color: '#71717a', font: { size: 10 } } }
+                        }
+                      }}
+                    />
+                  ) : (
+                    <Bar
+                      data={{
+                        labels: (() => {
+                          const filtered = newsletterCampaigns.filter(c =>
+                            (filterMois === 'all' || c.mois === filterMois) &&
+                            (filterNewsletterSecteur === 'all' || c.secteur === filterNewsletterSecteur)
+                          )
+                          return [...new Set(filtered.map(c => c.theme))]
+                        })(),
+                        datasets: [{
+                          label: 'Nombre',
+                          data: (() => {
+                            const filtered = newsletterCampaigns.filter(c =>
+                              (filterMois === 'all' || c.mois === filterMois) &&
+                              (filterNewsletterSecteur === 'all' || c.secteur === filterNewsletterSecteur)
+                            )
+                            return [...new Set(filtered.map(c => c.theme))].map(theme =>
+                              filtered.filter(c => c.theme === theme).length
+                            )
+                          })(),
+                          backgroundColor: ['#4285F4', '#34A853', '#FBBC04', '#EA4335', '#8B5CF6'],
+                          borderWidth: 0,
+                        }]
+                      }}
+                      options={{
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                          legend: { display: false },
+                          tooltip: { backgroundColor: '#0A0A0A', titleColor: '#ffffff', bodyColor: '#a1a1aa' }
+                        },
+                        scales: {
+                          x: { grid: { color: 'rgba(255, 255, 255, 0.03)' }, ticks: { color: '#71717a', font: { size: 10 } } },
+                          y: { grid: { color: 'rgba(255, 255, 255, 0.03)' }, ticks: { color: '#71717a', font: { size: 10 } } }
+                        }
+                      }}
+                    />
+                  )}
+                </div>
+              </div>
+            </div>
+
+            {/* Évolution Temporelle - EN BAS */}
+            <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
+              <h3 className="text-sm font-medium text-white mb-4">
+                {userRole === 'owner' ? 'Évolution des Ouvertures' : 'Évolution des Campagnes'}
+              </h3>
               <div className="w-full h-[250px]">
                 <Line
                   data={{
-                    labels: newsletterCampaigns.slice().reverse().map(c => {
-                      const [year, month] = c.mois.split('-')
+                    labels: (() => {
+                      const filtered = newsletterCampaigns
+                        .filter(c =>
+                          (filterNewsletterTheme === 'all' || c.theme === filterNewsletterTheme) &&
+                          (filterNewsletterSecteur === 'all' || c.secteur === filterNewsletterSecteur)
+                        )
+                        .sort((a, b) => a.mois.localeCompare(b.mois))
                       const monthNames = ['Jan', 'Fév', 'Mar', 'Avr', 'Mai', 'Jun', 'Jul', 'Aoû', 'Sep', 'Oct', 'Nov', 'Déc']
-                      return monthNames[parseInt(month) - 1]
-                    }),
+                      return filtered.map(c => {
+                        const [year, month] = c.mois.split('-')
+                        return `${monthNames[parseInt(month) - 1]} ${year}`
+                      })
+                    })(),
                     datasets: [{
-                      label: 'Ouvertures',
-                      data: newsletterCampaigns.slice().reverse().map(c => c.opens),
+                      label: userRole === 'owner' ? 'Ouvertures' : 'Campagnes',
+                      data: (() => {
+                        const filtered = newsletterCampaigns
+                          .filter(c =>
+                            (filterNewsletterTheme === 'all' || c.theme === filterNewsletterTheme) &&
+                            (filterNewsletterSecteur === 'all' || c.secteur === filterNewsletterSecteur)
+                          )
+                          .sort((a, b) => a.mois.localeCompare(b.mois))
+                        return userRole === 'owner' ? filtered.map(c => c.opens) : filtered.map(() => 1)
+                      })(),
                       borderColor: '#8B5CF6',
                       backgroundColor: 'rgba(139, 92, 246, 0.1)',
                       fill: true,
@@ -683,74 +909,19 @@ export default function DashboardPage() {
               </div>
             </div>
 
-            {/* Graphiques KPI Style Google Forms */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {/* Taux d'Ouverture */}
-              <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
-                <h3 className="text-sm font-medium text-white mb-4">Taux d'Ouverture par Thème</h3>
-                <div className="h-[200px]">
-                  <Bar
-                    data={{
-                      labels: [...new Set(newsletterCampaigns.map(c => c.theme))],
-                      datasets: [{
-                        label: 'Taux (%)',
-                        data: [...new Set(newsletterCampaigns.map(c => c.theme))].map(theme => {
-                          const campaigns = newsletterCampaigns.filter(c => c.theme === theme)
-                          const avgRate = campaigns.reduce((sum, c) => sum + (c.opens / c.total_recipients * 100), 0) / campaigns.length
-                          return Math.round(avgRate)
-                        }),
-                        backgroundColor: ['#4285F4', '#34A853', '#FBBC04', '#EA4335', '#8B5CF6'],
-                        borderWidth: 0,
-                      }]
-                    }}
-                    options={{
-                      responsive: true,
-                      maintainAspectRatio: false,
-                      plugins: {
-                        legend: { display: false },
-                        tooltip: { backgroundColor: '#0A0A0A', titleColor: '#ffffff', bodyColor: '#a1a1aa' }
-                      },
-                      scales: {
-                        x: { grid: { color: 'rgba(255, 255, 255, 0.03)' }, ticks: { color: '#71717a', font: { size: 10 } } },
-                        y: { grid: { color: 'rgba(255, 255, 255, 0.03)' }, ticks: { color: '#71717a', font: { size: 10 } } }
-                      }
-                    }}
-                  />
-                </div>
-              </div>
-
-              {/* Répartition par Thème */}
-              <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
-                <h3 className="text-sm font-medium text-white mb-4">Répartition par Thème</h3>
-                <div className="h-[200px]">
-                  <Doughnut
-                    data={{
-                      labels: [...new Set(newsletterCampaigns.map(c => c.theme))],
-                      datasets: [{
-                        data: [...new Set(newsletterCampaigns.map(c => c.theme))].map(theme =>
-                          newsletterCampaigns.filter(c => c.theme === theme).length
-                        ),
-                        backgroundColor: ['#4285F4', '#34A853', '#FBBC04', '#EA4335', '#8B5CF6'],
-                        borderWidth: 0,
-                      }]
-                    }}
-                    options={{
-                      responsive: true,
-                      maintainAspectRatio: false,
-                      plugins: {
-                        legend: { display: true, position: 'bottom', labels: { color: '#a1a1aa', font: { size: 10 } } },
-                        tooltip: { backgroundColor: '#0A0A0A', titleColor: '#ffffff', bodyColor: '#a1a1aa' }
-                      }
-                    }}
-                  />
-                </div>
-              </div>
-            </div>
-
             {/* Campagnes */}
             <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
               <div className="flex items-center justify-between mb-4">
-                <h3 className="text-sm font-medium text-white">Newsletter - Campagnes</h3>
+                <div>
+                  <h3 className="text-sm font-medium text-white">Newsletter - Campagnes</h3>
+                  <div className="text-zinc-400 text-sm mt-1">
+                    Total: {newsletterCampaigns
+                      .filter(c => filterMois === 'all' || c.mois === filterMois)
+                      .filter(c => filterNewsletterTheme === 'all' || c.theme === filterNewsletterTheme)
+                      .filter(c => filterNewsletterSecteur === 'all' || c.secteur === filterNewsletterSecteur)
+                      .length} campagnes
+                  </div>
+                </div>
                 <ExportButton
                   data={newsletterCampaigns}
                   filename="Newsletter_Campagnes"
@@ -760,43 +931,55 @@ export default function DashboardPage() {
 
               {userRole === 'owner' ? (
                 <div className="space-y-3">
-                  {newsletterCampaigns.map(campaign => (
-                    <div key={campaign.id} className="bg-surface border border-border rounded-lg p-4">
-                      <div className="flex justify-between items-start mb-2">
-                        <div>
-                          <h4 className="text-white font-medium">{campaign.titre}</h4>
-                          <p className="text-zinc-500 text-xs">Theme: {campaign.theme} • Envoyée le {campaign.sent_at}</p>
+                  {newsletterCampaigns
+                    .filter(c => filterMois === 'all' || c.mois === filterMois)
+                    .filter(c => filterNewsletterTheme === 'all' || c.theme === filterNewsletterTheme)
+                    .filter(c => filterNewsletterSecteur === 'all' || c.secteur === filterNewsletterSecteur)
+                    .map(campaign => (
+                      <div key={campaign.id} className="bg-surface border border-border rounded-lg p-4">
+                        <div className="flex justify-between items-start mb-2">
+                          <div>
+                            <h4 className="text-white font-medium">{campaign.titre}</h4>
+                            <p className="text-zinc-500 text-xs">
+                              Thème: {campaign.theme} • Secteur: {campaign.secteur} • Envoyée le {campaign.sent_at}
+                            </p>
+                          </div>
+                          <div className="text-right">
+                            <div className="text-white text-xl font-mono">{campaign.total_recipients}</div>
+                            <div className="text-zinc-500 text-[10px]">Destinataires</div>
+                          </div>
                         </div>
-                        <div className="text-right">
-                          <div className="text-white text-xl font-mono">{campaign.total_recipients}</div>
-                          <div className="text-zinc-500 text-[10px]">Destinataires</div>
+                        <div className="grid grid-cols-2 gap-4 mt-4">
+                          <div className="bg-surfaceHighlight/50 p-3 rounded">
+                            <div className="text-emerald-500 text-lg font-mono">{campaign.opens}</div>
+                            <div className="text-zinc-500 text-[10px]">Ouvertures ({campaign.open_rate}%)</div>
+                          </div>
+                          <div className="bg-surfaceHighlight/50 p-3 rounded">
+                            <div className="text-blue-500 text-lg font-mono">{campaign.clicks}</div>
+                            <div className="text-zinc-500 text-[10px]">Clics ({campaign.click_rate}%)</div>
+                          </div>
                         </div>
                       </div>
-                      <div className="grid grid-cols-2 gap-4 mt-4">
-                        <div className="bg-surfaceHighlight/50 p-3 rounded">
-                          <div className="text-emerald-500 text-lg font-mono">{campaign.opens}</div>
-                          <div className="text-zinc-500 text-[10px]">Ouvertures ({Math.round(campaign.opens / campaign.total_recipients * 100)}%)</div>
-                        </div>
-                        <div className="bg-surfaceHighlight/50 p-3 rounded">
-                          <div className="text-blue-500 text-lg font-mono">{campaign.clicks}</div>
-                          <div className="text-zinc-500 text-[10px]">Clics ({Math.round(campaign.clicks / campaign.opens * 100)}%)</div>
-                        </div>
-                      </div>
-                    </div>
-                  ))}
+                    ))}
                 </div>
               ) : (
                 <div className="space-y-3">
-                  <div className="text-zinc-400 text-sm mb-4">Vue limitée aux statistiques globales</div>
-                  {newsletterCampaigns.map(campaign => (
-                    <div key={campaign.id} className="bg-surface border border-border rounded-lg p-4 flex justify-between items-center">
-                      <div>
-                        <div className="text-white font-medium">{campaign.titre}</div>
-                        <div className="text-zinc-500 text-xs">Theme: {campaign.theme}</div>
+                  <div className="text-zinc-400 text-sm mb-4 p-3 bg-yellow-500/10 border border-yellow-500/30 rounded">
+                    ⚠️ Statistiques détaillées (taux d'ouverture, clics) réservées au propriétaire
+                  </div>
+                  {newsletterCampaigns
+                    .filter(c => filterMois === 'all' || c.mois === filterMois)
+                    .filter(c => filterNewsletterTheme === 'all' || c.theme === filterNewsletterTheme)
+                    .filter(c => filterNewsletterSecteur === 'all' || c.secteur === filterNewsletterSecteur)
+                    .map(campaign => (
+                      <div key={campaign.id} className="bg-surface border border-border rounded-lg p-4 flex justify-between items-center">
+                        <div>
+                          <div className="text-white font-medium">{campaign.titre}</div>
+                          <div className="text-zinc-500 text-xs">Thème: {campaign.theme} • Secteur: {campaign.secteur}</div>
+                        </div>
+                        <div className="text-zinc-400 text-sm">{campaign.sent_at}</div>
                       </div>
-                      <div className="text-zinc-400 text-sm">{campaign.sent_at}</div>
-                    </div>
-                  ))}
+                    ))}
                 </div>
               )}
             </div>
