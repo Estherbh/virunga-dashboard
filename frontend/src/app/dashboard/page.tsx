@@ -1797,10 +1797,136 @@ export default function DashboardPage() {
 
         {/* LIMITES TAB */}
         {activeTab === 'limites' && (
-          <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
-            <h3 className="text-sm font-medium text-white mb-4">Limites du Parc National des Virunga</h3>
-            <div className="h-[600px] rounded-lg overflow-hidden">
-              <MapLimites data={limitesData} />
+          <div className="space-y-4">
+            {/* Graphiques KPI Style Google Forms - AU DESSUS DE LA CARTE */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              {/* Par Catégorie de Borne */}
+              <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
+                <h3 className="text-sm font-medium text-white mb-4">Répartition par Catégorie</h3>
+                <div className="h-[200px]">
+                  <Doughnut
+                    data={{
+                      labels: (() => {
+                        const categories = Array.from(new Set(limitesData.map(b => b.Catégorie || 'Non spécifié')))
+                        return categories
+                      })(),
+                      datasets: [{
+                        data: (() => {
+                          const categories = Array.from(new Set(limitesData.map(b => b.Catégorie || 'Non spécifié')))
+                          return categories.map(cat => limitesData.filter(b => b.Catégorie === cat).length)
+                        })(),
+                        backgroundColor: ['#4285F4', '#34A853', '#FBBC04', '#EA4335', '#8B5CF6'],
+                        borderWidth: 0,
+                      }]
+                    }}
+                    options={{
+                      responsive: true,
+                      maintainAspectRatio: false,
+                      plugins: {
+                        legend: { display: true, position: 'bottom', labels: { color: '#a1a1aa', font: { size: 10 } } },
+                        tooltip: { backgroundColor: '#0A0A0A', titleColor: '#ffffff', bodyColor: '#a1a1aa' }
+                      }
+                    }}
+                  />
+                </div>
+              </div>
+
+              {/* Par Secteur */}
+              <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
+                <h3 className="text-sm font-medium text-white mb-4">Bornes par Secteur</h3>
+                <div className="h-[200px]">
+                  <Bar
+                    data={{
+                      labels: (() => {
+                        const secteurs: { [key: string]: number } = {}
+                        limitesData.forEach(b => {
+                          const secteur = b.Secteur || 'Non spécifié'
+                          secteurs[secteur] = (secteurs[secteur] || 0) + 1
+                        })
+                        return Object.keys(secteurs).sort((a, b) => secteurs[b] - secteurs[a])
+                      })(),
+                      datasets: [{
+                        label: 'Bornes',
+                        data: (() => {
+                          const secteurs: { [key: string]: number } = {}
+                          limitesData.forEach(b => {
+                            const secteur = b.Secteur || 'Non spécifié'
+                            secteurs[secteur] = (secteurs[secteur] || 0) + 1
+                          })
+                          return Object.keys(secteurs).sort((a, b) => secteurs[b] - secteurs[a]).map(s => secteurs[s])
+                        })(),
+                        backgroundColor: ['#4285F4', '#34A853', '#FBBC04', '#EA4335', '#8B5CF6'],
+                        borderWidth: 0,
+                      }]
+                    }}
+                    options={{
+                      responsive: true,
+                      maintainAspectRatio: false,
+                      plugins: {
+                        legend: { display: false },
+                        tooltip: { backgroundColor: '#0A0A0A', titleColor: '#ffffff', bodyColor: '#a1a1aa' }
+                      },
+                      scales: {
+                        x: { grid: { color: 'rgba(255, 255, 255, 0.03)' }, ticks: { color: '#71717a', font: { size: 10 } } },
+                        y: { grid: { color: 'rgba(255, 255, 255, 0.03)' }, ticks: { color: '#71717a', font: { size: 10 } } }
+                      }
+                    }}
+                  />
+                </div>
+              </div>
+
+              {/* Par Site */}
+              <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
+                <h3 className="text-sm font-medium text-white mb-4">Bornes par Site</h3>
+                <div className="h-[200px]">
+                  <Bar
+                    data={{
+                      labels: (() => {
+                        const sites: { [key: string]: number } = {}
+                        limitesData.forEach(b => {
+                          const site = b.Site || 'Non spécifié'
+                          sites[site] = (sites[site] || 0) + 1
+                        })
+                        return Object.keys(sites).sort((a, b) => sites[b] - sites[a])
+                      })(),
+                      datasets: [{
+                        label: 'Bornes',
+                        data: (() => {
+                          const sites: { [key: string]: number } = {}
+                          limitesData.forEach(b => {
+                            const site = b.Site || 'Non spécifié'
+                            sites[site] = (sites[site] || 0) + 1
+                          })
+                          return Object.keys(sites).sort((a, b) => sites[b] - sites[a]).map(s => sites[s])
+                        })(),
+                        backgroundColor: ['#4285F4', '#34A853', '#FBBC04', '#EA4335', '#8B5CF6'],
+                        borderWidth: 0,
+                      }]
+                    }}
+                    options={{
+                      indexAxis: 'y',
+                      responsive: true,
+                      maintainAspectRatio: false,
+                      plugins: {
+                        legend: { display: false },
+                        tooltip: { backgroundColor: '#0A0A0A', titleColor: '#ffffff', bodyColor: '#a1a1aa' }
+                      },
+                      scales: {
+                        x: { grid: { color: 'rgba(255, 255, 255, 0.03)' }, ticks: { color: '#71717a', font: { size: 10 } } },
+                        y: { grid: { color: 'rgba(255, 255, 255, 0.03)' }, ticks: { color: '#71717a', font: { size: 10 } } }
+                      }
+                    }}
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* Carte - EN BAS */}
+            <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
+              <h3 className="text-sm font-medium text-white mb-4">Limites du Parc National des Virunga</h3>
+              <div className="h-[600px] rounded-lg overflow-hidden">
+                <MapLimites data={limitesData} />
+              </div>
             </div>
           </div>
         )}
