@@ -78,6 +78,7 @@ export default function DashboardPage() {
   const [filterMois, setFilterMois] = useState<string>('all')
   const [filterActiviteType, setFilterActiviteType] = useState<string>('all')
   const [filterVisiteType, setFilterVisiteType] = useState<string>('all')
+  const [filterVisiteOrganisation, setFilterVisiteOrganisation] = useState<string>('all')
   const [filterPresseTon, setFilterPresseTon] = useState<string>('all')
   const [filterPresseTheme, setFilterPresseTheme] = useState<string>('all')
   const [filterPresseMedia, setFilterPresseMedia] = useState<string>('all')
@@ -1810,7 +1811,7 @@ export default function DashboardPage() {
             {/* Filtres */}
             <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
               <h3 className="text-sm font-medium text-white mb-3">Filtres</h3>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
                 <select
                   value={filterMois}
                   onChange={(e) => setFilterMois(e.target.value)}
@@ -1843,11 +1844,22 @@ export default function DashboardPage() {
                     <option key={groupe} value={groupe}>{groupe}</option>
                   ))}
                 </select>
+
+                <select
+                  value={filterVisiteOrganisation}
+                  onChange={(e) => setFilterVisiteOrganisation(e.target.value)}
+                  className="bg-background border border-border rounded px-3 py-2 text-sm text-textPrimary focus:outline-none focus:ring-2 focus:ring-primary"
+                >
+                  <option value="all">Toutes les organisations</option>
+                  {Array.from(new Set(visitesData.map(v => v.Organisation || 'Non spécifié'))).sort().map(org => (
+                    <option key={org} value={org}>{org}</option>
+                  ))}
+                </select>
               </div>
             </div>
 
             {/* Graphiques KPI Style Google Forms - EN HAUT */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               {/* Par Type */}
               <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
                 <h3 className="text-sm font-medium text-white mb-4">Répartition par Type</h3>
@@ -1859,10 +1871,12 @@ export default function DashboardPage() {
                         data: [
                           visitesData
                             .filter(v => filterMois === 'all' || v.Mois === filterMois)
+                            .filter(v => filterVisiteOrganisation === 'all' || (v.Organisation || 'Non spécifié') === filterVisiteOrganisation)
                             .filter(v => v['Type'] === 'Touristes')
                             .reduce((sum, v) => sum + parseInt(v['Nombre'] || 0), 0),
                           visitesData
                             .filter(v => filterMois === 'all' || v.Mois === filterMois)
+                            .filter(v => filterVisiteOrganisation === 'all' || (v.Organisation || 'Non spécifié') === filterVisiteOrganisation)
                             .filter(v => v['Type'] === 'Stagiaires')
                             .reduce((sum, v) => sum + parseInt(v['Nombre'] || 0), 0)
                         ],
@@ -1895,21 +1909,25 @@ export default function DashboardPage() {
                           visitesData
                             .filter(v => filterMois === 'all' || v.Mois === filterMois)
                             .filter(v => filterVisiteType === 'all' || v.Type === filterVisiteType)
+                            .filter(v => filterVisiteOrganisation === 'all' || (v.Organisation || 'Non spécifié') === filterVisiteOrganisation)
                             .filter(v => v['Groupe'] === 'International')
                             .reduce((sum, v) => sum + parseInt(v['Nombre'] || 0), 0),
                           visitesData
                             .filter(v => filterMois === 'all' || v.Mois === filterMois)
                             .filter(v => filterVisiteType === 'all' || v.Type === filterVisiteType)
+                            .filter(v => filterVisiteOrganisation === 'all' || (v.Organisation || 'Non spécifié') === filterVisiteOrganisation)
                             .filter(v => v['Groupe'] === 'National')
                             .reduce((sum, v) => sum + parseInt(v['Nombre'] || 0), 0),
                           visitesData
                             .filter(v => filterMois === 'all' || v.Mois === filterMois)
                             .filter(v => filterVisiteType === 'all' || v.Type === filterVisiteType)
+                            .filter(v => filterVisiteOrganisation === 'all' || (v.Organisation || 'Non spécifié') === filterVisiteOrganisation)
                             .filter(v => v['Groupe'] === 'Universitaires')
                             .reduce((sum, v) => sum + parseInt(v['Nombre'] || 0), 0),
                           visitesData
                             .filter(v => filterMois === 'all' || v.Mois === filterMois)
                             .filter(v => filterVisiteType === 'all' || v.Type === filterVisiteType)
+                            .filter(v => filterVisiteOrganisation === 'all' || (v.Organisation || 'Non spécifié') === filterVisiteOrganisation)
                             .filter(v => v['Groupe'] === 'Chercheurs')
                             .reduce((sum, v) => sum + parseInt(v['Nombre'] || 0), 0)
                         ],
@@ -1932,6 +1950,59 @@ export default function DashboardPage() {
                   />
                 </div>
               </div>
+
+              {/* Par Organisation */}
+              <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
+                <h3 className="text-sm font-medium text-white mb-4">Top 5 Organisations</h3>
+                <div className="h-[200px]">
+                  <Bar
+                    data={{
+                      labels: (() => {
+                        const filtered = visitesData
+                          .filter(v => filterMois === 'all' || v.Mois === filterMois)
+                          .filter(v => filterVisiteType === 'all' || v.Type === filterVisiteType)
+                        const organisations: { [key: string]: number } = {}
+                        filtered.forEach(v => {
+                          const org = v.Organisation || 'Non spécifié'
+                          const nombre = parseInt(v['Nombre'] || 0)
+                          organisations[org] = (organisations[org] || 0) + nombre
+                        })
+                        return Object.keys(organisations).sort((a, b) => organisations[b] - organisations[a]).slice(0, 5)
+                      })(),
+                      datasets: [{
+                        label: 'Visiteurs',
+                        data: (() => {
+                          const filtered = visitesData
+                            .filter(v => filterMois === 'all' || v.Mois === filterMois)
+                            .filter(v => filterVisiteType === 'all' || v.Type === filterVisiteType)
+                          const organisations: { [key: string]: number } = {}
+                          filtered.forEach(v => {
+                            const org = v.Organisation || 'Non spécifié'
+                            const nombre = parseInt(v['Nombre'] || 0)
+                            organisations[org] = (organisations[org] || 0) + nombre
+                          })
+                          return Object.keys(organisations).sort((a, b) => organisations[b] - organisations[a]).slice(0, 5).map(o => organisations[o])
+                        })(),
+                        backgroundColor: ['#4285F4', '#34A853', '#FBBC04', '#EA4335', '#8B5CF6'],
+                        borderWidth: 0,
+                      }]
+                    }}
+                    options={{
+                      indexAxis: 'y',
+                      responsive: true,
+                      maintainAspectRatio: false,
+                      plugins: {
+                        legend: { display: false },
+                        tooltip: { backgroundColor: '#0A0A0A', titleColor: '#ffffff', bodyColor: '#a1a1aa' }
+                      },
+                      scales: {
+                        x: { grid: { color: 'rgba(255, 255, 255, 0.03)' }, ticks: { color: '#71717a', font: { size: 10 } } },
+                        y: { grid: { color: 'rgba(255, 255, 255, 0.03)' }, ticks: { color: '#71717a', font: { size: 9 } } }
+                      }
+                    }}
+                  />
+                </div>
+              </div>
             </div>
 
             {/* Évolution Temporelle - EN BAS */}
@@ -1944,6 +2015,7 @@ export default function DashboardPage() {
                       const monthly: { [key: string]: number } = {}
                       visitesData
                         .filter(v => filterVisiteType === 'all' || v.Type === filterVisiteType)
+                        .filter(v => filterVisiteOrganisation === 'all' || (v.Organisation || 'Non spécifié') === filterVisiteOrganisation)
                         .forEach((item: any) => {
                           const month = item['Mois']
                           if (month) {
@@ -1963,6 +2035,7 @@ export default function DashboardPage() {
                         const monthly: { [key: string]: number } = {}
                         visitesData
                           .filter(v => filterVisiteType === 'all' || v.Type === filterVisiteType)
+                          .filter(v => filterVisiteOrganisation === 'all' || (v.Organisation || 'Non spécifié') === filterVisiteOrganisation)
                           .forEach((item: any) => {
                             const month = item['Mois']
                             if (month) {
@@ -1998,6 +2071,7 @@ export default function DashboardPage() {
                     Total: {visitesData
                       .filter(v => filterMois === 'all' || v.Mois === filterMois)
                       .filter(v => filterVisiteType === 'all' || v.Type === filterVisiteType)
+                      .filter(v => filterVisiteOrganisation === 'all' || (v.Organisation || 'Non spécifié') === filterVisiteOrganisation)
                       .reduce((sum, v) => sum + parseInt(v['Nombre'] || 0), 0)} visiteurs
                   </div>
                 </div>
@@ -2010,6 +2084,7 @@ export default function DashboardPage() {
                       <th className="p-2">Date</th>
                       <th className="p-2">Type</th>
                       <th className="p-2">Groupe</th>
+                      <th className="p-2">Organisation</th>
                       <th className="p-2">Nombre</th>
                       <th className="p-2">Durée</th>
                       <th className="p-2">Secteur</th>
@@ -2019,6 +2094,7 @@ export default function DashboardPage() {
                     {visitesData
                       .filter(v => filterMois === 'all' || v.Mois === filterMois)
                       .filter(v => filterVisiteType === 'all' || v.Type === filterVisiteType)
+                      .filter(v => filterVisiteOrganisation === 'all' || (v.Organisation || 'Non spécifié') === filterVisiteOrganisation)
                       .map((item, i) => (
                         <tr key={i} className="border-t border-border hover:bg-surfaceHighlight/30">
                           <td className="p-2">{item['Date']}</td>
@@ -2030,6 +2106,7 @@ export default function DashboardPage() {
                             </span>
                           </td>
                           <td className="p-2">{item['Groupe']}</td>
+                          <td className="p-2">{item['Organisation'] || 'Non spécifié'}</td>
                           <td className="p-2 font-mono">{item['Nombre']}</td>
                           <td className="p-2">{item['Durée']}</td>
                           <td className="p-2">{item['Secteur']}</td>
