@@ -2196,56 +2196,43 @@ export default function DashboardPage() {
             {/* Filtres */}
             <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
               <h3 className="text-sm font-medium text-white mb-3">Filtres</h3>
-              <div className="grid grid-cols-4 gap-4">
+              <div className="grid grid-cols-3 gap-4">
                 <div>
-                  <label className="block text-xs text-zinc-400 mb-1">Mois</label>
-                  <select
-                    value={filterTerrainMois}
-                    onChange={(e) => setFilterTerrainMois(e.target.value)}
-                    className="w-full bg-surface border border-border text-white text-xs rounded px-2 py-1.5"
-                  >
-                    <option value="all">Tous les mois</option>
-                    {Array.from(new Set(terrainsData.map(t => t.Mois))).sort().reverse().map(mois => (
-                      <option key={mois} value={mois}>{mois}</option>
-                    ))}
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-xs text-zinc-400 mb-1">Type</label>
+                  <label className="block text-xs text-zinc-400 mb-1">Entité</label>
                   <select
                     value={filterTerrainType}
                     onChange={(e) => setFilterTerrainType(e.target.value)}
                     className="w-full bg-surface border border-border text-white text-xs rounded px-2 py-1.5"
                   >
-                    <option value="all">Tous les types</option>
-                    {Array.from(new Set(terrainsData.map(t => t.Type))).map(type => (
-                      <option key={type} value={type}>{type}</option>
+                    <option value="all">Toutes les entités</option>
+                    {Array.from(new Set(terrainsData.map(t => t.entite))).sort().map(entite => (
+                      <option key={entite} value={entite}>{entite}</option>
                     ))}
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs text-zinc-400 mb-1">Thème</label>
+                  <label className="block text-xs text-zinc-400 mb-1">Usage</label>
                   <select
                     value={filterTerrainTheme}
                     onChange={(e) => setFilterTerrainTheme(e.target.value)}
                     className="w-full bg-surface border border-border text-white text-xs rounded px-2 py-1.5"
                   >
-                    <option value="all">Tous les thèmes</option>
-                    {Array.from(new Set(terrainsData.map(t => t['Thème']))).map(theme => (
-                      <option key={theme} value={theme}>{theme}</option>
+                    <option value="all">Tous les usages</option>
+                    {Array.from(new Set(terrainsData.map(t => t.usage))).sort().map(usage => (
+                      <option key={usage} value={usage}>{usage}</option>
                     ))}
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs text-zinc-400 mb-1">Secteur</label>
+                  <label className="block text-xs text-zinc-400 mb-1">Statut</label>
                   <select
                     value={filterTerrainSecteur}
                     onChange={(e) => setFilterTerrainSecteur(e.target.value)}
                     className="w-full bg-surface border border-border text-white text-xs rounded px-2 py-1.5"
                   >
-                    <option value="all">Tous les secteurs</option>
-                    {Array.from(new Set(terrainsData.map(t => t.Secteur))).map(secteur => (
-                      <option key={secteur} value={secteur}>{secteur}</option>
+                    <option value="all">Tous les statuts</option>
+                    {Array.from(new Set(terrainsData.map(t => t.statut))).sort().map(statut => (
+                      <option key={statut} value={statut}>{statut}</option>
                     ))}
                   </select>
                 </div>
@@ -2253,36 +2240,141 @@ export default function DashboardPage() {
             </div>
 
             {/* Graphiques Google Forms - EN HAUT */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {/* Par Type */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              {/* Par Entité */}
               <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
-                <h3 className="text-sm font-medium text-white mb-4">Répartition par Type</h3>
+                <h3 className="text-sm font-medium text-white mb-4">Répartition par Entité</h3>
                 <div className="h-[200px]">
                   <Doughnut
                     data={{
-                      labels: ['Enquête', 'Focus Group', 'Interview'],
+                      labels: (() => {
+                        const entites = Array.from(new Set(terrainsData
+                          .filter(t =>
+                            (filterTerrainTheme === 'all' || t.usage === filterTerrainTheme) &&
+                            (filterTerrainSecteur === 'all' || t.statut === filterTerrainSecteur)
+                          )
+                          .map(t => t.entite)))
+                        return entites
+                      })(),
                       datasets: [{
-                        data: [
-                          terrainsData.filter(t =>
-                            (filterTerrainMois === 'all' || t.Mois === filterTerrainMois) &&
-                            (filterTerrainTheme === 'all' || t['Thème'] === filterTerrainTheme) &&
-                            (filterTerrainSecteur === 'all' || t.Secteur === filterTerrainSecteur) &&
-                            t['Type'] === 'Enquête'
-                          ).length,
-                          terrainsData.filter(t =>
-                            (filterTerrainMois === 'all' || t.Mois === filterTerrainMois) &&
-                            (filterTerrainTheme === 'all' || t['Thème'] === filterTerrainTheme) &&
-                            (filterTerrainSecteur === 'all' || t.Secteur === filterTerrainSecteur) &&
-                            t['Type'] === 'Focus Group'
-                          ).length,
-                          terrainsData.filter(t =>
-                            (filterTerrainMois === 'all' || t.Mois === filterTerrainMois) &&
-                            (filterTerrainTheme === 'all' || t['Thème'] === filterTerrainTheme) &&
-                            (filterTerrainSecteur === 'all' || t.Secteur === filterTerrainSecteur) &&
-                            t['Type'] === 'Interview'
-                          ).length
-                        ],
-                        backgroundColor: ['#4285F4', '#34A853', '#EA4335'],
+                        data: (() => {
+                          const entites = Array.from(new Set(terrainsData
+                            .filter(t =>
+                              (filterTerrainTheme === 'all' || t.usage === filterTerrainTheme) &&
+                              (filterTerrainSecteur === 'all' || t.statut === filterTerrainSecteur)
+                            )
+                            .map(t => t.entite)))
+                          return entites.map(entite => terrainsData.filter(t =>
+                            (filterTerrainTheme === 'all' || t.usage === filterTerrainTheme) &&
+                            (filterTerrainSecteur === 'all' || t.statut === filterTerrainSecteur) &&
+                            t.entite === entite
+                          ).length)
+                        })(),
+                        backgroundColor: ['#4285F4', '#34A853', '#FBBC04', '#EA4335', '#8B5CF6', '#10b981'],
+                        borderWidth: 0,
+                      }]
+                    }}
+                    options={{
+                      responsive: true,
+                      maintainAspectRatio: false,
+                      plugins: {
+                        legend: { display: true, position: 'bottom', labels: { color: '#a1a1aa', font: { size: 9 } } },
+                        tooltip: { backgroundColor: '#0A0A0A', titleColor: '#ffffff', bodyColor: '#a1a1aa' }
+                      }
+                    }}
+                  />
+                </div>
+              </div>
+
+              {/* Par Usage */}
+              <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
+                <h3 className="text-sm font-medium text-white mb-4">Top 5 Usages</h3>
+                <div className="h-[200px]">
+                  <Bar
+                    data={{
+                      labels: (() => {
+                        const usages: { [key: string]: number } = {}
+                        terrainsData
+                          .filter(t =>
+                            (filterTerrainType === 'all' || t.entite === filterTerrainType) &&
+                            (filterTerrainSecteur === 'all' || t.statut === filterTerrainSecteur)
+                          )
+                          .forEach(t => {
+                            usages[t.usage] = (usages[t.usage] || 0) + 1
+                          })
+                        return Object.entries(usages)
+                          .sort((a, b) => b[1] - a[1])
+                          .slice(0, 5)
+                          .map(([usage]) => usage.length > 15 ? usage.substring(0, 15) + '...' : usage)
+                      })(),
+                      datasets: [{
+                        label: 'Propriétés',
+                        data: (() => {
+                          const usages: { [key: string]: number } = {}
+                          terrainsData
+                            .filter(t =>
+                              (filterTerrainType === 'all' || t.entite === filterTerrainType) &&
+                              (filterTerrainSecteur === 'all' || t.statut === filterTerrainSecteur)
+                            )
+                            .forEach(t => {
+                              usages[t.usage] = (usages[t.usage] || 0) + 1
+                            })
+                          return Object.entries(usages)
+                            .sort((a, b) => b[1] - a[1])
+                            .slice(0, 5)
+                            .map(([, count]) => count)
+                        })(),
+                        backgroundColor: ['#4285F4', '#34A853', '#FBBC04', '#EA4335', '#8B5CF6'],
+                        borderWidth: 0,
+                      }]
+                    }}
+                    options={{
+                      responsive: true,
+                      maintainAspectRatio: false,
+                      indexAxis: 'y' as const,
+                      plugins: {
+                        legend: { display: false },
+                        tooltip: { backgroundColor: '#0A0A0A', titleColor: '#ffffff', bodyColor: '#a1a1aa' }
+                      },
+                      scales: {
+                        x: { grid: { color: 'rgba(255, 255, 255, 0.03)' }, ticks: { color: '#71717a', font: { size: 10 } } },
+                        y: { grid: { color: 'rgba(255, 255, 255, 0.03)' }, ticks: { color: '#71717a', font: { size: 9 } } }
+                      }
+                    }}
+                  />
+                </div>
+              </div>
+
+              {/* Par Statut */}
+              <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
+                <h3 className="text-sm font-medium text-white mb-4">Répartition par Statut</h3>
+                <div className="h-[200px]">
+                  <Doughnut
+                    data={{
+                      labels: (() => {
+                        const statuts = Array.from(new Set(terrainsData
+                          .filter(t =>
+                            (filterTerrainType === 'all' || t.entite === filterTerrainType) &&
+                            (filterTerrainTheme === 'all' || t.usage === filterTerrainTheme)
+                          )
+                          .map(t => t.statut)))
+                        return statuts
+                      })(),
+                      datasets: [{
+                        data: (() => {
+                          const statuts = Array.from(new Set(terrainsData
+                            .filter(t =>
+                              (filterTerrainType === 'all' || t.entite === filterTerrainType) &&
+                              (filterTerrainTheme === 'all' || t.usage === filterTerrainTheme)
+                            )
+                            .map(t => t.statut)))
+                          return statuts.map(statut => terrainsData.filter(t =>
+                            (filterTerrainType === 'all' || t.entite === filterTerrainType) &&
+                            (filterTerrainTheme === 'all' || t.usage === filterTerrainTheme) &&
+                            t.statut === statut
+                          ).length)
+                        })(),
+                        backgroundColor: ['#34A853', '#4285F4', '#FBBC04', '#EA4335'],
                         borderWidth: 0,
                       }]
                     }}
@@ -2297,190 +2389,72 @@ export default function DashboardPage() {
                   />
                 </div>
               </div>
-
-              {/* Par Thème */}
-              <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
-                <h3 className="text-sm font-medium text-white mb-4">Répartition par Thème</h3>
-                <div className="h-[200px]">
-                  <Bar
-                    data={{
-                      labels: ['Agriculture', 'Éducation', 'Conservation', 'Santé', 'Tourisme'],
-                      datasets: [{
-                        label: 'Collectes',
-                        data: [
-                          terrainsData.filter(t =>
-                            (filterTerrainMois === 'all' || t.Mois === filterTerrainMois) &&
-                            (filterTerrainType === 'all' || t.Type === filterTerrainType) &&
-                            (filterTerrainSecteur === 'all' || t.Secteur === filterTerrainSecteur) &&
-                            t['Thème'] === 'Agriculture'
-                          ).length,
-                          terrainsData.filter(t =>
-                            (filterTerrainMois === 'all' || t.Mois === filterTerrainMois) &&
-                            (filterTerrainType === 'all' || t.Type === filterTerrainType) &&
-                            (filterTerrainSecteur === 'all' || t.Secteur === filterTerrainSecteur) &&
-                            t['Thème'] === 'Éducation'
-                          ).length,
-                          terrainsData.filter(t =>
-                            (filterTerrainMois === 'all' || t.Mois === filterTerrainMois) &&
-                            (filterTerrainType === 'all' || t.Type === filterTerrainType) &&
-                            (filterTerrainSecteur === 'all' || t.Secteur === filterTerrainSecteur) &&
-                            t['Thème'] === 'Conservation'
-                          ).length,
-                          terrainsData.filter(t =>
-                            (filterTerrainMois === 'all' || t.Mois === filterTerrainMois) &&
-                            (filterTerrainType === 'all' || t.Type === filterTerrainType) &&
-                            (filterTerrainSecteur === 'all' || t.Secteur === filterTerrainSecteur) &&
-                            t['Thème'] === 'Santé'
-                          ).length,
-                          terrainsData.filter(t =>
-                            (filterTerrainMois === 'all' || t.Mois === filterTerrainMois) &&
-                            (filterTerrainType === 'all' || t.Type === filterTerrainType) &&
-                            (filterTerrainSecteur === 'all' || t.Secteur === filterTerrainSecteur) &&
-                            t['Thème'] === 'Tourisme'
-                          ).length
-                        ],
-                        backgroundColor: ['#34A853', '#4285F4', '#FBBC04', '#EA4335', '#8B5CF6'],
-                        borderWidth: 0,
-                      }]
-                    }}
-                    options={{
-                      responsive: true,
-                      maintainAspectRatio: false,
-                      plugins: {
-                        legend: { display: false },
-                        tooltip: { backgroundColor: '#0A0A0A', titleColor: '#ffffff', bodyColor: '#a1a1aa' }
-                      },
-                      scales: {
-                        x: { grid: { color: 'rgba(255, 255, 255, 0.03)' }, ticks: { color: '#71717a', font: { size: 10 } } },
-                        y: { grid: { color: 'rgba(255, 255, 255, 0.03)' }, ticks: { color: '#71717a', font: { size: 10 } } }
-                      }
-                    }}
-                  />
-                </div>
-              </div>
-            </div>
-
-            {/* Évolution Temporelle - EN BAS */}
-            <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
-              <h3 className="text-sm font-medium text-white mb-4">Évolution des Collectes (6 mois)</h3>
-              <div className="w-full h-[250px]">
-                <Line
-                  data={{
-                    labels: (() => {
-                      const monthly: { [key: string]: number } = {}
-                      terrainsData
-                        .filter(t =>
-                          (filterTerrainType === 'all' || t.Type === filterTerrainType) &&
-                          (filterTerrainTheme === 'all' || t['Thème'] === filterTerrainTheme) &&
-                          (filterTerrainSecteur === 'all' || t.Secteur === filterTerrainSecteur)
-                        )
-                        .forEach((item: any) => {
-                          const month = item['Mois']
-                          if (month) {
-                            const participants = parseInt(item['Participants'] || 0)
-                            monthly[month] = (monthly[month] || 0) + participants
-                          }
-                        })
-                      return Object.keys(monthly).sort().slice(-6).map(m => {
-                        const [year, monthNum] = m.split('-')
-                        const monthNames = ['Jan', 'Fév', 'Mar', 'Avr', 'Mai', 'Jun', 'Jul', 'Aoû', 'Sep', 'Oct', 'Nov', 'Déc']
-                        return monthNames[parseInt(monthNum) - 1]
-                      })
-                    })(),
-                    datasets: [{
-                      label: 'Participants',
-                      data: (() => {
-                        const monthly: { [key: string]: number } = {}
-                        terrainsData
-                          .filter(t =>
-                            (filterTerrainType === 'all' || t.Type === filterTerrainType) &&
-                            (filterTerrainTheme === 'all' || t['Thème'] === filterTerrainTheme) &&
-                            (filterTerrainSecteur === 'all' || t.Secteur === filterTerrainSecteur)
-                          )
-                          .forEach((item: any) => {
-                            const month = item['Mois']
-                            if (month) {
-                              const participants = parseInt(item['Participants'] || 0)
-                              monthly[month] = (monthly[month] || 0) + participants
-                            }
-                          })
-                        return Object.entries(monthly).sort().slice(-6).map(([, count]) => count)
-                      })(),
-                      borderColor: '#FBBC04',
-                      backgroundColor: 'rgba(251, 188, 4, 0.1)',
-                      fill: true,
-                      tension: 0.4,
-                      borderWidth: 2,
-                      pointBackgroundColor: '#0A0A0A',
-                      pointBorderColor: '#FBBC04',
-                      pointBorderWidth: 2,
-                      pointRadius: 4,
-                      pointHoverRadius: 6,
-                    }]
-                  }}
-                  options={chartOptions}
-                />
-              </div>
             </div>
 
             {/* Table */}
             <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
               <div className="flex items-center justify-between mb-4">
                 <div>
-                  <h3 className="text-sm font-medium text-white">BD Terrains</h3>
+                  <h3 className="text-sm font-medium text-white">Terrain Virunga</h3>
                   <div className="text-zinc-400 text-sm mt-1">
                     Total: {terrainsData
                       .filter(t =>
-                        (filterTerrainMois === 'all' || t.Mois === filterTerrainMois) &&
-                        (filterTerrainType === 'all' || t.Type === filterTerrainType) &&
-                        (filterTerrainTheme === 'all' || t['Thème'] === filterTerrainTheme) &&
-                        (filterTerrainSecteur === 'all' || t.Secteur === filterTerrainSecteur)
-                      )
-                      .reduce((sum, t) => sum + parseInt(t['Participants'] || 0), 0)} participants
+                        (filterTerrainType === 'all' || t.entite === filterTerrainType) &&
+                        (filterTerrainTheme === 'all' || t.usage === filterTerrainTheme) &&
+                        (filterTerrainSecteur === 'all' || t.statut === filterTerrainSecteur)
+                      ).length} propriétés
                   </div>
                 </div>
-                <ExportButton data={terrainsData} filename="BD_Terrains" title="BD Terrains - Virunga" />
+                <ExportButton data={terrainsData} filename="Terrain_Virunga" title="Terrain Virunga - Virunga" />
               </div>
               <div className="mt-4 max-h-[400px] overflow-y-auto">
                 <table className="w-full text-xs">
                   <thead className="bg-surfaceHighlight sticky top-0">
                     <tr className="text-left text-zinc-500">
-                      <th className="p-2">Date</th>
-                      <th className="p-2">Type</th>
-                      <th className="p-2">Thème</th>
-                      <th className="p-2">Secteur</th>
-                      <th className="p-2">Participants</th>
-                      <th className="p-2">Satisfaction</th>
+                      <th className="p-2">N°</th>
+                      <th className="p-2">Nom</th>
+                      <th className="p-2">Entité</th>
+                      <th className="p-2">Usage</th>
+                      <th className="p-2">Superficie</th>
+                      <th className="p-2">Statut</th>
+                      <th className="p-2">Échéance</th>
                     </tr>
                   </thead>
                   <tbody className="text-zinc-300">
                     {terrainsData
                       .filter(t =>
-                        (filterTerrainMois === 'all' || t.Mois === filterTerrainMois) &&
-                        (filterTerrainType === 'all' || t.Type === filterTerrainType) &&
-                        (filterTerrainTheme === 'all' || t['Thème'] === filterTerrainTheme) &&
-                        (filterTerrainSecteur === 'all' || t.Secteur === filterTerrainSecteur)
+                        (filterTerrainType === 'all' || t.entite === filterTerrainType) &&
+                        (filterTerrainTheme === 'all' || t.usage === filterTerrainTheme) &&
+                        (filterTerrainSecteur === 'all' || t.statut === filterTerrainSecteur)
                       )
                       .map((item, i) => (
                         <tr key={i} className="border-t border-border hover:bg-surfaceHighlight/30">
-                          <td className="p-2">{item['Date']}</td>
+                          <td className="p-2 font-mono text-zinc-500">{item.numero}</td>
+                          <td className="p-2">{item.nom}</td>
                           <td className="p-2">
                             <span className={`px-2 py-0.5 rounded text-[10px] ${
-                              item['Type'] === 'Enquête' ? 'bg-blue-500/20 text-blue-400' :
-                              item['Type'] === 'Focus Group' ? 'bg-green-500/20 text-green-400' :
+                              item.entite.includes('SPRL') ? 'bg-blue-500/20 text-blue-400' :
+                              item.entite.includes('Developpement') ? 'bg-green-500/20 text-green-400' :
+                              item.entite.includes('Energie') ? 'bg-yellow-500/20 text-yellow-400' :
+                              item.entite.includes('Fondation') ? 'bg-purple-500/20 text-purple-400' :
                               'bg-red-500/20 text-red-400'
                             }`}>
-                              {item['Type']}
+                              {item.entite}
                             </span>
                           </td>
-                          <td className="p-2">{item['Thème']}</td>
-                          <td className="p-2">{item['Secteur']}</td>
-                          <td className="p-2 font-mono">{item['Participants']}</td>
+                          <td className="p-2 text-xs">{item.usage}</td>
+                          <td className="p-2 font-mono">{item.superficie}</td>
                           <td className="p-2">
-                            <span className="px-2 py-0.5 rounded text-[10px] bg-yellow-500/20 text-yellow-400">
-                              ⭐ {item['Satisfaction']}
+                            <span className={`px-2 py-0.5 rounded text-[10px] ${
+                              item.statut === 'Actif' ? 'bg-emerald-500/20 text-emerald-400' :
+                              item.statut === 'Paye' ? 'bg-blue-500/20 text-blue-400' :
+                              item.statut === 'En cours' ? 'bg-yellow-500/20 text-yellow-400' :
+                              'bg-purple-500/20 text-purple-400'
+                            }`}>
+                              {item.statut}
                             </span>
                           </td>
+                          <td className="p-2 text-xs text-zinc-400">{item.echeance}</td>
                         </tr>
                       ))}
                   </tbody>
