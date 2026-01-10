@@ -42,7 +42,7 @@ export default function Sidebar({ activeTab, onTabChange, userName = 'Utilisateu
     { id: 'visites', label: 'Visites & Stages', icon: Users, group: 'data' },
     { id: 'presse', label: 'Revue de Presse', icon: Newspaper, group: 'data' },
     { id: 'newsletter', label: 'Newsletter', icon: FileText, group: 'data' },
-    { id: 'terrains', label: 'BD Terrains', icon: Mountain, group: 'data' },
+    { id: 'terrains', label: 'Terrain Virunga', icon: Mountain, group: 'data' },
     { id: 'limites', label: 'Limites du Parc', icon: Map, group: 'data' },
     { id: 'ora', label: 'Assistant IA', icon: MessageSquare, badge: true, group: 'data' },
   ]
