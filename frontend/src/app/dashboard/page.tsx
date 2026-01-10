@@ -1396,58 +1396,46 @@ export default function DashboardPage() {
         {/* VISITES TAB */}
         {activeTab === 'visites' && (
           <div className="space-y-4">
-            {/* Évolution Temporelle */}
+            {/* Filtres */}
             <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
-              <h3 className="text-sm font-medium text-white mb-4">Évolution des Visites (6 mois)</h3>
-              <div className="w-full h-[250px]">
-                <Line
-                  data={{
-                    labels: (() => {
-                      const monthly: { [key: string]: number } = {}
-                      visitesData.forEach((item: any) => {
-                        const month = item['Mois']
-                        if (month) {
-                          const nombre = parseInt(item['Nombre'] || 0)
-                          monthly[month] = (monthly[month] || 0) + nombre
-                        }
-                      })
-                      return Object.keys(monthly).sort().slice(-6).map(m => {
-                        const [year, monthNum] = m.split('-')
-                        const monthNames = ['Jan', 'Fév', 'Mar', 'Avr', 'Mai', 'Jun', 'Jul', 'Aoû', 'Sep', 'Oct', 'Nov', 'Déc']
-                        return monthNames[parseInt(monthNum) - 1]
-                      })
-                    })(),
-                    datasets: [{
-                      label: 'Visiteurs',
-                      data: (() => {
-                        const monthly: { [key: string]: number } = {}
-                        visitesData.forEach((item: any) => {
-                          const month = item['Mois']
-                          if (month) {
-                            const nombre = parseInt(item['Nombre'] || 0)
-                            monthly[month] = (monthly[month] || 0) + nombre
-                          }
-                        })
-                        return Object.entries(monthly).sort().slice(-6).map(([, count]) => count)
-                      })(),
-                      borderColor: '#8B5CF6',
-                      backgroundColor: 'rgba(139, 92, 246, 0.1)',
-                      fill: true,
-                      tension: 0.4,
-                      borderWidth: 2,
-                      pointBackgroundColor: '#0A0A0A',
-                      pointBorderColor: '#8B5CF6',
-                      pointBorderWidth: 2,
-                      pointRadius: 4,
-                      pointHoverRadius: 6,
-                    }]
+              <h3 className="text-sm font-medium text-white mb-3">Filtres</h3>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                <select
+                  value={filterMois}
+                  onChange={(e) => setFilterMois(e.target.value)}
+                  className="bg-background border border-border rounded px-3 py-2 text-sm text-textPrimary focus:outline-none focus:ring-2 focus:ring-primary"
+                >
+                  <option value="all">Tous les mois</option>
+                  {Array.from(new Set(visitesData.map(v => v.Mois))).sort().reverse().map(mois => (
+                    <option key={mois} value={mois}>{mois}</option>
+                  ))}
+                </select>
+
+                <select
+                  value={filterVisiteType}
+                  onChange={(e) => setFilterVisiteType(e.target.value)}
+                  className="bg-background border border-border rounded px-3 py-2 text-sm text-textPrimary focus:outline-none focus:ring-2 focus:ring-primary"
+                >
+                  <option value="all">Tous les types</option>
+                  <option value="Touristes">Touristes</option>
+                  <option value="Stagiaires">Stagiaires</option>
+                </select>
+
+                <select
+                  onChange={(e) => {
+                    // Filtre groupe si nécessaire
                   }}
-                  options={chartOptions}
-                />
+                  className="bg-background border border-border rounded px-3 py-2 text-sm text-textPrimary focus:outline-none focus:ring-2 focus:ring-primary"
+                >
+                  <option value="all">Tous les groupes</option>
+                  {Array.from(new Set(visitesData.map(v => v.Groupe))).sort().map(groupe => (
+                    <option key={groupe} value={groupe}>{groupe}</option>
+                  ))}
+                </select>
               </div>
             </div>
 
-            {/* Graphiques KPI Style Google Forms */}
+            {/* Graphiques KPI Style Google Forms - EN HAUT */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {/* Par Type */}
               <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
@@ -1458,8 +1446,14 @@ export default function DashboardPage() {
                       labels: ['Touristes', 'Stagiaires'],
                       datasets: [{
                         data: [
-                          visitesData.filter(v => v['Type'] === 'Touristes').reduce((sum, v) => sum + parseInt(v['Nombre'] || 0), 0),
-                          visitesData.filter(v => v['Type'] === 'Stagiaires').reduce((sum, v) => sum + parseInt(v['Nombre'] || 0), 0)
+                          visitesData
+                            .filter(v => filterMois === 'all' || v.Mois === filterMois)
+                            .filter(v => v['Type'] === 'Touristes')
+                            .reduce((sum, v) => sum + parseInt(v['Nombre'] || 0), 0),
+                          visitesData
+                            .filter(v => filterMois === 'all' || v.Mois === filterMois)
+                            .filter(v => v['Type'] === 'Stagiaires')
+                            .reduce((sum, v) => sum + parseInt(v['Nombre'] || 0), 0)
                         ],
                         backgroundColor: ['#4285F4', '#FBBC04'],
                         borderWidth: 0,
@@ -1487,10 +1481,26 @@ export default function DashboardPage() {
                       datasets: [{
                         label: 'Visiteurs',
                         data: [
-                          visitesData.filter(v => v['Groupe'] === 'International').reduce((sum, v) => sum + parseInt(v['Nombre'] || 0), 0),
-                          visitesData.filter(v => v['Groupe'] === 'National').reduce((sum, v) => sum + parseInt(v['Nombre'] || 0), 0),
-                          visitesData.filter(v => v['Groupe'] === 'Universitaires').reduce((sum, v) => sum + parseInt(v['Nombre'] || 0), 0),
-                          visitesData.filter(v => v['Groupe'] === 'Chercheurs').reduce((sum, v) => sum + parseInt(v['Nombre'] || 0), 0)
+                          visitesData
+                            .filter(v => filterMois === 'all' || v.Mois === filterMois)
+                            .filter(v => filterVisiteType === 'all' || v.Type === filterVisiteType)
+                            .filter(v => v['Groupe'] === 'International')
+                            .reduce((sum, v) => sum + parseInt(v['Nombre'] || 0), 0),
+                          visitesData
+                            .filter(v => filterMois === 'all' || v.Mois === filterMois)
+                            .filter(v => filterVisiteType === 'all' || v.Type === filterVisiteType)
+                            .filter(v => v['Groupe'] === 'National')
+                            .reduce((sum, v) => sum + parseInt(v['Nombre'] || 0), 0),
+                          visitesData
+                            .filter(v => filterMois === 'all' || v.Mois === filterMois)
+                            .filter(v => filterVisiteType === 'all' || v.Type === filterVisiteType)
+                            .filter(v => v['Groupe'] === 'Universitaires')
+                            .reduce((sum, v) => sum + parseInt(v['Nombre'] || 0), 0),
+                          visitesData
+                            .filter(v => filterMois === 'all' || v.Mois === filterMois)
+                            .filter(v => filterVisiteType === 'all' || v.Type === filterVisiteType)
+                            .filter(v => v['Groupe'] === 'Chercheurs')
+                            .reduce((sum, v) => sum + parseInt(v['Nombre'] || 0), 0)
                         ],
                         backgroundColor: ['#4285F4', '#34A853', '#FBBC04', '#EA4335'],
                         borderWidth: 0,
@@ -1513,13 +1523,71 @@ export default function DashboardPage() {
               </div>
             </div>
 
+            {/* Évolution Temporelle - EN BAS */}
+            <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
+              <h3 className="text-sm font-medium text-white mb-4">Évolution des Visites</h3>
+              <div className="w-full h-[250px]">
+                <Line
+                  data={{
+                    labels: (() => {
+                      const monthly: { [key: string]: number } = {}
+                      visitesData
+                        .filter(v => filterVisiteType === 'all' || v.Type === filterVisiteType)
+                        .forEach((item: any) => {
+                          const month = item['Mois']
+                          if (month) {
+                            const nombre = parseInt(item['Nombre'] || 0)
+                            monthly[month] = (monthly[month] || 0) + nombre
+                          }
+                        })
+                      const monthNames = ['Jan', 'Fév', 'Mar', 'Avr', 'Mai', 'Jun', 'Jul', 'Aoû', 'Sep', 'Oct', 'Nov', 'Déc']
+                      return Object.keys(monthly).sort().map(m => {
+                        const [year, monthNum] = m.split('-')
+                        return `${monthNames[parseInt(monthNum) - 1]} ${year}`
+                      })
+                    })(),
+                    datasets: [{
+                      label: 'Visiteurs',
+                      data: (() => {
+                        const monthly: { [key: string]: number } = {}
+                        visitesData
+                          .filter(v => filterVisiteType === 'all' || v.Type === filterVisiteType)
+                          .forEach((item: any) => {
+                            const month = item['Mois']
+                            if (month) {
+                              const nombre = parseInt(item['Nombre'] || 0)
+                              monthly[month] = (monthly[month] || 0) + nombre
+                            }
+                          })
+                        return Object.entries(monthly).sort().map(([, count]) => count)
+                      })(),
+                      borderColor: '#8B5CF6',
+                      backgroundColor: 'rgba(139, 92, 246, 0.1)',
+                      fill: true,
+                      tension: 0.4,
+                      borderWidth: 2,
+                      pointBackgroundColor: '#0A0A0A',
+                      pointBorderColor: '#8B5CF6',
+                      pointBorderWidth: 2,
+                      pointRadius: 4,
+                      pointHoverRadius: 6,
+                    }]
+                  }}
+                  options={chartOptions}
+                />
+              </div>
+            </div>
+
             {/* Table */}
             <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
               <div className="flex items-center justify-between mb-4">
                 <div>
                   <h3 className="text-sm font-medium text-white">Visites & Stages</h3>
                   <div className="text-zinc-400 text-sm mt-1">
-                    Total: {visitesData.reduce((sum, v) => sum + parseInt(v['Nombre'] || 0), 0)} visiteurs
+                    Total: {visitesData
+                      .filter(v => filterMois === 'all' || v.Mois === filterMois)
+                      .filter(v => filterVisiteType === 'all' || v.Type === filterVisiteType)
+                      .reduce((sum, v) => sum + parseInt(v['Nombre'] || 0), 0)} visiteurs
                   </div>
                 </div>
                 <ExportButton data={visitesData} filename="Visites_Stages" title="Visites & Stages - Virunga" />
@@ -1537,22 +1605,25 @@ export default function DashboardPage() {
                     </tr>
                   </thead>
                   <tbody className="text-zinc-300">
-                    {visitesData.map((item, i) => (
-                      <tr key={i} className="border-t border-border hover:bg-surfaceHighlight/30">
-                        <td className="p-2">{item['Date']}</td>
-                        <td className="p-2">
-                          <span className={`px-2 py-0.5 rounded text-[10px] ${
-                            item['Type'] === 'Touristes' ? 'bg-blue-500/20 text-blue-400' : 'bg-yellow-500/20 text-yellow-400'
-                          }`}>
-                            {item['Type']}
-                          </span>
-                        </td>
-                        <td className="p-2">{item['Groupe']}</td>
-                        <td className="p-2 font-mono">{item['Nombre']}</td>
-                        <td className="p-2">{item['Durée']}</td>
-                        <td className="p-2">{item['Secteur']}</td>
-                      </tr>
-                    ))}
+                    {visitesData
+                      .filter(v => filterMois === 'all' || v.Mois === filterMois)
+                      .filter(v => filterVisiteType === 'all' || v.Type === filterVisiteType)
+                      .map((item, i) => (
+                        <tr key={i} className="border-t border-border hover:bg-surfaceHighlight/30">
+                          <td className="p-2">{item['Date']}</td>
+                          <td className="p-2">
+                            <span className={`px-2 py-0.5 rounded text-[10px] ${
+                              item['Type'] === 'Touristes' ? 'bg-blue-500/20 text-blue-400' : 'bg-yellow-500/20 text-yellow-400'
+                            }`}>
+                              {item['Type']}
+                            </span>
+                          </td>
+                          <td className="p-2">{item['Groupe']}</td>
+                          <td className="p-2 font-mono">{item['Nombre']}</td>
+                          <td className="p-2">{item['Durée']}</td>
+                          <td className="p-2">{item['Secteur']}</td>
+                        </tr>
+                      ))}
                   </tbody>
                 </table>
               </div>
