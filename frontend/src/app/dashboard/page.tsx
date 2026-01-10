@@ -597,6 +597,150 @@ export default function DashboardPage() {
                 <Line data={chartData} options={chartOptions} />
               </div>
             </div>
+
+            {/* Newsletter Stats */}
+            <div className="bg-surfaceHighlight/30 border border-border rounded-lg p-5">
+              <h3 className="text-sm font-medium text-white mb-4">Newsletter - Vue d'ensemble</h3>
+              <div className="grid grid-cols-2 gap-4">
+                {/* Par Thème */}
+                <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
+                  <h4 className="text-xs font-medium text-zinc-400 mb-3">Répartition par Thème</h4>
+                  <div className="h-[180px]">
+                    <Doughnut
+                      data={{
+                        labels: (() => {
+                          const themes = Array.from(new Set(newsletterCampaigns.map(n => n.theme)))
+                          return themes
+                        })(),
+                        datasets: [{
+                          data: (() => {
+                            const themes = Array.from(new Set(newsletterCampaigns.map(n => n.theme)))
+                            return themes.map(theme => newsletterCampaigns.filter(n => n.theme === theme).length)
+                          })(),
+                          backgroundColor: ['#4285F4', '#34A853', '#FBBC04', '#EA4335', '#8B5CF6'],
+                          borderWidth: 0,
+                        }]
+                      }}
+                      options={{
+                        ...chartOptions,
+                        plugins: {
+                          ...chartOptions.plugins,
+                          legend: { display: true, position: 'bottom', labels: { color: '#fff', font: { size: 10 } } }
+                        }
+                      }}
+                    />
+                  </div>
+                </div>
+
+                {/* Par Secteur */}
+                <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
+                  <h4 className="text-xs font-medium text-zinc-400 mb-3">Répartition par Secteur</h4>
+                  <div className="h-[180px]">
+                    <Doughnut
+                      data={{
+                        labels: (() => {
+                          const secteurs = Array.from(new Set(newsletterCampaigns.map(n => n.secteur)))
+                          return secteurs
+                        })(),
+                        datasets: [{
+                          data: (() => {
+                            const secteurs = Array.from(new Set(newsletterCampaigns.map(n => n.secteur)))
+                            return secteurs.map(secteur => newsletterCampaigns.filter(n => n.secteur === secteur).length)
+                          })(),
+                          backgroundColor: ['#4285F4', '#34A853', '#FBBC04', '#EA4335', '#8B5CF6', '#10b981'],
+                          borderWidth: 0,
+                        }]
+                      }}
+                      options={{
+                        ...chartOptions,
+                        plugins: {
+                          ...chartOptions.plugins,
+                          legend: { display: true, position: 'bottom', labels: { color: '#fff', font: { size: 10 } } }
+                        }
+                      }}
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Revue de Presse Stats */}
+            <div className="bg-surfaceHighlight/30 border border-border rounded-lg p-5">
+              <h3 className="text-sm font-medium text-white mb-4">Revue de Presse - Vue d'ensemble</h3>
+              <div className="grid grid-cols-2 gap-4">
+                {/* Par Ton */}
+                <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
+                  <h4 className="text-xs font-medium text-zinc-400 mb-3">Répartition par Ton</h4>
+                  <div className="h-[180px]">
+                    <Doughnut
+                      data={{
+                        labels: ['Positif', 'Neutre', 'Négatif'],
+                        datasets: [{
+                          data: [
+                            presseData.filter(p => p.Ton === 'Positif').length,
+                            presseData.filter(p => p.Ton === 'Neutre').length,
+                            presseData.filter(p => p.Ton === 'Négatif').length
+                          ],
+                          backgroundColor: ['#34A853', '#FBBC04', '#EA4335'],
+                          borderWidth: 0,
+                        }]
+                      }}
+                      options={{
+                        ...chartOptions,
+                        plugins: {
+                          ...chartOptions.plugins,
+                          legend: { display: true, position: 'bottom', labels: { color: '#fff', font: { size: 10 } } }
+                        }
+                      }}
+                    />
+                  </div>
+                </div>
+
+                {/* Top 5 Médias */}
+                <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
+                  <h4 className="text-xs font-medium text-zinc-400 mb-3">Top 5 Médias</h4>
+                  <div className="h-[180px]">
+                    <Bar
+                      data={{
+                        labels: (() => {
+                          const medias: { [key: string]: number } = {}
+                          presseData.forEach(p => {
+                            medias[p.Media] = (medias[p.Media] || 0) + 1
+                          })
+                          return Object.entries(medias)
+                            .sort((a, b) => b[1] - a[1])
+                            .slice(0, 5)
+                            .map(([media]) => media.length > 20 ? media.substring(0, 20) + '...' : media)
+                        })(),
+                        datasets: [{
+                          label: 'Articles',
+                          data: (() => {
+                            const medias: { [key: string]: number } = {}
+                            presseData.forEach(p => {
+                              medias[p.Media] = (medias[p.Media] || 0) + 1
+                            })
+                            return Object.entries(medias)
+                              .sort((a, b) => b[1] - a[1])
+                              .slice(0, 5)
+                              .map(([, count]) => count)
+                          })(),
+                          backgroundColor: ['#4285F4', '#34A853', '#FBBC04', '#EA4335', '#8B5CF6'],
+                          borderWidth: 0,
+                        }]
+                      }}
+                      options={{
+                        ...chartOptions,
+                        indexAxis: 'y' as const,
+                        plugins: {
+                          ...chartOptions.plugins,
+                          legend: { display: false }
+                        }
+                      }}
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
           </>
         )}
 
