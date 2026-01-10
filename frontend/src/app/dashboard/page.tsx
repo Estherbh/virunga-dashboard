@@ -26,6 +26,11 @@ import dynamic from 'next/dynamic'
 
 // Import dynamique pour éviter les erreurs SSR avec Leaflet
 const MapLimites = dynamic(() => import('@/components/MapLimites'), { ssr: false })
+const OraFloatingChat = dynamic(() => import('@/components/OraFloatingChat'), { ssr: false })
+
+// Import des données de démo
+import { presseDataDemo } from '@/data/presseData'
+import { newsletterDataDemo } from '@/data/newsletterData'
 
 ChartJS.register(
   CategoryScale,
@@ -285,53 +290,16 @@ export default function DashboardPage() {
         ])
       }
 
-      // Presse - Données de démo (6 mois)
+      // Presse - Données complètes de démo
       if (presseRes?.ok) {
         const data = await presseRes.json()
         setPresseData(data.data || [])
       } else {
-        setPresseData([
-          // Janvier 2025
-          { 'Date': '2025-01-20', 'Mois': '2025-01', 'Titre': 'Conservation des Gorilles', 'Source': 'Le Potentiel', 'Type': 'Article', 'Sentiment': 'Positif', 'Portée': 'National' },
-          { 'Date': '2025-01-15', 'Mois': '2025-01', 'Titre': 'Projet Hydroélectrique', 'Source': 'Radio Okapi', 'Type': 'Interview', 'Sentiment': 'Neutre', 'Portée': 'National' },
-          { 'Date': '2025-01-08', 'Mois': '2025-01', 'Titre': 'Tourisme Durable', 'Source': 'BBC Africa', 'Type': 'Reportage', 'Sentiment': 'Positif', 'Portée': 'International' },
-
-          // Décembre 2024
-          { 'Date': '2024-12-22', 'Mois': '2024-12', 'Titre': 'Protection Biodiversité', 'Source': 'National Geographic', 'Type': 'Article', 'Sentiment': 'Positif', 'Portée': 'International' },
-          { 'Date': '2024-12-15', 'Mois': '2024-12', 'Titre': 'Partenariat Communautaire', 'Source': 'L\'Avenir', 'Type': 'Article', 'Sentiment': 'Positif', 'Portée': 'Local' },
-          { 'Date': '2024-12-08', 'Mois': '2024-12', 'Titre': 'Reboisement Massif', 'Source': 'Congo Green', 'Type': 'Reportage', 'Sentiment': 'Positif', 'Portée': 'National' },
-
-          // Novembre 2024
-          { 'Date': '2024-11-25', 'Mois': '2024-11', 'Titre': 'Sécurité Rangers', 'Source': 'Reuters', 'Type': 'Article', 'Sentiment': 'Neutre', 'Portée': 'International' },
-          { 'Date': '2024-11-18', 'Mois': '2024-11', 'Titre': 'Éducation Environnementale', 'Source': 'Radio Maendeleo', 'Type': 'Interview', 'Sentiment': 'Positif', 'Portée': 'Local' },
-          { 'Date': '2024-11-10', 'Mois': '2024-11', 'Titre': 'Volcan Nyiragongo', 'Source': 'AFP', 'Type': 'Reportage', 'Sentiment': 'Neutre', 'Portée': 'International' },
-
-          // Octobre 2024
-          { 'Date': '2024-10-22', 'Mois': '2024-10', 'Titre': 'Agriculture Durable', 'Source': 'Le Potentiel', 'Type': 'Article', 'Sentiment': 'Positif', 'Portée': 'National' },
-          { 'Date': '2024-10-15', 'Mois': '2024-10', 'Titre': 'Formation Rangers', 'Source': 'Radio Okapi', 'Type': 'Interview', 'Sentiment': 'Positif', 'Portée': 'National' },
-          { 'Date': '2024-10-08', 'Mois': '2024-10', 'Titre': 'Impact Climatique', 'Source': 'The Guardian', 'Type': 'Article', 'Sentiment': 'Neutre', 'Portée': 'International' },
-
-          // Septembre 2024
-          { 'Date': '2024-09-20', 'Mois': '2024-09', 'Titre': 'Écotourisme', 'Source': 'Travel Africa', 'Type': 'Reportage', 'Sentiment': 'Positif', 'Portée': 'International' },
-          { 'Date': '2024-09-15', 'Mois': '2024-09', 'Titre': 'Santé Communautaire', 'Source': 'L\'Avenir', 'Type': 'Article', 'Sentiment': 'Positif', 'Portée': 'Local' },
-          { 'Date': '2024-09-08', 'Mois': '2024-09', 'Titre': 'Patrouilles Anti-Braconnage', 'Source': 'Radio Maendeleo', 'Type': 'Interview', 'Sentiment': 'Positif', 'Portée': 'Local' },
-
-          // Août 2024
-          { 'Date': '2024-08-25', 'Mois': '2024-08', 'Titre': 'Patrimoine UNESCO', 'Source': 'UNESCO News', 'Type': 'Article', 'Sentiment': 'Positif', 'Portée': 'International' },
-          { 'Date': '2024-08-18', 'Mois': '2024-08', 'Titre': 'Apiculture Communautaire', 'Source': 'Congo Green', 'Type': 'Reportage', 'Sentiment': 'Positif', 'Portée': 'National' },
-          { 'Date': '2024-08-10', 'Mois': '2024-08', 'Titre': 'Recherche Scientifique', 'Source': 'Science Magazine', 'Type': 'Article', 'Sentiment': 'Positif', 'Portée': 'International' },
-        ])
+        setPresseData(presseDataDemo)
       }
 
-      // Mock newsletter campaigns (6 mois)
-      setNewsletterCampaigns([
-        { id: 1, titre: 'Newsletter Janvier 2025', theme: 'Conservation', sent_at: '2025-01-15', mois: '2025-01', total_recipients: 258, opens: 201, clicks: 78 },
-        { id: 2, titre: 'Newsletter Décembre 2024', theme: 'Tourisme', sent_at: '2024-12-15', mois: '2024-12', total_recipients: 245, opens: 189, clicks: 67 },
-        { id: 3, titre: 'Newsletter Novembre 2024', theme: 'Communauté', sent_at: '2024-11-15', mois: '2024-11', total_recipients: 238, opens: 175, clicks: 54 },
-        { id: 4, titre: 'Newsletter Octobre 2024', theme: 'Recherche', sent_at: '2024-10-15', mois: '2024-10', total_recipients: 230, opens: 168, clicks: 49 },
-        { id: 5, titre: 'Newsletter Septembre 2024', theme: 'Éducation', sent_at: '2024-09-15', mois: '2024-09', total_recipients: 225, opens: 162, clicks: 45 },
-        { id: 6, titre: 'Newsletter Août 2024', theme: 'Conservation', sent_at: '2024-08-15', mois: '2024-08', total_recipients: 218, opens: 155, clicks: 42 },
-      ])
+      // Newsletter campaigns - Données enrichies avec secteurs
+      setNewsletterCampaigns(newsletterDataDemo)
 
       // Mock contenu media data (6 mois)
       setContenuMediaData([
@@ -1533,6 +1501,9 @@ export default function DashboardPage() {
         isOpen={showShortcutsHelp}
         onClose={() => setShowShortcutsHelp(false)}
       />
+
+      {/* Ora Floating Chat - Visible sur tous les onglets */}
+      <OraFloatingChat oraApiUrl={ORA_API_URL} />
     </DashboardLayout>
   )
 }
