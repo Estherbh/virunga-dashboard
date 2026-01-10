@@ -435,7 +435,7 @@ export default function DashboardPage() {
 
   if (loading) {
     return (
-      <DashboardLayout activeTab={activeTab} onTabChange={setActiveTab as any} userName={userName}>
+      <DashboardLayout activeTab={activeTab} onTabChange={setActiveTab as any} userName={userName} userRole={userRole}>
         <div className="flex items-center justify-center h-full">
           <div className="flex flex-col items-center gap-4">
             <div className="w-12 h-12 border-4 rounded-full animate-spin border-white border-t-transparent"></div>
@@ -505,6 +505,7 @@ export default function DashboardPage() {
       activeTab={activeTab}
       onTabChange={setActiveTab as any}
       userName={userName}
+      userRole={userRole}
       title={activeTab === 'dashboard' ? 'Vue Générale' : activeTab.charAt(0).toUpperCase() + activeTab.slice(1)}
       subtitle={activeTab === 'dashboard' ? 'Tableau de Bord' : 'Données'}
     >

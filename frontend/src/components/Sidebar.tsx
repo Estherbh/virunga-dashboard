@@ -29,13 +29,14 @@ interface SidebarProps {
   activeTab?: string
   onTabChange?: (tab: string) => void
   userName?: string
+  userRole?: string
 }
 
-export default function Sidebar({ activeTab, onTabChange, userName = 'Utilisateur' }: SidebarProps) {
+export default function Sidebar({ activeTab, onTabChange, userName = 'Utilisateur', userRole = 'viewer' }: SidebarProps) {
   const pathname = usePathname()
   const router = useRouter()
 
-  const navItems: NavItem[] = [
+  const allNavItems: NavItem[] = [
     { id: 'dashboard', label: 'Vue Générale', icon: LayoutGrid, group: 'workspace' },
     { id: 'activites', label: 'Activités Terrain', icon: Radar, group: 'data' },
     { id: 'contenu-media', label: 'Contenu Média', icon: CalendarDays, group: 'data' },
@@ -46,6 +47,11 @@ export default function Sidebar({ activeTab, onTabChange, userName = 'Utilisateu
     { id: 'limites', label: 'Limites du Parc', icon: Map, group: 'data' },
     { id: 'ora', label: 'Assistant IA', icon: MessageSquare, badge: true, group: 'data' },
   ]
+
+  // Filter navItems based on userRole - only show Ora tab for owner
+  const navItems = userRole === 'owner'
+    ? allNavItems
+    : allNavItems.filter(item => item.id !== 'ora')
 
   const groupedItems = {
     workspace: navItems.filter(item => item.group === 'workspace'),

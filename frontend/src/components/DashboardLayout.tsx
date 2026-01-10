@@ -10,6 +10,7 @@ interface DashboardLayoutProps {
   activeTab?: string
   onTabChange?: (tab: string) => void
   userName?: string
+  userRole?: string
   title?: string
   subtitle?: string
 }
@@ -19,6 +20,7 @@ export default function DashboardLayout({
   activeTab,
   onTabChange,
   userName,
+  userRole,
   title = 'Vue Générale',
   subtitle = 'Tableau de Bord'
 }: DashboardLayoutProps) {
@@ -27,7 +29,7 @@ export default function DashboardLayout({
       <div className="absolute inset-0 bg-noise pointer-events-none z-0"></div>
 
       {/* Sidebar */}
-      <Sidebar activeTab={activeTab} onTabChange={onTabChange} userName={userName} />
+      <Sidebar activeTab={activeTab} onTabChange={onTabChange} userName={userName} userRole={userRole} />
 
       {/* Main Canvas */}
       <main className="flex-1 flex flex-col bg-surface border border-border rounded-xl shadow-2xl overflow-hidden relative z-10">
