@@ -82,6 +82,10 @@ export default function DashboardPage() {
   const [filterPresseMedia, setFilterPresseMedia] = useState<string>('all')
   const [filterNewsletterTheme, setFilterNewsletterTheme] = useState<string>('all')
   const [filterNewsletterSecteur, setFilterNewsletterSecteur] = useState<string>('all')
+  const [filterContenuMois, setFilterContenuMois] = useState<string>('all')
+  const [filterContenuType, setFilterContenuType] = useState<string>('all')
+  const [filterContenuSecteur, setFilterContenuSecteur] = useState<string>('all')
+  const [filterContenuStatut, setFilterContenuStatut] = useState<string>('all')
 
   // Ora Chat
   const [oraMessages, setOraMessages] = useState<any[]>([])
@@ -1278,7 +1282,204 @@ export default function DashboardPage() {
         {/* CONTENU MEDIA TAB */}
         {activeTab === 'contenu-media' && (
           <div className="space-y-4">
-            {/* Évolution Temporelle */}
+            {/* Filtres */}
+            <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
+              <h3 className="text-sm font-medium text-white mb-3">Filtres</h3>
+              <div className="grid grid-cols-4 gap-4">
+                <div>
+                  <label className="block text-xs text-zinc-400 mb-1">Mois</label>
+                  <select
+                    value={filterContenuMois}
+                    onChange={(e) => setFilterContenuMois(e.target.value)}
+                    className="w-full bg-surface border border-border text-white text-xs rounded px-2 py-1.5"
+                  >
+                    <option value="all">Tous les mois</option>
+                    {Array.from(new Set(contenuMediaData.map(c => c.Mois))).sort().reverse().map(mois => (
+                      <option key={mois} value={mois}>{mois}</option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-xs text-zinc-400 mb-1">Type</label>
+                  <select
+                    value={filterContenuType}
+                    onChange={(e) => setFilterContenuType(e.target.value)}
+                    className="w-full bg-surface border border-border text-white text-xs rounded px-2 py-1.5"
+                  >
+                    <option value="all">Tous les types</option>
+                    {Array.from(new Set(contenuMediaData.map(c => c.Type))).map(type => (
+                      <option key={type} value={type}>{type}</option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-xs text-zinc-400 mb-1">Secteur</label>
+                  <select
+                    value={filterContenuSecteur}
+                    onChange={(e) => setFilterContenuSecteur(e.target.value)}
+                    className="w-full bg-surface border border-border text-white text-xs rounded px-2 py-1.5"
+                  >
+                    <option value="all">Tous les secteurs</option>
+                    {Array.from(new Set(contenuMediaData.map(c => c.Secteur))).map(secteur => (
+                      <option key={secteur} value={secteur}>{secteur}</option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-xs text-zinc-400 mb-1">Statut</label>
+                  <select
+                    value={filterContenuStatut}
+                    onChange={(e) => setFilterContenuStatut(e.target.value)}
+                    className="w-full bg-surface border border-border text-white text-xs rounded px-2 py-1.5"
+                  >
+                    <option value="all">Tous les statuts</option>
+                    <option value="Publié">Publié</option>
+                    <option value="Brouillon">Brouillon</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            {/* Graphiques Google Forms - EN HAUT */}
+            <div className="grid grid-cols-3 gap-4">
+              {/* Répartition par Type */}
+              <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
+                <h3 className="text-sm font-medium text-white mb-4">Répartition par Type</h3>
+                <div className="w-full h-[200px] flex items-center justify-center">
+                  <Doughnut
+                    data={{
+                      labels: ['Video', 'Photo', 'Article'],
+                      datasets: [{
+                        data: [
+                          contenuMediaData.filter(c =>
+                            (filterContenuMois === 'all' || c.Mois === filterContenuMois) &&
+                            (filterContenuSecteur === 'all' || c.Secteur === filterContenuSecteur) &&
+                            (filterContenuStatut === 'all' || c.Statut === filterContenuStatut) &&
+                            c.Type === 'Video'
+                          ).length,
+                          contenuMediaData.filter(c =>
+                            (filterContenuMois === 'all' || c.Mois === filterContenuMois) &&
+                            (filterContenuSecteur === 'all' || c.Secteur === filterContenuSecteur) &&
+                            (filterContenuStatut === 'all' || c.Statut === filterContenuStatut) &&
+                            c.Type === 'Photo'
+                          ).length,
+                          contenuMediaData.filter(c =>
+                            (filterContenuMois === 'all' || c.Mois === filterContenuMois) &&
+                            (filterContenuSecteur === 'all' || c.Secteur === filterContenuSecteur) &&
+                            (filterContenuStatut === 'all' || c.Statut === filterContenuStatut) &&
+                            c.Type === 'Article'
+                          ).length,
+                        ],
+                        backgroundColor: ['#4285F4', '#8B5CF6', '#34A853'],
+                        borderWidth: 0,
+                      }]
+                    }}
+                    options={{
+                      ...chartOptions,
+                      plugins: {
+                        ...chartOptions.plugins,
+                        legend: { display: true, position: 'bottom', labels: { color: '#fff', font: { size: 10 } } }
+                      }
+                    }}
+                  />
+                </div>
+              </div>
+
+              {/* Répartition par Statut */}
+              <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
+                <h3 className="text-sm font-medium text-white mb-4">Répartition par Statut</h3>
+                <div className="w-full h-[200px] flex items-center justify-center">
+                  <Doughnut
+                    data={{
+                      labels: ['Publié', 'Brouillon'],
+                      datasets: [{
+                        data: [
+                          contenuMediaData.filter(c =>
+                            (filterContenuMois === 'all' || c.Mois === filterContenuMois) &&
+                            (filterContenuType === 'all' || c.Type === filterContenuType) &&
+                            (filterContenuSecteur === 'all' || c.Secteur === filterContenuSecteur) &&
+                            c.Statut === 'Publié'
+                          ).length,
+                          contenuMediaData.filter(c =>
+                            (filterContenuMois === 'all' || c.Mois === filterContenuMois) &&
+                            (filterContenuType === 'all' || c.Type === filterContenuType) &&
+                            (filterContenuSecteur === 'all' || c.Secteur === filterContenuSecteur) &&
+                            c.Statut === 'Brouillon'
+                          ).length,
+                        ],
+                        backgroundColor: ['#34A853', '#FBBC04'],
+                        borderWidth: 0,
+                      }]
+                    }}
+                    options={{
+                      ...chartOptions,
+                      plugins: {
+                        ...chartOptions.plugins,
+                        legend: { display: true, position: 'bottom', labels: { color: '#fff', font: { size: 10 } } }
+                      }
+                    }}
+                  />
+                </div>
+              </div>
+
+              {/* Top 5 Secteurs */}
+              <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
+                <h3 className="text-sm font-medium text-white mb-4">Top 5 Secteurs</h3>
+                <div className="w-full h-[200px]">
+                  <Bar
+                    data={{
+                      labels: (() => {
+                        const secteurs: { [key: string]: number } = {}
+                        contenuMediaData
+                          .filter(c =>
+                            (filterContenuMois === 'all' || c.Mois === filterContenuMois) &&
+                            (filterContenuType === 'all' || c.Type === filterContenuType) &&
+                            (filterContenuStatut === 'all' || c.Statut === filterContenuStatut)
+                          )
+                          .forEach(c => {
+                            secteurs[c.Secteur] = (secteurs[c.Secteur] || 0) + 1
+                          })
+                        return Object.entries(secteurs)
+                          .sort((a, b) => b[1] - a[1])
+                          .slice(0, 5)
+                          .map(([secteur]) => secteur)
+                      })(),
+                      datasets: [{
+                        label: 'Contenus',
+                        data: (() => {
+                          const secteurs: { [key: string]: number } = {}
+                          contenuMediaData
+                            .filter(c =>
+                              (filterContenuMois === 'all' || c.Mois === filterContenuMois) &&
+                              (filterContenuType === 'all' || c.Type === filterContenuType) &&
+                              (filterContenuStatut === 'all' || c.Statut === filterContenuStatut)
+                            )
+                            .forEach(c => {
+                              secteurs[c.Secteur] = (secteurs[c.Secteur] || 0) + 1
+                            })
+                          return Object.entries(secteurs)
+                            .sort((a, b) => b[1] - a[1])
+                            .slice(0, 5)
+                            .map(([, count]) => count)
+                        })(),
+                        backgroundColor: ['#4285F4', '#34A853', '#FBBC04', '#EA4335', '#8B5CF6'],
+                        borderWidth: 0,
+                      }]
+                    }}
+                    options={{
+                      ...chartOptions,
+                      indexAxis: 'y' as const,
+                      plugins: {
+                        ...chartOptions.plugins,
+                        legend: { display: false }
+                      }
+                    }}
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* Évolution Temporelle - EN BAS */}
             <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
               <h3 className="text-sm font-medium text-white mb-4">Évolution de la Production (6 mois)</h3>
               <div className="w-full h-[250px]">
@@ -1286,10 +1487,16 @@ export default function DashboardPage() {
                   data={{
                     labels: (() => {
                       const monthly: { [key: string]: number } = {}
-                      contenuMediaData.forEach((item: any) => {
-                        const month = item['Mois']
-                        if (month) monthly[month] = (monthly[month] || 0) + 1
-                      })
+                      contenuMediaData
+                        .filter(c =>
+                          (filterContenuType === 'all' || c.Type === filterContenuType) &&
+                          (filterContenuSecteur === 'all' || c.Secteur === filterContenuSecteur) &&
+                          (filterContenuStatut === 'all' || c.Statut === filterContenuStatut)
+                        )
+                        .forEach((item: any) => {
+                          const month = item['Mois']
+                          if (month) monthly[month] = (monthly[month] || 0) + 1
+                        })
                       return Object.keys(monthly).sort().slice(-6).map(m => {
                         const [year, monthNum] = m.split('-')
                         const monthNames = ['Jan', 'Fév', 'Mar', 'Avr', 'Mai', 'Jun', 'Jul', 'Aoû', 'Sep', 'Oct', 'Nov', 'Déc']
@@ -1300,10 +1507,16 @@ export default function DashboardPage() {
                       label: 'Contenus Créés',
                       data: (() => {
                         const monthly: { [key: string]: number } = {}
-                        contenuMediaData.forEach((item: any) => {
-                          const month = item['Mois']
-                          if (month) monthly[month] = (monthly[month] || 0) + 1
-                        })
+                        contenuMediaData
+                          .filter(c =>
+                            (filterContenuType === 'all' || c.Type === filterContenuType) &&
+                            (filterContenuSecteur === 'all' || c.Secteur === filterContenuSecteur) &&
+                            (filterContenuStatut === 'all' || c.Statut === filterContenuStatut)
+                          )
+                          .forEach((item: any) => {
+                            const month = item['Mois']
+                            if (month) monthly[month] = (monthly[month] || 0) + 1
+                          })
                         return Object.entries(monthly).sort().slice(-6).map(([, count]) => count)
                       })(),
                       borderColor: '#10b981',
@@ -1329,7 +1542,12 @@ export default function DashboardPage() {
                 <div>
                   <h3 className="text-sm font-medium text-white">Contenu Média</h3>
                   <div className="text-zinc-400 text-sm mt-1">
-                    Total: {contenuMediaData.length} contenus créés
+                    Total: {contenuMediaData.filter(c =>
+                      (filterContenuMois === 'all' || c.Mois === filterContenuMois) &&
+                      (filterContenuType === 'all' || c.Type === filterContenuType) &&
+                      (filterContenuSecteur === 'all' || c.Secteur === filterContenuSecteur) &&
+                      (filterContenuStatut === 'all' || c.Statut === filterContenuStatut)
+                    ).length} contenus créés
                   </div>
                 </div>
                 <ExportButton
@@ -1351,31 +1569,38 @@ export default function DashboardPage() {
                     </tr>
                   </thead>
                   <tbody className="text-zinc-300">
-                    {contenuMediaData.map((item, i) => (
-                      <tr key={i} className="border-t border-border hover:bg-surfaceHighlight/30">
-                        <td className="p-2">{item['Date']}</td>
-                        <td className="p-2">
-                          <span className={`px-2 py-0.5 rounded text-[10px] ${
-                            item['Type'] === 'Video' ? 'bg-blue-500/20 text-blue-400' :
-                            item['Type'] === 'Photo' ? 'bg-purple-500/20 text-purple-400' :
-                            'bg-green-500/20 text-green-400'
-                          }`}>
-                            {item['Type']}
-                          </span>
-                        </td>
-                        <td className="p-2">{item['Titre']}</td>
-                        <td className="p-2">{item['Secteur']}</td>
-                        <td className="p-2">
-                          <span className={`px-2 py-0.5 rounded text-[10px] ${
-                            item['Statut'] === 'Publié' ? 'bg-emerald-500/20 text-emerald-400' :
-                            'bg-yellow-500/20 text-yellow-400'
-                          }`}>
-                            {item['Statut']}
-                          </span>
-                        </td>
-                        <td className="p-2 font-mono">{item['Vues']}</td>
-                      </tr>
-                    ))}
+                    {contenuMediaData
+                      .filter(c =>
+                        (filterContenuMois === 'all' || c.Mois === filterContenuMois) &&
+                        (filterContenuType === 'all' || c.Type === filterContenuType) &&
+                        (filterContenuSecteur === 'all' || c.Secteur === filterContenuSecteur) &&
+                        (filterContenuStatut === 'all' || c.Statut === filterContenuStatut)
+                      )
+                      .map((item, i) => (
+                        <tr key={i} className="border-t border-border hover:bg-surfaceHighlight/30">
+                          <td className="p-2">{item['Date']}</td>
+                          <td className="p-2">
+                            <span className={`px-2 py-0.5 rounded text-[10px] ${
+                              item['Type'] === 'Video' ? 'bg-blue-500/20 text-blue-400' :
+                              item['Type'] === 'Photo' ? 'bg-purple-500/20 text-purple-400' :
+                              'bg-green-500/20 text-green-400'
+                            }`}>
+                              {item['Type']}
+                            </span>
+                          </td>
+                          <td className="p-2">{item['Titre']}</td>
+                          <td className="p-2">{item['Secteur']}</td>
+                          <td className="p-2">
+                            <span className={`px-2 py-0.5 rounded text-[10px] ${
+                              item['Statut'] === 'Publié' ? 'bg-emerald-500/20 text-emerald-400' :
+                              'bg-yellow-500/20 text-yellow-400'
+                            }`}>
+                              {item['Statut']}
+                            </span>
+                          </td>
+                          <td className="p-2 font-mono">{item['Vues']}</td>
+                        </tr>
+                      ))}
                   </tbody>
                 </table>
               </div>
