@@ -14,13 +14,21 @@ DATABASE_URL = os.getenv(
 )
 
 # Création du moteur SQLAlchemy
+connect_args = {}
+if DATABASE_URL.startswith("sqlite"):
+    connect_args = {"check_same_thread": False}
+
 engine = create_engine(
     DATABASE_URL,
+    connect_args=connect_args,
     pool_pre_ping=True,
-    pool_size=10,
-    max_overflow=20,
     echo=False  # Mettre à True pour debug SQL
 )
+
+# Note: pool_size and max_overflow are not supported by SQLite
+if not DATABASE_URL.startswith("sqlite"):
+    engine.pool_size = 10
+    engine.max_overflow = 20
 
 # Session factory
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)

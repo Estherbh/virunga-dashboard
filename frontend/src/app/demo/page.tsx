@@ -9,7 +9,7 @@ export default function DemoPage() {
   useEffect(() => {
     // Configurer les données de démo dans localStorage
     const demoUser = {
-      email: 'bienvenu@virunga.org',
+      email: 'bbwende@virunga.org',
       nom: 'Bwende',
       prenom: 'Bienvenu',
       role: 'owner'
