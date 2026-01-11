@@ -2749,6 +2749,186 @@ export default function DashboardPage() {
               </div>
             </div>
 
+            {/* Deuxième ligne de graphiques */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              {/* Par Durée */}
+              <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
+                <h3 className="text-sm font-medium text-white mb-4">Répartition par Durée</h3>
+                <div className="h-[200px]">
+                  <Doughnut
+                    data={{
+                      labels: (() => {
+                        const durees = Array.from(new Set(terrainsData
+                          .filter(t =>
+                            (filterTerrainType === 'all' || t.entite === filterTerrainType) &&
+                            (filterTerrainTheme === 'all' || t.usage === filterTerrainTheme) &&
+                            (filterTerrainSecteur === 'all' || t.statut === filterTerrainSecteur)
+                          )
+                          .map(t => t.duree)))
+                        return durees
+                      })(),
+                      datasets: [{
+                        data: (() => {
+                          const durees = Array.from(new Set(terrainsData
+                            .filter(t =>
+                              (filterTerrainType === 'all' || t.entite === filterTerrainType) &&
+                              (filterTerrainTheme === 'all' || t.usage === filterTerrainTheme) &&
+                              (filterTerrainSecteur === 'all' || t.statut === filterTerrainSecteur)
+                            )
+                            .map(t => t.duree)))
+                          return durees.map(duree => terrainsData.filter(t =>
+                            (filterTerrainType === 'all' || t.entite === filterTerrainType) &&
+                            (filterTerrainTheme === 'all' || t.usage === filterTerrainTheme) &&
+                            (filterTerrainSecteur === 'all' || t.statut === filterTerrainSecteur) &&
+                            t.duree === duree
+                          ).length)
+                        })(),
+                        backgroundColor: ['#4285F4', '#34A853', '#FBBC04', '#EA4335', '#8B5CF6'],
+                        borderWidth: 0,
+                      }]
+                    }}
+                    options={{
+                      responsive: true,
+                      maintainAspectRatio: false,
+                      plugins: {
+                        legend: { display: true, position: 'bottom', labels: { color: '#a1a1aa', font: { size: 10 } } },
+                        tooltip: { backgroundColor: '#0A0A0A', titleColor: '#ffffff', bodyColor: '#a1a1aa' }
+                      }
+                    }}
+                  />
+                </div>
+              </div>
+
+              {/* Documents Manquants */}
+              <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
+                <h3 className="text-sm font-medium text-white mb-4">Top Documents Manquants</h3>
+                <div className="h-[200px]">
+                  <Bar
+                    data={{
+                      labels: (() => {
+                        const docs: { [key: string]: number } = {}
+                        terrainsData
+                          .filter(t =>
+                            (filterTerrainType === 'all' || t.entite === filterTerrainType) &&
+                            (filterTerrainTheme === 'all' || t.usage === filterTerrainTheme) &&
+                            (filterTerrainSecteur === 'all' || t.statut === filterTerrainSecteur) &&
+                            t.documentManquants && t.documentManquants.trim() !== ''
+                          )
+                          .forEach(t => {
+                            const doc = t.documentManquants.length > 20
+                              ? t.documentManquants.substring(0, 20) + '...'
+                              : t.documentManquants
+                            docs[doc] = (docs[doc] || 0) + 1
+                          })
+                        return Object.entries(docs)
+                          .sort((a, b) => b[1] - a[1])
+                          .slice(0, 5)
+                          .map(([doc]) => doc)
+                      })(),
+                      datasets: [{
+                        label: 'Propriétés',
+                        data: (() => {
+                          const docs: { [key: string]: number } = {}
+                          terrainsData
+                            .filter(t =>
+                              (filterTerrainType === 'all' || t.entite === filterTerrainType) &&
+                              (filterTerrainTheme === 'all' || t.usage === filterTerrainTheme) &&
+                              (filterTerrainSecteur === 'all' || t.statut === filterTerrainSecteur) &&
+                              t.documentManquants && t.documentManquants.trim() !== ''
+                            )
+                            .forEach(t => {
+                              const doc = t.documentManquants.length > 20
+                                ? t.documentManquants.substring(0, 20) + '...'
+                                : t.documentManquants
+                              docs[doc] = (docs[doc] || 0) + 1
+                            })
+                          return Object.entries(docs)
+                            .sort((a, b) => b[1] - a[1])
+                            .slice(0, 5)
+                            .map(([, count]) => count)
+                        })(),
+                        backgroundColor: ['#EA4335', '#FBBC04', '#4285F4', '#34A853', '#8B5CF6'],
+                        borderWidth: 0,
+                      }]
+                    }}
+                    options={{
+                      responsive: true,
+                      maintainAspectRatio: false,
+                      indexAxis: 'y' as const,
+                      plugins: {
+                        legend: { display: false },
+                        tooltip: { backgroundColor: '#0A0A0A', titleColor: '#ffffff', bodyColor: '#a1a1aa' }
+                      },
+                      scales: {
+                        x: { grid: { color: 'rgba(255, 255, 255, 0.03)' }, ticks: { color: '#71717a', font: { size: 10 } } },
+                        y: { grid: { color: 'rgba(255, 255, 255, 0.03)' }, ticks: { color: '#71717a', font: { size: 8 } } }
+                      }
+                    }}
+                  />
+                </div>
+              </div>
+
+              {/* Par Année d'Émission */}
+              <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
+                <h3 className="text-sm font-medium text-white mb-4">Titres par Année d'Émission</h3>
+                <div className="h-[200px]">
+                  <Bar
+                    data={{
+                      labels: (() => {
+                        const annees: { [key: string]: number } = {}
+                        terrainsData
+                          .filter(t =>
+                            (filterTerrainType === 'all' || t.entite === filterTerrainType) &&
+                            (filterTerrainTheme === 'all' || t.usage === filterTerrainTheme) &&
+                            (filterTerrainSecteur === 'all' || t.statut === filterTerrainSecteur)
+                          )
+                          .forEach(t => {
+                            if (t.dateEmission) {
+                              const annee = t.dateEmission.substring(0, 4)
+                              annees[annee] = (annees[annee] || 0) + 1
+                            }
+                          })
+                        return Object.keys(annees).sort()
+                      })(),
+                      datasets: [{
+                        label: 'Titres émis',
+                        data: (() => {
+                          const annees: { [key: string]: number } = {}
+                          terrainsData
+                            .filter(t =>
+                              (filterTerrainType === 'all' || t.entite === filterTerrainType) &&
+                              (filterTerrainTheme === 'all' || t.usage === filterTerrainTheme) &&
+                              (filterTerrainSecteur === 'all' || t.statut === filterTerrainSecteur)
+                            )
+                            .forEach(t => {
+                              if (t.dateEmission) {
+                                const annee = t.dateEmission.substring(0, 4)
+                                annees[annee] = (annees[annee] || 0) + 1
+                              }
+                            })
+                          return Object.keys(annees).sort().map(a => annees[a])
+                        })(),
+                        backgroundColor: '#8B5CF6',
+                        borderWidth: 0,
+                      }]
+                    }}
+                    options={{
+                      responsive: true,
+                      maintainAspectRatio: false,
+                      plugins: {
+                        legend: { display: false },
+                        tooltip: { backgroundColor: '#0A0A0A', titleColor: '#ffffff', bodyColor: '#a1a1aa' }
+                      },
+                      scales: {
+                        x: { grid: { color: 'rgba(255, 255, 255, 0.03)' }, ticks: { color: '#71717a', font: { size: 10 } } },
+                        y: { grid: { color: 'rgba(255, 255, 255, 0.03)' }, ticks: { color: '#71717a', font: { size: 10 } } }
+                      }
+                    }}
+                  />
+                </div>
+              </div>
+            </div>
+
             {/* Table */}
             <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
               <div className="flex items-center justify-between mb-4">
