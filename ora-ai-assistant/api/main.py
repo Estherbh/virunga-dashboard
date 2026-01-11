@@ -96,22 +96,40 @@ async def api_status():
 async def chat(message: dict):
     """
     Endpoint de chat avec Ora
-    
+
     Body:
         message: str - Message de l'utilisateur
         context: dict - Contexte optionnel
+        history: list - Historique de conversation
     """
+    from api.services.gemini import chat_with_ora
+
     user_message = message.get("message", "")
     context = message.get("context", {})
-    
-    # TODO: Intégrer Gemini AI ici
-    response = f"Bonjour! Je suis Ora, votre assistant pour le Parc National des Virunga. " \
-               f"Vous avez dit: '{user_message}'. " \
-               f"Je suis en cours de configuration."
-    
+    history = message.get("history", [])
+
+    # Appel au service Gemini
+    result = await chat_with_ora(user_message, context, history)
+
+    return result
+
+
+@app.post("/api/v1/insights")
+async def generate_insights(data: dict):
+    """
+    Génère des insights proactifs basés sur les données
+
+    Body:
+        data: dict - Données du dashboard pour analyse
+    """
+    from api.services.gemini import get_proactive_insights
+
+    insights = await get_proactive_insights(data)
+
     return {
-        "response": response,
-        "status": "success"
+        "insights": insights,
+        "status": "success",
+        "count": len(insights)
     }
 
 
