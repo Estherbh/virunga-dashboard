@@ -1,6 +1,7 @@
 'use client'
 
 import { usePathname, useRouter } from 'next/navigation'
+import LanguageSwitcher from './LanguageSwitcher'
 import {
   LayoutGrid,
   Map,
@@ -143,8 +144,13 @@ export default function Sidebar({ activeTab, onTabChange, userName = 'Utilisateu
         </div>
       </div>
 
+      {/* Language Switcher */}
+      <div className="px-2 pb-3">
+        <LanguageSwitcher />
+      </div>
+
       {/* Profile Footer */}
-      <div className="mt-auto px-2 pt-4">
+      <div className="px-2 pt-2">
         <button className="w-full flex items-center gap-3 px-2 py-2 rounded-md hover:bg-white/[0.04] transition-colors group">
           <div className="w-6 h-6 rounded-full bg-gradient-to-b from-zinc-700 to-zinc-800 border border-white/10 flex items-center justify-center text-[9px] text-white font-bold tracking-tighter">
             {userName.substring(0, 2).toUpperCase()}
