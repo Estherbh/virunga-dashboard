@@ -2,6 +2,7 @@
 
 import { Inter, JetBrains_Mono } from 'next/font/google'
 import './globals.css'
+import '@/../../public/assets/animations/virunga-animations.css'
 import { PresentationProvider, PresentationControls } from '@/components/PresentationMode'
 import { ToastProvider } from '@/components/Toast'
 
