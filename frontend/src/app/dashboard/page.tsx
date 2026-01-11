@@ -92,6 +92,9 @@ export default function DashboardPage() {
   const [filterTerrainType, setFilterTerrainType] = useState<string>('all')
   const [filterTerrainTheme, setFilterTerrainTheme] = useState<string>('all')
   const [filterTerrainSecteur, setFilterTerrainSecteur] = useState<string>('all')
+  const [filterLimitesMois, setFilterLimitesMois] = useState<string>('all')
+  const [filterLimitesCategorie, setFilterLimitesCategorie] = useState<string>('all')
+  const [filterLimitesSecteur, setFilterLimitesSecteur] = useState<string>('all')
 
   // Ora Chat
   const [oraMessages, setOraMessages] = useState<any[]>([])
@@ -1811,6 +1814,56 @@ export default function DashboardPage() {
         {/* LIMITES TAB */}
         {activeTab === 'limites' && (
           <div className="space-y-4">
+            {/* Filtres */}
+            <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
+              <h3 className="text-sm font-medium text-white mb-3">Filtres</h3>
+              <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
+                <select
+                  value={filterLimitesMois}
+                  onChange={(e) => setFilterLimitesMois(e.target.value)}
+                  className="bg-background border border-border rounded px-3 py-2 text-sm text-textPrimary focus:outline-none focus:ring-2 focus:ring-primary"
+                >
+                  <option value="all">Tous les mois</option>
+                  {Array.from(new Set(limitesData.map(b => b.Mois).filter(Boolean))).sort().map(month => (
+                    <option key={month} value={month}>{month}</option>
+                  ))}
+                </select>
+
+                <select
+                  value={filterLimitesCategorie}
+                  onChange={(e) => setFilterLimitesCategorie(e.target.value)}
+                  className="bg-background border border-border rounded px-3 py-2 text-sm text-textPrimary focus:outline-none focus:ring-2 focus:ring-primary"
+                >
+                  <option value="all">Toutes les catégories</option>
+                  {Array.from(new Set(limitesData.map(b => b.Catégorie).filter(Boolean))).sort().map(cat => (
+                    <option key={cat} value={cat}>{cat}</option>
+                  ))}
+                </select>
+
+                <select
+                  value={filterLimitesSecteur}
+                  onChange={(e) => setFilterLimitesSecteur(e.target.value)}
+                  className="bg-background border border-border rounded px-3 py-2 text-sm text-textPrimary focus:outline-none focus:ring-2 focus:ring-primary"
+                >
+                  <option value="all">Tous les secteurs</option>
+                  {Array.from(new Set(limitesData.map(b => b.Secteur).filter(Boolean))).sort().map(secteur => (
+                    <option key={secteur} value={secteur}>{secteur}</option>
+                  ))}
+                </select>
+
+                <button
+                  onClick={() => {
+                    setFilterLimitesMois('all')
+                    setFilterLimitesCategorie('all')
+                    setFilterLimitesSecteur('all')
+                  }}
+                  className="bg-primary/10 hover:bg-primary/20 text-primary px-3 py-2 rounded text-sm font-medium transition-colors"
+                >
+                  Réinitialiser
+                </button>
+              </div>
+            </div>
+
             {/* Graphiques KPI Style Google Forms - AU DESSUS DE LA CARTE */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               {/* Par Catégorie de Borne */}
@@ -1820,13 +1873,23 @@ export default function DashboardPage() {
                   <Doughnut
                     data={{
                       labels: (() => {
-                        const categories = Array.from(new Set(limitesData.map(b => b.Catégorie || 'Non spécifié')))
+                        const filtered = limitesData.filter(b =>
+                          (filterLimitesMois === 'all' || b.Mois === filterLimitesMois) &&
+                          (filterLimitesCategorie === 'all' || b.Catégorie === filterLimitesCategorie) &&
+                          (filterLimitesSecteur === 'all' || b.Secteur === filterLimitesSecteur)
+                        )
+                        const categories = Array.from(new Set(filtered.map(b => b.Catégorie || 'Non spécifié')))
                         return categories
                       })(),
                       datasets: [{
                         data: (() => {
-                          const categories = Array.from(new Set(limitesData.map(b => b.Catégorie || 'Non spécifié')))
-                          return categories.map(cat => limitesData.filter(b => b.Catégorie === cat).length)
+                          const filtered = limitesData.filter(b =>
+                            (filterLimitesMois === 'all' || b.Mois === filterLimitesMois) &&
+                            (filterLimitesCategorie === 'all' || b.Catégorie === filterLimitesCategorie) &&
+                            (filterLimitesSecteur === 'all' || b.Secteur === filterLimitesSecteur)
+                          )
+                          const categories = Array.from(new Set(filtered.map(b => b.Catégorie || 'Non spécifié')))
+                          return categories.map(cat => filtered.filter(b => b.Catégorie === cat).length)
                         })(),
                         backgroundColor: ['#4285F4', '#34A853', '#FBBC04', '#EA4335', '#8B5CF6'],
                         borderWidth: 0,
@@ -1851,8 +1914,13 @@ export default function DashboardPage() {
                   <Bar
                     data={{
                       labels: (() => {
+                        const filtered = limitesData.filter(b =>
+                          (filterLimitesMois === 'all' || b.Mois === filterLimitesMois) &&
+                          (filterLimitesCategorie === 'all' || b.Catégorie === filterLimitesCategorie) &&
+                          (filterLimitesSecteur === 'all' || b.Secteur === filterLimitesSecteur)
+                        )
                         const secteurs: { [key: string]: number } = {}
-                        limitesData.forEach(b => {
+                        filtered.forEach(b => {
                           const secteur = b.Secteur || 'Non spécifié'
                           secteurs[secteur] = (secteurs[secteur] || 0) + 1
                         })
@@ -1861,8 +1929,13 @@ export default function DashboardPage() {
                       datasets: [{
                         label: 'Bornes',
                         data: (() => {
+                          const filtered = limitesData.filter(b =>
+                            (filterLimitesMois === 'all' || b.Mois === filterLimitesMois) &&
+                            (filterLimitesCategorie === 'all' || b.Catégorie === filterLimitesCategorie) &&
+                            (filterLimitesSecteur === 'all' || b.Secteur === filterLimitesSecteur)
+                          )
                           const secteurs: { [key: string]: number } = {}
-                          limitesData.forEach(b => {
+                          filtered.forEach(b => {
                             const secteur = b.Secteur || 'Non spécifié'
                             secteurs[secteur] = (secteurs[secteur] || 0) + 1
                           })
@@ -1895,8 +1968,13 @@ export default function DashboardPage() {
                   <Bar
                     data={{
                       labels: (() => {
+                        const filtered = limitesData.filter(b =>
+                          (filterLimitesMois === 'all' || b.Mois === filterLimitesMois) &&
+                          (filterLimitesCategorie === 'all' || b.Catégorie === filterLimitesCategorie) &&
+                          (filterLimitesSecteur === 'all' || b.Secteur === filterLimitesSecteur)
+                        )
                         const sites: { [key: string]: number } = {}
-                        limitesData.forEach(b => {
+                        filtered.forEach(b => {
                           const site = b.Site || 'Non spécifié'
                           sites[site] = (sites[site] || 0) + 1
                         })
@@ -1905,8 +1983,13 @@ export default function DashboardPage() {
                       datasets: [{
                         label: 'Bornes',
                         data: (() => {
+                          const filtered = limitesData.filter(b =>
+                            (filterLimitesMois === 'all' || b.Mois === filterLimitesMois) &&
+                            (filterLimitesCategorie === 'all' || b.Catégorie === filterLimitesCategorie) &&
+                            (filterLimitesSecteur === 'all' || b.Secteur === filterLimitesSecteur)
+                          )
                           const sites: { [key: string]: number } = {}
-                          limitesData.forEach(b => {
+                          filtered.forEach(b => {
                             const site = b.Site || 'Non spécifié'
                             sites[site] = (sites[site] || 0) + 1
                           })
@@ -1938,7 +2021,11 @@ export default function DashboardPage() {
             <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
               <h3 className="text-sm font-medium text-white mb-4">Limites du Parc National des Virunga</h3>
               <div className="h-[600px] rounded-lg overflow-hidden">
-                <MapLimites data={limitesData} />
+                <MapLimites data={limitesData.filter(b =>
+                  (filterLimitesMois === 'all' || b.Mois === filterLimitesMois) &&
+                  (filterLimitesCategorie === 'all' || b.Catégorie === filterLimitesCategorie) &&
+                  (filterLimitesSecteur === 'all' || b.Secteur === filterLimitesSecteur)
+                )} />
               </div>
             </div>
           </div>
