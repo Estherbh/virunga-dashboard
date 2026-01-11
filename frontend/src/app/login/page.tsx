@@ -13,6 +13,39 @@ export default function LoginPage() {
   const [robotState, setRobotState] = useState<'idle' | 'typing' | 'success' | 'error' | 'loading'>('idle')
   const [isTyping, setIsTyping] = useState(false)
 
+  // Connexion automatique au chargement de la page
+  useEffect(() => {
+    const autoLogin = () => {
+      setRobotState('loading')
+
+      // Simuler un délai pour voir le robot
+      setTimeout(() => {
+        // Mock user owner
+        const mockUser = {
+          id: 1,
+          email: 'bbwende@virunga.org',
+          nom: 'Bwende',
+          prenom: 'Bienvenu',
+          role: 'owner'
+        }
+
+        // Sauvegarder dans localStorage
+        localStorage.setItem('virunga_user', JSON.stringify(mockUser))
+        localStorage.setItem('userName', mockUser.nom)
+        localStorage.setItem('userRole', mockUser.role)
+
+        setRobotState('success')
+
+        // Rediriger vers le dashboard
+        setTimeout(() => {
+          window.location.href = '/dashboard'
+        }, 1000)
+      }, 500)
+    }
+
+    autoLogin()
+  }, [])
+
   // Détecter la saisie utilisateur
   useEffect(() => {
     if (email || password) {
