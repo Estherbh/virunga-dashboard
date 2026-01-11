@@ -1,0 +1,360 @@
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ora Login Interface</title>
+<script src="https://unpkg.com/lucide@latest"></script>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+/* Custom Animations that Tailwind doesn't cover natively */
+@keyframes float {
+0%, 100% { transform: translateY(0px); }
+50% { transform: translateY(-8px); }
+}
+@keyframes breathe {
+0%, 100% { transform: scale(1); }
+50% { transform: scale(1.02); }
+}
+@keyframes blink {
+0%, 48%, 52%, 100% { transform: scaleY(1); }
+50% { transform: scaleY(0.1); }
+}
+@keyframes spin-slow {
+from { transform: rotate(0deg); }
+to { transform: rotate(360deg); }
+}
+@keyframes shake {
+0%, 100% { transform: translateX(0); }
+20%, 60% { transform: translateX(-5px); }
+40%, 80% { transform: translateX(5px); }
+}
+@keyframes pop-confetti {
+0% { transform: translateY(0) scale(0); opacity: 0; }
+50% { opacity: 1; }
+100% { transform: translateY(-40px) scale(1); opacity: 0; }
+}
+.animate-float { animation: float 3s ease-in-out infinite; }
+.animate-breathe { animation: breathe 4s ease-in-out infinite; }
+.animate-blink { animation: blink 4s infinite; }
+.animate-shake { animation: shake 0.5s ease-in-out; }
+/* Transitions */
+.robot-part { transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1); }
+.pupil { transition: transform 0.1s ease-out; }
+/* State Specific Classes */
+.state-hidden .hand-left { transform: translate(35px, -55px) rotate(15deg); }
+.state-hidden .hand-right { transform: translate(-35px, -55px) rotate(-15deg); }
+.state-success .arm-group { transform: translateY(-20px) rotate(-10deg); }
+.state-success .mouth { stroke-dashoffset: 0; opacity: 1; }
+/* Smooth inputs */
+input:focus { outline: none; }
+</style><link id="all-fonts-link-font-geist" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&amp;display=swap"><style id="all-fonts-style-font-geist">.font-geist { font-family: 'Geist', sans-serif !important; }</style><link id="all-fonts-link-font-roboto" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;600;700&amp;display=swap"><style id="all-fonts-style-font-roboto">.font-roboto { font-family: 'Roboto', sans-serif !important; }</style><link id="all-fonts-link-font-montserrat" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&amp;display=swap"><style id="all-fonts-style-font-montserrat">.font-montserrat { font-family: 'Montserrat', sans-serif !important; }</style><link id="all-fonts-link-font-poppins" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&amp;display=swap"><style id="all-fonts-style-font-poppins">.font-poppins { font-family: 'Poppins', sans-serif !important; }</style><link id="all-fonts-link-font-playfair" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700;900&amp;display=swap"><style id="all-fonts-style-font-playfair">.font-playfair { font-family: 'Playfair Display', serif !important; }</style><link id="all-fonts-link-font-instrument-serif" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:wght@400;500;600;700&amp;display=swap"><style id="all-fonts-style-font-instrument-serif">.font-instrument-serif { font-family: 'Instrument Serif', serif !important; }</style><link id="all-fonts-link-font-merriweather" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Merriweather:wght@300;400;700;900&amp;display=swap"><style id="all-fonts-style-font-merriweather">.font-merriweather { font-family: 'Merriweather', serif !important; }</style><link id="all-fonts-link-font-bricolage" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@300;400;500;600;700&amp;display=swap"><style id="all-fonts-style-font-bricolage">.font-bricolage { font-family: 'Bricolage Grotesque', sans-serif !important; }</style><link id="all-fonts-link-font-jakarta" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&amp;display=swap"><style id="all-fonts-style-font-jakarta">.font-jakarta { font-family: 'Plus Jakarta Sans', sans-serif !important; }</style><link id="all-fonts-link-font-manrope" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&amp;display=swap"><style id="all-fonts-style-font-manrope">.font-manrope { font-family: 'Manrope', sans-serif !important; }</style><link id="all-fonts-link-font-space-grotesk" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&amp;display=swap"><style id="all-fonts-style-font-space-grotesk">.font-space-grotesk { font-family: 'Space Grotesk', sans-serif !important; }</style><link id="all-fonts-link-font-work-sans" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@300;400;500;600;700;800&amp;display=swap"><style id="all-fonts-style-font-work-sans">.font-work-sans { font-family: 'Work Sans', sans-serif !important; }</style><link id="all-fonts-link-font-pt-serif" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=PT+Serif:wght@400;700&amp;display=swap"><style id="all-fonts-style-font-pt-serif">.font-pt-serif { font-family: 'PT Serif', serif !important; }</style><link id="all-fonts-link-font-geist-mono" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@300;400;500;600;700&amp;display=swap"><style id="all-fonts-style-font-geist-mono">.font-geist-mono { font-family: 'Geist Mono', monospace !important; }</style><link id="all-fonts-link-font-space-mono" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&amp;display=swap"><style id="all-fonts-style-font-space-mono">.font-space-mono { font-family: 'Space Mono', monospace !important; }</style><link id="all-fonts-link-font-quicksand" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Quicksand:wght@300;400;500;600;700&amp;display=swap"><style id="all-fonts-style-font-quicksand">.font-quicksand { font-family: 'Quicksand', sans-serif !important; }</style><link id="all-fonts-link-font-nunito" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;500;600;700;800&amp;display=swap"><style id="all-fonts-style-font-nunito">.font-nunito { font-family: 'Nunito', sans-serif !important; }</style><link id="all-fonts-link-font-newsreader" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400..800&amp;display=swap"><style id="all-fonts-style-font-newsreader">.font-newsreader { font-family: 'Newsreader', serif !important; }</style><link id="all-fonts-link-font-google-sans-flex" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&amp;display=swap"><style id="all-fonts-style-font-google-sans-flex">.font-google-sans-flex { font-family: 'Google Sans Flex', sans-serif !important; }</style><link id="all-fonts-link-font-oswald" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@300;400;500;600;700&amp;display=swap"><style id="all-fonts-style-font-oswald">.font-oswald { font-family: 'Oswald', sans-serif !important; }</style><link id="all-fonts-link-font-dm-sans" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&amp;display=swap"><style id="all-fonts-style-font-dm-sans">.font-dm-sans { font-family: 'DM Sans', sans-serif !important; }</style><link id="all-fonts-link-font-cormorant" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600;700&amp;display=swap"><style id="all-fonts-style-font-cormorant">.font-cormorant { font-family: 'Cormorant Garamond', serif !important; }</style></head>
+<body class="antialiased min-h-screen flex items-center justify-center selection:bg-gray-200 text-gray-900 bg-gray-50 pt-4 pr-4 pb-4 pl-4">
+
+    <div class="w-full max-w-sm bg-white rounded-2xl shadow-xl border border-gray-100 overflow-hidden relative">
+        
+        <!-- Decorative Background Gradient -->
+        <div class="absolute top-0 left-0 w-full h-48 bg-gradient-to-b from-gray-50 to-white z-0"></div>
+
+        <!-- Robot Container -->
+        <div class="relative z-10 h-64 flex justify-center items-end pb-4" id="robot-container">
+            <!-- Confetti Particles (Hidden by default) -->
+            <div id="confetti-container" class="absolute top-10 w-full h-full pointer-events-none opacity-0 transition-opacity duration-300">
+                <!-- SVGs injected via JS -->
+            </div>
+
+            <!-- ROBOT SVG -->
+            <svg viewBox="0 0 200 180" class="w-56 h-auto drop-shadow-xl animate-float">
+                <defs>
+                    <linearGradient id="metal-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" style="stop-color:#f8fafc;stop-opacity:1"></stop>
+                        <stop offset="100%" style="stop-color:#cbd5e1;stop-opacity:1"></stop>
+                    </linearGradient>
+                    <linearGradient id="eye-grad" x1="0%" y1="0%" x2="0%" y2="100%">
+                        <stop offset="0%" style="stop-color:#06b6d4;stop-opacity:1"></stop>
+                        <stop offset="100%" style="stop-color:#3b82f6;stop-opacity:1"></stop>
+                    </linearGradient>
+                    <filter id="glow">
+                        <feGaussianBlur stdDeviation="1.5" result="coloredBlur"></feGaussianBlur>
+                        <feMerge>
+                            <feMergeNode in="coloredBlur"></feMergeNode>
+                            <feMergeNode in="SourceGraphic"></feMergeNode>
+                        </feMerge>
+                    </filter>
+                </defs>
+
+                <!-- Body/Torso -->
+                <g class="robot-part animate-breathe origin-bottom" id="torso">
+                    <path d="M70 140 C 70 140, 60 180, 50 180 L 150 180 C 140 180, 130 140, 130 140 Z" fill="url(#metal-grad)" stroke="#94a3b8" stroke-width="1" class=""></path>
+                    <!-- Chest Plate (Clean, No Stripes) -->
+                    <path d="M85 150 L 115 150 L 110 170 L 90 170 Z" fill="#e2e8f0" stroke="none"></path>
+                    
+                    <!-- Loading Spinner (Hidden by default) -->
+                    <g id="loading-spinner" class="opacity-0 transition-opacity duration-300 origin-center" style="transform-box: fill-box;">
+                        <circle cx="100" cy="160" r="8" fill="none" stroke="#0ea5e9" stroke-width="2" stroke-dasharray="12 12" class="animate-spin"></circle>
+                    </g>
+                </g>
+
+                <!-- Head Group -->
+                <g id="head-group" class="robot-part origin-bottom">
+                    <!-- Neck -->
+                    <rect x="90" y="130" width="20" height="15" fill="#64748b" rx="2" class=""></rect>
+                    
+                    <!-- Main Head Shape -->
+                    <path d="M65 80 C 65 40, 135 40, 135 80 L 135 110 C 135 125, 115 135, 100 135 C 85 135, 65 125, 65 110 Z" fill="url(#metal-grad)" stroke="#94a3b8" stroke-width="1.5" class=""></path>
+                    
+                    <!-- Ear Cups -->
+                    <circle cx="65" cy="95" r="8" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1"></circle>
+                    <circle cx="135" cy="95" r="8" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1"></circle>
+
+                    <!-- Face Screen Area -->
+                    <path d="M75 85 C 75 85, 125 85, 125 85 C 125 85, 128 115, 120 125 C 110 132, 90 132, 80 125 C 72 115, 75 85, 75 85 Z" fill="#1e293b" class=""></path>
+
+                    <!-- Eyes Container -->
+                    <g id="eyes-container" class="animate-blink origin-center" style="transform-box: fill-box;">
+                        <!-- Left Eye -->
+                        <g transform="translate(85, 100)">
+                            <ellipse cx="0" cy="0" rx="6" ry="4" fill="url(#eye-grad)" filter="url(#glow)" class="robot-part"></ellipse>
+                            <circle cx="0" cy="0" r="1.5" fill="white" class="pupil" id="pupil-left"></circle>
+                        </g>
+                        <!-- Right Eye -->
+                        <g transform="translate(115, 100)">
+                            <ellipse cx="0" cy="0" rx="6" ry="4" fill="url(#eye-grad)" filter="url(#glow)" class="robot-part"></ellipse>
+                            <circle cx="0" cy="0" r="1.5" fill="white" class="pupil" id="pupil-right"></circle>
+                        </g>
+                    </g>
+
+                    <!-- Mouth (Smile for success) -->
+                    <path id="mouth" d="M 90 122 Q 100 128 110 122" fill="none" stroke="#0ea5e9" stroke-width="2" stroke-linecap="round" class="robot-part opacity-0"></path>
+                    
+                    <!-- Sweat Drop (For Error) -->
+                    <path id="sweat" d="M 140 70 Q 145 60 140 55 Q 135 60 140 70" fill="#0ea5e9" class="opacity-0 transition-opacity duration-300"></path>
+                </g>
+
+                <!-- Tablet (Held by robot) -->
+                <g id="tablet" transform="translate(0, 5)" class="robot-part transition-opacity duration-300">
+                    <rect x="60" y="145" width="80" height="50" rx="2" fill="#0f172a" opacity="0.9" class=""></rect>
+                    <rect x="65" y="150" width="70" height="40" fill="none" stroke="#0ea5e9" stroke-width="0.5" stroke-opacity="0.5" class=""></rect>
+                    <!-- Holographic lines -->
+                    <line x1="68" y1="155" x2="100" y2="155" stroke="#0ea5e9" stroke-width="1" stroke-opacity="0.5" class=""></line>
+                    <line x1="68" y1="160" x2="90" y2="160" stroke="#0ea5e9" stroke-width="1" stroke-opacity="0.5" class=""></line>
+                    <circle cx="120" cy="170" r="8" stroke="#0ea5e9" stroke-width="0.5" stroke-opacity="0.5" fill="none" class=""></circle>
+                </g>
+
+                <!-- Arms & Hands -->
+                <g id="hands-group">
+                    <!-- Left Arm -->
+                    <g class="robot-part hand-left origin-top-right" style="transform-origin: 50px 160px;">
+                        <path d="M50 150 Q 40 160 55 175" fill="none" stroke="#cbd5e1" stroke-width="8" stroke-linecap="round"></path>
+                        <circle cx="55" cy="175" r="6" fill="#f8fafc" stroke="#94a3b8" stroke-width="1"></circle>
+                        <!-- Fingers Typing -->
+                        <g id="fingers-left">
+                            <path d="M55 175 L 65 170" stroke="#94a3b8" stroke-width="2" stroke-linecap="round"></path>
+                        </g>
+                    </g>
+                    
+                    <!-- Right Arm -->
+                    <g class="robot-part hand-right origin-top-left" style="transform-origin: 150px 160px;">
+                        <path d="M150 150 Q 160 160 145 175" fill="none" stroke="#cbd5e1" stroke-width="8" stroke-linecap="round"></path>
+                        <circle cx="145" cy="175" r="6" fill="#f8fafc" stroke="#94a3b8" stroke-width="1"></circle>
+                        <!-- Fingers Typing -->
+                        <g id="fingers-right">
+                             <path d="M145 175 L 135 170" stroke="#94a3b8" stroke-width="2" stroke-linecap="round"></path>
+                        </g>
+                    </g>
+                </g>
+            </svg>
+        </div>
+
+        <!-- Login Form -->
+        <div class="px-8 pb-8 pt-2">
+            <div class="mb-6 text-center">
+                <h2 class="text-xl font-semibold text-gray-900 tracking-tight">Welcome Back</h2>
+                <p class="text-sm text-gray-500 mt-1">Please enter your details to sign in.</p>
+            </div>
+
+            <form id="loginForm" class="space-y-4" onsubmit="return false;">
+                <!-- Email Input -->
+                <div class="group">
+                    <label class="block text-xs font-medium text-gray-500 mb-1.5 uppercase tracking-wide">Email</label>
+                    <div class="relative">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-400">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="mail" class="lucide lucide-mail w-4 h-4"><path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7"></path><rect x="2" y="4" width="20" height="16" rx="2"></rect></svg>
+                        </div>
+                        <input type="email" id="email" class="block w-full pl-10 pr-3 py-2.5 border border-gray-200 rounded-lg text-sm bg-gray-50/50 text-gray-900 placeholder-gray-400 transition-all focus:bg-white focus:border-gray-400 focus:ring-2 focus:ring-gray-100 focus:ring-offset-0" placeholder="ora@virunga.ai">
+                    </div>
+                </div>
+
+                <!-- Password Input -->
+                <div class="">
+                    <label class="block text-xs font-medium text-gray-500 mb-1.5 uppercase tracking-wide">Password</label>
+                    <div class="relative">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-400">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="lock" class="lucide lucide-lock w-4 h-4"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                        </div>
+                        <input type="password" id="password" class="block w-full pl-10 pr-3 py-2.5 border border-gray-200 rounded-lg text-sm bg-gray-50/50 text-gray-900 placeholder-gray-400 transition-all focus:bg-white focus:border-gray-400 focus:ring-2 focus:ring-gray-100 focus:ring-offset-0" placeholder="••••••••">
+                    </div>
+                </div>
+
+                <!-- Action Button -->
+                <button type="submit" id="submitBtn" class="w-full mt-2 flex items-center justify-center py-2.5 px-4 border border-transparent rounded-lg text-sm font-medium text-white bg-gray-900 hover:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-900 transition-all disabled:opacity-70 disabled:cursor-not-allowed">
+                    <span id="btnText">Sign In</span>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="loader-2" id="btnSpinner" class="lucide lucide-loader-2 w-4 h-4 ml-2 animate-spin hidden"><path d="M21 12a9 9 0 1 1-6.219-8.56"></path></svg>
+                </button>
+            </form>
+            
+            <div class="mt-6 text-center">
+                <a href="#" class="text-xs text-gray-400 hover:text-gray-900 transition-colors">Forgot password?</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Initialize Icons
+        lucide.createIcons();
+
+        // Elements
+        const emailInput = document.getElementById('email');
+        const passwordInput = document.getElementById('password');
+        const submitBtn = document.getElementById('submitBtn');
+        const btnText = document.getElementById('btnText');
+        const btnSpinner = document.getElementById('btnSpinner');
+        
+        // Robot Parts
+        const robotContainer = document.getElementById('robot-container');
+        const headGroup = document.getElementById('head-group');
+        const pupils = document.querySelectorAll('.pupil');
+        const handsGroup = document.getElementById('hands-group'); // Actually parent, using classes on container
+        const mouth = document.getElementById('mouth');
+        const sweat = document.getElementById('sweat');
+        const spinner = document.getElementById('loading-spinner');
+        const confettiContainer = document.getElementById('confetti-container');
+        const eyesContainer = document.getElementById('eyes-container');
+
+        // State Helper
+        function resetState() {
+            robotContainer.className = "relative z-10 h-64 flex justify-center items-end pb-4"; // Base classes
+            mouth.style.opacity = "0";
+            sweat.style.opacity = "0";
+            spinner.style.opacity = "0";
+            headGroup.classList.remove('animate-shake');
+            eyesContainer.classList.add('animate-blink'); // Restore blink
+            
+            // Reset pupils
+            pupils.forEach(p => p.style.transform = `translate(0px, 0px)`);
+        }
+
+        // 1. TYPING: Eyes follow cursor
+        emailInput.addEventListener('focus', () => {
+            resetState();
+            eyesContainer.classList.remove('animate-blink'); // Focus mode, less blinking
+        });
+
+        emailInput.addEventListener('input', (e) => {
+            const val = e.target.value.length;
+            // Map input length to eye movement (max +/- 3px)
+            const limit = 3;
+            const moveX = Math.min(Math.max((val * 0.2) - 3, -limit), limit);
+            
+            pupils.forEach(p => {
+                p.style.transform = `translate(${moveX}px, 0px)`;
+            });
+        });
+
+        emailInput.addEventListener('blur', () => {
+            resetState();
+        });
+
+        // 2. PASSWORD HIDDEN: Cover eyes
+        passwordInput.addEventListener('focus', () => {
+            resetState();
+            robotContainer.classList.add('state-hidden');
+            eyesContainer.classList.remove('animate-blink');
+            
+            // Peek effect (one eye slightly visible, handled by hands gap geometry)
+            pupils.forEach(p => p.style.transform = `translate(0px, 1px)`);
+        });
+
+        passwordInput.addEventListener('blur', () => {
+            resetState();
+        });
+
+        // Submit Logic
+        submitBtn.addEventListener('click', async () => {
+            const email = emailInput.value;
+            const password = passwordInput.value;
+            
+            // UI Loading State
+            resetState();
+            eyesContainer.classList.remove('animate-blink'); // Concentration
+            // Close eyes slightly for concentration
+            eyesContainer.style.transform = "scaleY(0.8)";
+            spinner.style.opacity = "1"; // Chest spinner
+            
+            btnText.textContent = "Processing";
+            btnSpinner.classList.remove('hidden');
+            submitBtn.disabled = true;
+
+            // Simulate API Call
+            await new Promise(r => setTimeout(r, 2000));
+            
+            // Restore Eye scale
+            eyesContainer.style.transform = "scaleY(1)";
+
+            if(email && password === "password") { // Mock Success
+                handleSuccess();
+            } else {
+                handleError();
+            }
+        });
+
+        function handleSuccess() {
+            resetState();
+            robotContainer.classList.add('state-success');
+            
+            // UI Updates
+            btnText.textContent = "Success!";
+            btnSpinner.classList.add('hidden');
+            submitBtn.classList.replace('bg-gray-900', 'bg-green-600');
+            submitBtn.innerHTML = `<i data-lucide="check" class="w-4 h-4 mr-2"></i> Verified`;
+            lucide.createIcons();
+
+            // Confetti
+            createConfetti();
+        }
+
+        function handleError() {
+            resetState();
+            
+            // Error visual
+            headGroup.classList.add('animate-shake');
+            sweat.style.opacity = "1";
+            
+            // UI Updates
+            btnText.textContent = "Sign In";
+            btnSpinner.classList.add('hidden');
+            submitBtn.disabled = false;
+            
+            // Visual feedback on form
+            emailInput.parentElement.classList.add('shake-horizontal');
+            setTimeout(() => emailInput.parentElement.classList.remove('shake-horizontal'), 500);
+        }
+
+        function createConfetti() {
+            confettiContainer.style.opacity = "1";
+            const colors = ['#0ea5e9', '#3b82f6', '#10b981', '#f59e0b'];
+            
+            // Clean previous
+            confettiContainer.innerHTML = '';
+
+            for(let i=0; i<20; i++) {
+                const conf = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+                const size = Math.random() * 4 + 2;
+                conf.setAttribute("r", size);
+                conf.setAttribute("cx", Math.random() * 200); // SVG width
+                conf.setAttribute("cy", Math.random() * 50 + 50);
+                conf.setAttribute("fill", colors[Math.floor(Math.random() * colors.length)]);
+                conf.style.animation = `pop-confetti 1s ease-out forwards ${Math.random() * 0.5}s`;
+                confettiContainer.appendChild(conf);
+            }
+        }
+    </script>
+
+</body></html>
