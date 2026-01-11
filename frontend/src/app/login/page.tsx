@@ -5,8 +5,9 @@ import Image from 'next/image'
 import AnimatedRobot from '@/components/AnimatedRobot'
 
 export default function LoginPage() {
-  const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
+  // Pré-remplir avec les identifiants owner par défaut
+  const [email, setEmail] = useState('bbwende@virunga.org')
+  const [password, setPassword] = useState('admin123')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [robotState, setRobotState] = useState<'idle' | 'typing' | 'success' | 'error' | 'loading'>('idle')
@@ -155,6 +156,11 @@ export default function LoginPage() {
           >
             {loading ? 'Connexion en cours...' : 'Se connecter'}
           </button>
+
+          {/* Bouton connexion auto (DEV) */}
+          <div className="text-center text-xs text-zinc-600 mt-2">
+            Identifiants pré-remplis : {email}
+          </div>
         </form>
 
         {/* Copyright */}
