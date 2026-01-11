@@ -778,7 +778,7 @@ export default function DashboardPage() {
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               {/* Par Organisateur */}
               <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
-                <h3 className="text-sm font-medium text-white mb-4">Top 5 Organisateurs</h3>
+                <h3 className="text-sm font-medium text-white mb-4">Activités par Organisateur</h3>
                 <div className="h-[200px]">
                   <Bar
                     data={{
@@ -792,7 +792,7 @@ export default function DashboardPage() {
                           const org = a.Organisateur || 'Non spécifié'
                           organisateurs[org] = (organisateurs[org] || 0) + 1
                         })
-                        return Object.keys(organisateurs).sort((a, b) => organisateurs[b] - organisateurs[a]).slice(0, 5)
+                        return Object.keys(organisateurs).sort((a, b) => organisateurs[b] - organisateurs[a])
                       })(),
                       datasets: [{
                         label: 'Activités',
@@ -806,9 +806,9 @@ export default function DashboardPage() {
                             const org = a.Organisateur || 'Non spécifié'
                             organisateurs[org] = (organisateurs[org] || 0) + 1
                           })
-                          return Object.keys(organisateurs).sort((a, b) => organisateurs[b] - organisateurs[a]).slice(0, 5).map(o => organisateurs[o])
+                          return Object.keys(organisateurs).sort((a, b) => organisateurs[b] - organisateurs[a]).map(o => organisateurs[o])
                         })(),
-                        backgroundColor: ['#4285F4', '#34A853', '#FBBC04', '#EA4335', '#8B5CF6'],
+                        backgroundColor: '#4285F4',
                         borderWidth: 0,
                       }]
                     }}
@@ -878,7 +878,7 @@ export default function DashboardPage() {
 
               {/* Par Lieu Précis */}
               <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
-                <h3 className="text-sm font-medium text-white mb-4">Top 5 Lieux</h3>
+                <h3 className="text-sm font-medium text-white mb-4">Activités par Lieu Précis</h3>
                 <div className="h-[200px]">
                   <Bar
                     data={{
@@ -892,7 +892,7 @@ export default function DashboardPage() {
                           const lieu = a['Lieu précis'] || a.Lieu || 'Non spécifié'
                           lieux[lieu] = (lieux[lieu] || 0) + 1
                         })
-                        return Object.keys(lieux).sort((a, b) => lieux[b] - lieux[a]).slice(0, 5)
+                        return Object.keys(lieux).sort((a, b) => lieux[b] - lieux[a])
                       })(),
                       datasets: [{
                         label: 'Activités',
@@ -906,9 +906,9 @@ export default function DashboardPage() {
                             const lieu = a['Lieu précis'] || a.Lieu || 'Non spécifié'
                             lieux[lieu] = (lieux[lieu] || 0) + 1
                           })
-                          return Object.keys(lieux).sort((a, b) => lieux[b] - lieux[a]).slice(0, 5).map(l => lieux[l])
+                          return Object.keys(lieux).sort((a, b) => lieux[b] - lieux[a]).map(l => lieux[l])
                         })(),
-                        backgroundColor: ['#4285F4', '#34A853', '#FBBC04', '#EA4335', '#8B5CF6'],
+                        backgroundColor: '#34A853',
                         borderWidth: 0,
                       }]
                     }}
@@ -1624,9 +1624,9 @@ export default function DashboardPage() {
                 </div>
               </div>
 
-              {/* Top 5 Secteurs */}
+              {/* Contenus par Secteur */}
               <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
-                <h3 className="text-sm font-medium text-white mb-4">Top 5 Secteurs</h3>
+                <h3 className="text-sm font-medium text-white mb-4">Contenus par Secteur</h3>
                 <div className="w-full h-[200px]">
                   <Bar
                     data={{
@@ -1643,7 +1643,6 @@ export default function DashboardPage() {
                           })
                         return Object.entries(secteurs)
                           .sort((a, b) => b[1] - a[1])
-                          .slice(0, 5)
                           .map(([secteur]) => secteur)
                       })(),
                       datasets: [{
@@ -1661,10 +1660,9 @@ export default function DashboardPage() {
                             })
                           return Object.entries(secteurs)
                             .sort((a, b) => b[1] - a[1])
-                            .slice(0, 5)
                             .map(([, count]) => count)
                         })(),
-                        backgroundColor: ['#4285F4', '#34A853', '#FBBC04', '#EA4335', '#8B5CF6'],
+                        backgroundColor: '#FBBC04',
                         borderWidth: 0,
                       }]
                     }}
@@ -2094,7 +2092,7 @@ export default function DashboardPage() {
 
               {/* Par Organisation */}
               <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
-                <h3 className="text-sm font-medium text-white mb-4">Top 5 Organisations</h3>
+                <h3 className="text-sm font-medium text-white mb-4">Visiteurs par Organisation</h3>
                 <div className="h-[200px]">
                   <Bar
                     data={{
@@ -2108,7 +2106,7 @@ export default function DashboardPage() {
                           const nombre = parseInt(v['Nombre'] || 0)
                           organisations[org] = (organisations[org] || 0) + nombre
                         })
-                        return Object.keys(organisations).sort((a, b) => organisations[b] - organisations[a]).slice(0, 5)
+                        return Object.keys(organisations).sort((a, b) => organisations[b] - organisations[a])
                       })(),
                       datasets: [{
                         label: 'Visiteurs',
@@ -2122,9 +2120,9 @@ export default function DashboardPage() {
                             const nombre = parseInt(v['Nombre'] || 0)
                             organisations[org] = (organisations[org] || 0) + nombre
                           })
-                          return Object.keys(organisations).sort((a, b) => organisations[b] - organisations[a]).slice(0, 5).map(o => organisations[o])
+                          return Object.keys(organisations).sort((a, b) => organisations[b] - organisations[a]).map(o => organisations[o])
                         })(),
-                        backgroundColor: ['#4285F4', '#34A853', '#FBBC04', '#EA4335', '#8B5CF6'],
+                        backgroundColor: '#8B5CF6',
                         borderWidth: 0,
                       }]
                     }}
@@ -2346,7 +2344,7 @@ export default function DashboardPage() {
 
               {/* Par Thématique */}
               <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
-                <h3 className="text-sm font-medium text-white mb-4">Top 5 Thématiques</h3>
+                <h3 className="text-sm font-medium text-white mb-4">Articles par Thématique</h3>
                 <div className="h-[200px]">
                   <Bar
                     data={{
@@ -2357,7 +2355,7 @@ export default function DashboardPage() {
                           .forEach(p => {
                             themes[p.Thematique] = (themes[p.Thematique] || 0) + 1
                           })
-                        return Object.entries(themes).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([theme]) => theme)
+                        return Object.entries(themes).sort((a, b) => b[1] - a[1]).map(([theme]) => theme)
                       })(),
                       datasets: [{
                         label: 'Articles',
@@ -2368,9 +2366,9 @@ export default function DashboardPage() {
                             .forEach(p => {
                               themes[p.Thematique] = (themes[p.Thematique] || 0) + 1
                             })
-                          return Object.entries(themes).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([, count]) => count)
+                          return Object.entries(themes).sort((a, b) => b[1] - a[1]).map(([, count]) => count)
                         })(),
-                        backgroundColor: ['#4285F4', '#34A853', '#FBBC04', '#EA4335', '#8B5CF6'],
+                        backgroundColor: '#EA4335',
                         borderWidth: 0,
                       }]
                     }}
@@ -2392,7 +2390,7 @@ export default function DashboardPage() {
 
               {/* Par Média */}
               <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
-                <h3 className="text-sm font-medium text-white mb-4">Top 5 Médias</h3>
+                <h3 className="text-sm font-medium text-white mb-4">Articles par Média</h3>
                 <div className="h-[200px]">
                   <Bar
                     data={{
@@ -2403,7 +2401,7 @@ export default function DashboardPage() {
                           .forEach(p => {
                             medias[p.Media] = (medias[p.Media] || 0) + 1
                           })
-                        return Object.entries(medias).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([media]) => media.split('.')[0])
+                        return Object.entries(medias).sort((a, b) => b[1] - a[1]).map(([media]) => media.split('.')[0])
                       })(),
                       datasets: [{
                         label: 'Articles',
@@ -2414,9 +2412,9 @@ export default function DashboardPage() {
                             .forEach(p => {
                               medias[p.Media] = (medias[p.Media] || 0) + 1
                             })
-                          return Object.entries(medias).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([, count]) => count)
+                          return Object.entries(medias).sort((a, b) => b[1] - a[1]).map(([, count]) => count)
                         })(),
-                        backgroundColor: ['#4285F4', '#34A853', '#FBBC04', '#EA4335', '#8B5CF6'],
+                        backgroundColor: '#FBBC04',
                         borderWidth: 0,
                       }]
                     }}
@@ -2661,7 +2659,7 @@ export default function DashboardPage() {
 
               {/* Par Usage */}
               <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
-                <h3 className="text-sm font-medium text-white mb-4">Top 5 Usages</h3>
+                <h3 className="text-sm font-medium text-white mb-4">Propriétés par Usage</h3>
                 <div className="h-[200px]">
                   <Bar
                     data={{
@@ -2677,7 +2675,6 @@ export default function DashboardPage() {
                           })
                         return Object.entries(usages)
                           .sort((a, b) => b[1] - a[1])
-                          .slice(0, 5)
                           .map(([usage]) => usage.length > 15 ? usage.substring(0, 15) + '...' : usage)
                       })(),
                       datasets: [{
@@ -2694,10 +2691,9 @@ export default function DashboardPage() {
                             })
                           return Object.entries(usages)
                             .sort((a, b) => b[1] - a[1])
-                            .slice(0, 5)
                             .map(([, count]) => count)
                         })(),
-                        backgroundColor: ['#4285F4', '#34A853', '#FBBC04', '#EA4335', '#8B5CF6'],
+                        backgroundColor: '#34A853',
                         borderWidth: 0,
                       }]
                     }}
