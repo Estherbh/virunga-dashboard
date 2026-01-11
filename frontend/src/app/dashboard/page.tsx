@@ -1263,35 +1263,39 @@ export default function DashboardPage() {
 
             {/* Évolution Temporelle - EN BAS */}
             <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
-              <h3 className="text-sm font-medium text-white mb-4">
-                {userRole === 'owner' ? 'Évolution des Ouvertures' : 'Évolution des Campagnes'}
-              </h3>
+              <h3 className="text-sm font-medium text-white mb-4">Newsletters Envoyées par Mois</h3>
               <div className="w-full h-[250px]">
                 <Line
                   data={{
                     labels: (() => {
-                      const filtered = newsletterCampaigns
+                      const monthly: { [key: string]: number } = {}
+                      newsletterCampaigns
                         .filter(c =>
                           (filterNewsletterTheme === 'all' || c.theme === filterNewsletterTheme) &&
                           (filterNewsletterSecteur === 'all' || c.secteur === filterNewsletterSecteur)
                         )
-                        .sort((a, b) => a.mois.localeCompare(b.mois))
+                        .forEach(c => {
+                          monthly[c.mois] = (monthly[c.mois] || 0) + 1
+                        })
                       const monthNames = ['Jan', 'Fév', 'Mar', 'Avr', 'Mai', 'Jun', 'Jul', 'Aoû', 'Sep', 'Oct', 'Nov', 'Déc']
-                      return filtered.map(c => {
-                        const [year, month] = c.mois.split('-')
+                      return Object.keys(monthly).sort().map(m => {
+                        const [year, month] = m.split('-')
                         return `${monthNames[parseInt(month) - 1]} ${year}`
                       })
                     })(),
                     datasets: [{
-                      label: userRole === 'owner' ? 'Ouvertures' : 'Campagnes',
+                      label: 'Newsletters Envoyées',
                       data: (() => {
-                        const filtered = newsletterCampaigns
+                        const monthly: { [key: string]: number } = {}
+                        newsletterCampaigns
                           .filter(c =>
                             (filterNewsletterTheme === 'all' || c.theme === filterNewsletterTheme) &&
                             (filterNewsletterSecteur === 'all' || c.secteur === filterNewsletterSecteur)
                           )
-                          .sort((a, b) => a.mois.localeCompare(b.mois))
-                        return userRole === 'owner' ? filtered.map(c => c.opens) : filtered.map(() => 1)
+                          .forEach(c => {
+                            monthly[c.mois] = (monthly[c.mois] || 0) + 1
+                          })
+                        return Object.keys(monthly).sort().map(m => monthly[m])
                       })(),
                       borderColor: '#8B5CF6',
                       backgroundColor: 'rgba(139, 92, 246, 0.1)',
