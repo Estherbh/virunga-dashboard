@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { Mail, CheckCircle, AlertCircle, Leaf, Users, BookOpen, Heart, Sparkles, Mountain } from 'lucide-react'
 import Link from 'next/link'
+import Image from 'next/image'
 
 export default function NewsletterSubscribe() {
   const [formData, setFormData] = useState({
@@ -257,6 +258,65 @@ export default function NewsletterSubscribe() {
                   Désinscription possible à tout moment. Vos données sont protégées.
                 </p>
               </form>
+            </div>
+          </div>
+
+          {/* Hero Images Gallery */}
+          <div className="mb-16">
+            <h2 className="text-3xl font-bold text-center text-white mb-8">
+              Découvrez la Beauté de Virunga
+            </h2>
+            <div className="grid md:grid-cols-3 gap-6">
+              {/* Gorillas */}
+              <div className="group relative overflow-hidden rounded-2xl aspect-[4/3] shadow-2xl hover:shadow-emerald-500/50 transition-all duration-300">
+                <Image
+                  src="/assets/photos/hero-wildlife.png"
+                  alt="Gorilles des montagnes dans la forêt de Virunga"
+                  fill
+                  className="object-cover group-hover:scale-110 transition-transform duration-500"
+                  priority
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                  <div className="absolute bottom-0 left-0 right-0 p-6">
+                    <h3 className="text-white font-bold text-xl mb-1">Gorilles de Montagne</h3>
+                    <p className="text-emerald-200 text-sm">Protégeons nos plus proches cousins</p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Elephants */}
+              <div className="group relative overflow-hidden rounded-2xl aspect-[4/3] shadow-2xl hover:shadow-green-500/50 transition-all duration-300">
+                <Image
+                  src="/assets/photos/hero-elephants.png"
+                  alt="Éléphants africains dans la savane de Virunga"
+                  fill
+                  className="object-cover group-hover:scale-110 transition-transform duration-500"
+                  priority
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                  <div className="absolute bottom-0 left-0 right-0 p-6">
+                    <h3 className="text-white font-bold text-xl mb-1">Éléphants d'Afrique</h3>
+                    <p className="text-green-200 text-sm">Gardiens de la savane</p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Community */}
+              <div className="group relative overflow-hidden rounded-2xl aspect-[4/3] shadow-2xl hover:shadow-teal-500/50 transition-all duration-300">
+                <Image
+                  src="/assets/photos/hero-community.png"
+                  alt="Communauté locale du Parc National des Virunga"
+                  fill
+                  className="object-cover group-hover:scale-110 transition-transform duration-500"
+                  priority
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                  <div className="absolute bottom-0 left-0 right-0 p-6">
+                    <h3 className="text-white font-bold text-xl mb-1">Notre Communauté</h3>
+                    <p className="text-teal-200 text-sm">Ensemble pour l'avenir</p>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
 

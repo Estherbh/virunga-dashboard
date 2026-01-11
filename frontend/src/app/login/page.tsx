@@ -1,17 +1,34 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import Image from 'next/image'
+import AnimatedRobot from '@/components/AnimatedRobot'
 
 export default function LoginPage() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
+  const [robotState, setRobotState] = useState<'idle' | 'typing' | 'success' | 'error' | 'loading'>('idle')
+  const [isTyping, setIsTyping] = useState(false)
+
+  // Détecter la saisie utilisateur
+  useEffect(() => {
+    if (email || password) {
+      setIsTyping(true)
+      setRobotState('typing')
+      const timer = setTimeout(() => {
+        setIsTyping(false)
+        setRobotState('idle')
+      }, 1000)
+      return () => clearTimeout(timer)
+    }
+  }, [email, password])
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setLoading(true)
+    setRobotState('loading')
     setError('')
 
     try {
@@ -24,16 +41,23 @@ export default function LoginPage() {
       const data = await response.json()
 
       if (response.ok && data.success) {
+        setRobotState('success')
         // Sauvegarder l'utilisateur dans localStorage
         localStorage.setItem('virunga_user', JSON.stringify(data.user))
         localStorage.setItem('userName', data.user.nom)
         localStorage.setItem('userRole', data.user.role)
-        window.location.href = '/dashboard'
+        setTimeout(() => {
+          window.location.href = '/dashboard'
+        }, 1000)
       } else {
+        setRobotState('error')
         setError(data.message || 'Email ou mot de passe incorrect')
+        setTimeout(() => setRobotState('idle'), 2000)
       }
     } catch (err) {
+      setRobotState('error')
       setError('Erreur de connexion au serveur')
+      setTimeout(() => setRobotState('idle'), 2000)
     } finally {
       setLoading(false)
     }
@@ -73,6 +97,11 @@ export default function LoginPage() {
                 priority
               />
             </div>
+          </div>
+
+          {/* Robot Animé */}
+          <div className="flex justify-center my-6">
+            <AnimatedRobot state={robotState} size={100} />
           </div>
 
           <div>
