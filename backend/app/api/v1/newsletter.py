@@ -23,7 +23,7 @@ class NewsletterSubscriptionCreate(BaseModel):
     prenom: str
     nom: Optional[str] = None
     organisation: Optional[str] = None
-    secteur: Optional[str] = None
+    secteur_interet: Optional[str] = None
 
 
 class NewsletterSubscriberResponse(BaseModel):
@@ -102,6 +102,9 @@ async def subscribe_to_newsletter(
     new_subscriber = NewsletterSubscriber(
         email=subscription.email,
         prenom=subscription.prenom,
+        nom=subscription.nom,
+        organisation=subscription.organisation,
+        secteur_interet=subscription.secteur_interet,
         source="Site web"
     )
 

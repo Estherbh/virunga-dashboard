@@ -155,22 +155,22 @@ export default function MapLimites({ data }: MapLimitesProps) {
 
       {/* Légende */}
       <div className="absolute bottom-4 right-4 bg-white rounded-lg shadow-md p-3 z-[1000]">
-        <h4 className="text-xs font-semibold mb-2" style={{ color: '#2C3E50' }}>Légende</h4>
-        <div className="space-y-1 text-xs">
+        <h4 className="text-xs font-semibold mb-2 text-gray-900">Légende</h4>
+        <div className="space-y-1 text-xs text-gray-900">
           <div className="flex items-center gap-2">
             <div style={{ width: '12px', height: '12px', backgroundColor: COLORS.FOREST_GREEN, borderRadius: '50%' }}></div>
-            <span>Borne Primaire</span>
+            <span className="text-gray-900">Borne Primaire</span>
           </div>
           <div className="flex items-center gap-2">
             <div style={{ width: '12px', height: '12px', backgroundColor: COLORS.LAKE_BLUE, borderRadius: '50%' }}></div>
-            <span>Borne Secondaire</span>
+            <span className="text-gray-900">Borne Secondaire</span>
           </div>
           <div className="flex items-center gap-2">
             <div style={{ width: '12px', height: '12px', backgroundColor: COLORS.ORANGE, borderRadius: '50%' }}></div>
-            <span>Autre</span>
+            <span className="text-gray-900">Autre</span>
           </div>
         </div>
-        <div className="mt-2 pt-2 border-t text-xs text-gray-500">
+        <div className="mt-2 pt-2 border-t text-xs text-gray-900 font-medium">
           {validPoints.length} points
         </div>
       </div>

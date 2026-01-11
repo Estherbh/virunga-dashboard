@@ -1,0 +1,280 @@
+/* ============================================
+   VIRUNGA DASHBOARD - INDEX DES ANIMATIONS
+   ============================================ */
+
+/* Import toutes les animations CSS */
+@import './download-button.css';
+@import './spotlight-loader.css';
+@import './carousel-3d.css';
+@import './social-media-icons.css';
+@import './book-newsletter.css';
+
+/* ============================================
+   VARIABLES GLOBALES VIRUNGA
+   ============================================ */
+
+:root {
+  /* Couleurs principales */
+  --virunga-green: #00A87D;
+  --virunga-green-light: #00C896;
+  --virunga-green-dark: #008B66;
+
+  --virunga-orange: #EF7D00;
+  --virunga-orange-light: #FF9420;
+  --virunga-orange-dark: #C86600;
+
+  /* Couleurs neutres */
+  --charcoal: #18181B;
+  --gray-700: #3F3F46;
+  --gray-500: #71717A;
+  --gray-300: #D4D4D8;
+  --gray-100: #F4F4F5;
+  --white: #FFFFFF;
+
+  /* Gradients */
+  --gradient-hero: linear-gradient(135deg, #004D40 0%, #00A87D 50%, #00C896 100%);
+  --gradient-dark: linear-gradient(to-br, #0A3028, #1A5040, #0D3D32);
+  --gradient-button: linear-gradient(135deg, var(--virunga-green) 0%, var(--virunga-green-light) 100%);
+
+  /* Ombres */
+  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+  --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+  --shadow-glow: 0 0 20px rgba(0, 168, 125, 0.3);
+  --shadow-glow-orange: 0 0 20px rgba(239, 125, 0, 0.3);
+
+  /* Animations */
+  --animation-duration: 300ms;
+  --animation-duration-slow: 500ms;
+  --animation-easing: cubic-bezier(0.4, 0, 0.2, 1);
+  --animation-easing-bounce: cubic-bezier(0.68, -0.55, 0.265, 1.55);
+
+  /* Transitions */
+  --transition-fast: 150ms var(--animation-easing);
+  --transition-base: 300ms var(--animation-easing);
+  --transition-slow: 500ms var(--animation-easing);
+
+  /* Spacing (système 4px) */
+  --spacing-xs: 4px;
+  --spacing-sm: 8px;
+  --spacing-md: 16px;
+  --spacing-lg: 24px;
+  --spacing-xl: 32px;
+  --spacing-2xl: 48px;
+
+  /* Border Radius */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-full: 9999px;
+
+  /* Glassmorphism */
+  --glass-bg: rgba(255, 255, 255, 0.1);
+  --glass-border: rgba(255, 255, 255, 0.2);
+  --glass-blur: blur(10px);
+}
+
+/* ============================================
+   ANIMATIONS GLOBALES RÉUTILISABLES
+   ============================================ */
+
+/* Fade In */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Slide Up */
+@keyframes slideUp {
+  from {
+    transform: translateY(20px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+/* Slide Down */
+@keyframes slideDown {
+  from {
+    transform: translateY(-20px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+/* Scale In */
+@keyframes scaleIn {
+  from {
+    transform: scale(0.95);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+/* Pulse */
+@keyframes pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}
+
+/* Bounce */
+@keyframes bounce {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+/* Spin */
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Shimmer (pour skeleton loaders) */
+@keyframes shimmer {
+  0% {
+    background-position: -1000px 0;
+  }
+  100% {
+    background-position: 1000px 0;
+  }
+}
+
+/* Glow Pulse */
+@keyframes glowPulse {
+  0%, 100% {
+    box-shadow: 0 0 5px rgba(0, 168, 125, 0.5);
+  }
+  50% {
+    box-shadow: 0 0 20px rgba(0, 168, 125, 1);
+  }
+}
+
+/* ============================================
+   CLASSES UTILITAIRES D'ANIMATION
+   ============================================ */
+
+.animate-fadeIn {
+  animation: fadeIn var(--animation-duration) var(--animation-easing);
+}
+
+.animate-slideUp {
+  animation: slideUp var(--animation-duration) var(--animation-easing);
+}
+
+.animate-slideDown {
+  animation: slideDown var(--animation-duration) var(--animation-easing);
+}
+
+.animate-scaleIn {
+  animation: scaleIn var(--animation-duration) var(--animation-easing);
+}
+
+.animate-pulse {
+  animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+.animate-bounce {
+  animation: bounce 1s infinite;
+}
+
+.animate-spin {
+  animation: spin 1s linear infinite;
+}
+
+/* Hover Effects */
+.hover-scale {
+  transition: transform var(--transition-base);
+}
+
+.hover-scale:hover {
+  transform: scale(1.05);
+}
+
+.hover-glow {
+  transition: box-shadow var(--transition-base);
+}
+
+.hover-glow:hover {
+  box-shadow: var(--shadow-glow);
+}
+
+/* Glassmorphism */
+.glass {
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
+}
+
+/* ============================================
+   MODES SOMBRE/CLAIR
+   ============================================ */
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --glass-bg: rgba(0, 0, 0, 0.3);
+    --glass-border: rgba(255, 255, 255, 0.1);
+  }
+}
+
+/* ============================================
+   RESPONSIVE
+   ============================================ */
+
+/* Réduire les animations sur petits écrans */
+@media (max-width: 640px) {
+  :root {
+    --animation-duration: 200ms;
+    --animation-duration-slow: 300ms;
+  }
+}
+
+/* Désactiver les animations si l'utilisateur préfère reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ============================================
+   NOTES D'UTILISATION
+   ============================================
+
+   Dans votre layout.tsx:
+   import '@/public/assets/animations/index.css'
+
+   Dans vos composants:
+   <div className="animate-fadeIn hover-scale">...</div>
+   <button className="hover-glow glass">...</button>
+
+   ============================================ */
