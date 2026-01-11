@@ -1,17 +1,16 @@
 import { NextResponse } from 'next/server'
 
-// In-memory storage (pour demo - en production, utiliser une vraie DB)
-let subscribers: any[] = []
+const BACKEND_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000'
 
 export async function POST(request: Request) {
   try {
     const body = await request.json()
     const { email, prenom, nom, organisation, secteur } = body
 
-    // Validation
+    // Validation côté frontend
     if (!email || !prenom || !nom) {
       return NextResponse.json(
-        { error: 'Email, prenom et nom sont requis' },
+        { error: 'Email, prénom et nom sont requis' },
         { status: 400 }
       )
     }
@@ -25,45 +24,44 @@ export async function POST(request: Request) {
       )
     }
 
-    // Check if already subscribed
-    const existing = subscribers.find(sub => sub.email === email)
-    if (existing) {
+    // Appeler le backend FastAPI pour enregistrer l'abonné
+    const backendResponse = await fetch(`${BACKEND_URL}/api/v1/newsletter/subscribe`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        email,
+        prenom,
+        nom,
+        organisation: organisation || null,
+        secteur_interet: secteur || null
+      })
+    })
+
+    const backendData = await backendResponse.json()
+
+    if (!backendResponse.ok) {
       return NextResponse.json(
-        { error: 'Cet email est deja inscrit' },
-        { status: 409 }
+        { error: backendData.detail || 'Erreur lors de l\'inscription' },
+        { status: backendResponse.status }
       )
     }
 
-    // Create subscriber
-    const newSubscriber = {
-      id: Date.now(),
-      email,
-      prenom,
-      nom,
-      organisation: organisation || '',
-      secteur: secteur || '',
-      subscribed_at: new Date().toISOString(),
-      status: 'active',
-      opens: 0,
-      clicks: 0,
-      campaigns_received: 0
-    }
-
-    subscribers.push(newSubscriber)
-
     return NextResponse.json({
       success: true,
-      message: 'Inscription reussie',
+      message: 'Inscription réussie! Bienvenue dans notre communauté.',
       subscriber: {
-        id: newSubscriber.id,
-        email: newSubscriber.email
+        id: backendData.id,
+        email: backendData.email,
+        prenom: backendData.prenom
       }
     }, { status: 201 })
 
   } catch (error) {
     console.error('Subscribe error:', error)
     return NextResponse.json(
-      { error: 'Erreur serveur' },
+      { error: 'Erreur de connexion au serveur. Veuillez réessayer.' },
       { status: 500 }
     )
   }
@@ -72,13 +70,30 @@ export async function POST(request: Request) {
 // GET endpoint to retrieve all subscribers (owner only)
 export async function GET(request: Request) {
   try {
-    // TODO: Add authentication check
+    // Appeler le backend pour récupérer tous les abonnés
+    const backendResponse = await fetch(`${BACKEND_URL}/api/v1/newsletter/subscribers`, {
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+      }
+    })
+
+    if (!backendResponse.ok) {
+      return NextResponse.json(
+        { error: 'Erreur lors de la récupération des abonnés' },
+        { status: backendResponse.status }
+      )
+    }
+
+    const subscribers = await backendResponse.json()
+
     return NextResponse.json({
       success: true,
       count: subscribers.length,
       subscribers: subscribers
     })
   } catch (error) {
+    console.error('GET subscribers error:', error)
     return NextResponse.json(
       { error: 'Erreur serveur' },
       { status: 500 }
