@@ -71,28 +71,76 @@ export default function Sidebar({ activeTab, onTabChange, userName = 'Utilisateu
     const Icon = item.icon
 
     return (
-      <button
-        onClick={() => handleNavClick(item.id)}
-        className={`
-          flex items-center gap-2.5 px-2 py-1.5 rounded-md transition-colors w-full group
-          ${isActive
-            ? 'bg-surfaceHighlight border border-border text-white shadow-sm'
-            : 'text-zinc-500 hover:text-zinc-300 hover:bg-white/[0.02]'
+      <>
+        <style jsx>{`
+          @keyframes icon-glow {
+            0%, 100% {
+              opacity: 1;
+              transform: scale(1);
+            }
+            50% {
+              opacity: 0.7;
+              transform: scale(1.1);
+            }
           }
-        `}
-      >
-        <Icon className={`w-4 h-4 ${isActive ? 'text-white' : 'opacity-70 group-hover:opacity-100'}`} />
-        <span className="text-[13px] font-medium">{item.label}</span>
-        {item.badge === true && (
-          <div className="ml-auto w-1.5 h-1.5 rounded-full bg-blue-500/50 shadow-[0_0_8px_rgba(59,130,246,0.5)]"></div>
-        )}
-        {typeof item.badge === 'number' && (
-          <span className="ml-auto text-[10px] font-mono text-zinc-500 group-hover:text-zinc-400">{item.badge}</span>
-        )}
-        {isActive && (
-          <span className="ml-auto text-[10px] font-mono text-zinc-500 group-hover:text-zinc-400">G</span>
-        )}
-      </button>
+
+          @keyframes icon-shimmer {
+            0% {
+              background-position: -200% 0;
+            }
+            100% {
+              background-position: 200% 0;
+            }
+          }
+
+          .icon-active {
+            animation: icon-glow 2s ease-in-out infinite;
+          }
+
+          .icon-shimmer {
+            background: linear-gradient(90deg,
+              rgba(255,255,255,0.1) 0%,
+              rgba(16,185,129,0.3) 50%,
+              rgba(255,255,255,0.1) 100%
+            );
+            background-size: 200% 100%;
+            animation: icon-shimmer 3s linear infinite;
+          }
+        `}</style>
+
+        <button
+          onClick={() => handleNavClick(item.id)}
+          className={`
+            flex items-center gap-2.5 px-2 py-1.5 rounded-md transition-all duration-300 w-full group relative overflow-hidden
+            ${isActive
+              ? 'bg-surfaceHighlight border border-border text-white shadow-lg shadow-emerald-500/10'
+              : 'text-zinc-500 hover:text-zinc-300 hover:bg-white/[0.02]'
+            }
+          `}
+        >
+          {/* Shimmer effect for active tab */}
+          {isActive && (
+            <div className="absolute inset-0 icon-shimmer opacity-50 pointer-events-none" />
+          )}
+
+          <Icon
+            className={`
+              w-4 h-4 relative z-10 transition-all duration-300
+              ${isActive ? 'text-emerald-400 icon-active' : 'opacity-70 group-hover:opacity-100 group-hover:scale-110'}
+            `}
+          />
+          <span className="text-[13px] font-medium relative z-10">{item.label}</span>
+          {item.badge === true && (
+            <div className="ml-auto w-1.5 h-1.5 rounded-full bg-blue-500 shadow-[0_0_12px_rgba(59,130,246,0.8)] animate-pulse z-10"></div>
+          )}
+          {typeof item.badge === 'number' && (
+            <span className="ml-auto text-[10px] font-mono text-zinc-500 group-hover:text-zinc-400 z-10">{item.badge}</span>
+          )}
+          {isActive && (
+            <span className="ml-auto text-[10px] font-mono text-emerald-400 group-hover:text-emerald-300 z-10">G</span>
+          )}
+        </button>
+      </>
     )
   }
 

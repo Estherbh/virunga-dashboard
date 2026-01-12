@@ -3,11 +3,12 @@
 import { useState, useEffect } from 'react'
 import DashboardLayout from '@/components/DashboardLayout'
 import CountUp from '@/components/CountUp'
-import ExportButton from '@/components/ExportButton'
+import AnimatedExportButton from '@/components/AnimatedExportButton'
 import KPICard from '@/components/KPICard'
 import KeyboardShortcutsHelp from '@/components/KeyboardShortcutsHelp'
 import AnimatedChart from '@/components/AnimatedChart'
 import RecentActivitiesTimeline from '@/components/RecentActivitiesTimeline'
+import SpotlightLoader from '@/components/SpotlightLoader'
 import { useKeyboardShortcuts } from '@/hooks/useKeyboardShortcuts'
 import { usePresentation } from '@/components/PresentationMode'
 import { Line, Bar, Doughnut } from 'react-chartjs-2'
@@ -414,10 +415,7 @@ export default function DashboardPage() {
     return (
       <DashboardLayout activeTab={activeTab} onTabChange={setActiveTab as any} userName={userName} userRole={userRole}>
         <div className="flex items-center justify-center h-full">
-          <div className="flex flex-col items-center gap-4">
-            <div className="w-12 h-12 border-4 rounded-full animate-spin border-white border-t-transparent"></div>
-            <div className="text-xl text-white">Chargement des données...</div>
-          </div>
+          <SpotlightLoader text="VIRUNGA" size={200} />
         </div>
       </DashboardLayout>
     )
@@ -604,7 +602,7 @@ export default function DashboardPage() {
                   onChange={(e) => setFilterMois(e.target.value)}
                   className="bg-background border-2 border-border rounded-lg px-4 py-2.5 text-sm text-white font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 hover:border-zinc-600 transition-all cursor-pointer shadow-sm"
                 >
-                  <option value="all">📅 Tous les mois</option>
+                  <option value="all">Tous les mois</option>
                   {Array.from(new Set(activitesData.map(a => a.Mois))).sort().reverse().map(mois => (
                     <option key={mois} value={mois}>{mois}</option>
                   ))}
@@ -615,7 +613,7 @@ export default function DashboardPage() {
                   onChange={(e) => setFilterActiviteType(e.target.value)}
                   className="bg-background border-2 border-border rounded-lg px-4 py-2.5 text-sm text-white font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 hover:border-zinc-600 transition-all cursor-pointer shadow-sm"
                 >
-                  <option value="all">📋 Tous les types</option>
+                  <option value="all">Tous les types</option>
                   {Array.from(new Set(activitesData.map(a => a["Type d'activité"] || a.Type))).sort().map(type => (
                     <option key={type} value={type}>{type}</option>
                   ))}
@@ -628,7 +626,7 @@ export default function DashboardPage() {
                   }}
                   className="bg-background border-2 border-border rounded-lg px-4 py-2.5 text-sm text-white font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 hover:border-zinc-600 transition-all cursor-pointer shadow-sm"
                 >
-                  <option value="all">🌍 Tous les secteurs</option>
+                  <option value="all">Tous les secteurs</option>
                   {Array.from(new Set(activitesData.map(a => a.Secteur))).sort().map(secteur => (
                     <option key={secteur} value={secteur}>{secteur}</option>
                   ))}
@@ -990,7 +988,7 @@ export default function DashboardPage() {
                         }, 0)}
                   </div>
                 </div>
-                <ExportButton
+                <AnimatedExportButton
                   data={activitesData}
                   filename="Activites_Terrain"
                   title="Activités Terrain - Virunga"
@@ -1398,7 +1396,7 @@ export default function DashboardPage() {
                       .length} campagnes
                   </div>
                 </div>
-                <ExportButton
+                <AnimatedExportButton
                   data={newsletterCampaigns}
                   filename="Newsletter_Campagnes"
                   title="Campagnes Newsletter - Virunga"
@@ -1835,7 +1833,7 @@ export default function DashboardPage() {
                     ).length} contenus créés
                   </div>
                 </div>
-                <ExportButton
+                <AnimatedExportButton
                   data={contenuMediaData}
                   filename="Contenu_Media"
                   title="Contenu Média - Virunga"
@@ -2418,7 +2416,7 @@ export default function DashboardPage() {
                       .reduce((sum, v) => sum + parseInt(v['Nombre'] || 0), 0)} visiteurs
                   </div>
                 </div>
-                <ExportButton data={visitesData} filename="Visites_Stages" title="Visites & Stages - Virunga" />
+                <AnimatedExportButton data={visitesData} filename="Visites_Stages" title="Visites & Stages - Virunga" />
               </div>
               <div className="mt-4 max-h-[400px] overflow-y-auto">
                 <table className="w-full text-xs">
@@ -2731,7 +2729,7 @@ export default function DashboardPage() {
                       .length} articles
                   </div>
                 </div>
-                <ExportButton data={presseData} filename="Revue_Presse" title="Revue de Presse - Virunga" />
+                <AnimatedExportButton data={presseData} filename="Revue_Presse" title="Revue de Presse - Virunga" />
               </div>
               <div className="mt-4 max-h-[400px] overflow-y-auto">
                 <table className="w-full text-xs">
@@ -3200,7 +3198,7 @@ export default function DashboardPage() {
                       ).length} propriétés
                   </div>
                 </div>
-                <ExportButton data={terrainsData} filename="Terrain_Virunga" title="Terrain Virunga - Virunga" />
+                <AnimatedExportButton data={terrainsData} filename="Terrain_Virunga" title="Terrain Virunga - Virunga" />
               </div>
               <div className="mt-4 max-h-[400px] overflow-y-auto">
                 <table className="w-full text-xs">
