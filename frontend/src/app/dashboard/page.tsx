@@ -591,15 +591,20 @@ export default function DashboardPage() {
         {activeTab === 'activites' && (
           <div className="space-y-4">
             {/* Filtres */}
-            <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
-              <h3 className="text-sm font-medium text-white mb-3">Filtres</h3>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-6 shadow-lg hover:shadow-xl transition-all duration-300 hover:border-zinc-700">
+              <h3 className="text-sm font-semibold text-white mb-4 flex items-center gap-2">
+                <svg className="w-4 h-4 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
+                </svg>
+                Filtres
+              </h3>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <select
                   value={filterMois}
                   onChange={(e) => setFilterMois(e.target.value)}
-                  className="bg-background border border-border rounded px-3 py-2 text-sm text-textPrimary focus:outline-none focus:ring-2 focus:ring-primary"
+                  className="bg-background border-2 border-border rounded-lg px-4 py-2.5 text-sm text-white font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 hover:border-zinc-600 transition-all cursor-pointer shadow-sm"
                 >
-                  <option value="all">Tous les mois</option>
+                  <option value="all">📅 Tous les mois</option>
                   {Array.from(new Set(activitesData.map(a => a.Mois))).sort().reverse().map(mois => (
                     <option key={mois} value={mois}>{mois}</option>
                   ))}
@@ -608,9 +613,9 @@ export default function DashboardPage() {
                 <select
                   value={filterActiviteType}
                   onChange={(e) => setFilterActiviteType(e.target.value)}
-                  className="bg-background border border-border rounded px-3 py-2 text-sm text-textPrimary focus:outline-none focus:ring-2 focus:ring-primary"
+                  className="bg-background border-2 border-border rounded-lg px-4 py-2.5 text-sm text-white font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 hover:border-zinc-600 transition-all cursor-pointer shadow-sm"
                 >
-                  <option value="all">Tous les types</option>
+                  <option value="all">📋 Tous les types</option>
                   {Array.from(new Set(activitesData.map(a => a["Type d'activité"] || a.Type))).sort().map(type => (
                     <option key={type} value={type}>{type}</option>
                   ))}
@@ -621,9 +626,9 @@ export default function DashboardPage() {
                     const secteur = e.target.value
                     // Utiliser un filtre de secteur local si nécessaire
                   }}
-                  className="bg-background border border-border rounded px-3 py-2 text-sm text-textPrimary focus:outline-none focus:ring-2 focus:ring-primary"
+                  className="bg-background border-2 border-border rounded-lg px-4 py-2.5 text-sm text-white font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 hover:border-zinc-600 transition-all cursor-pointer shadow-sm"
                 >
-                  <option value="all">Tous les secteurs</option>
+                  <option value="all">🌍 Tous les secteurs</option>
                   {Array.from(new Set(activitesData.map(a => a.Secteur))).sort().map(secteur => (
                     <option key={secteur} value={secteur}>{secteur}</option>
                   ))}
@@ -1096,13 +1101,18 @@ export default function DashboardPage() {
             )}
 
             {/* Filtres */}
-            <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
-              <h3 className="text-sm font-medium text-white mb-3">Filtres</h3>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-6 shadow-lg hover:shadow-xl transition-all duration-300 hover:border-zinc-700">
+              <h3 className="text-sm font-semibold text-white mb-4 flex items-center gap-2">
+                <svg className="w-4 h-4 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
+                </svg>
+                Filtres
+              </h3>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <select
                   value={filterMois}
                   onChange={(e) => setFilterMois(e.target.value)}
-                  className="bg-background border border-border rounded px-3 py-2 text-sm text-textPrimary focus:outline-none focus:ring-2 focus:ring-primary"
+                  className="bg-background border-2 border-border rounded-lg px-4 py-2.5 text-sm text-white font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 hover:border-zinc-600 transition-all cursor-pointer shadow-sm"
                 >
                   <option value="all">Tous les mois</option>
                   {Array.from(new Set(newsletterCampaigns.map(c => c.mois))).sort().reverse().map(mois => (
@@ -1113,7 +1123,7 @@ export default function DashboardPage() {
                 <select
                   value={filterNewsletterTheme}
                   onChange={(e) => setFilterNewsletterTheme(e.target.value)}
-                  className="bg-background border border-border rounded px-3 py-2 text-sm text-textPrimary focus:outline-none focus:ring-2 focus:ring-primary"
+                  className="bg-background border-2 border-border rounded-lg px-4 py-2.5 text-sm text-white font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 hover:border-zinc-600 transition-all cursor-pointer shadow-sm"
                 >
                   <option value="all">Tous les thèmes</option>
                   {Array.from(new Set(newsletterCampaigns.map(c => c.theme))).sort().map(theme => (
@@ -1124,7 +1134,7 @@ export default function DashboardPage() {
                 <select
                   value={filterNewsletterSecteur}
                   onChange={(e) => setFilterNewsletterSecteur(e.target.value)}
-                  className="bg-background border border-border rounded px-3 py-2 text-sm text-textPrimary focus:outline-none focus:ring-2 focus:ring-primary"
+                  className="bg-background border-2 border-border rounded-lg px-4 py-2.5 text-sm text-white font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 hover:border-zinc-600 transition-all cursor-pointer shadow-sm"
                 >
                   <option value="all">Tous les secteurs</option>
                   {Array.from(new Set(newsletterCampaigns.map(c => c.secteur))).sort().map(secteur => (
@@ -1535,8 +1545,13 @@ export default function DashboardPage() {
         {activeTab === 'contenu-media' && (
           <div className="space-y-4">
             {/* Filtres */}
-            <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
-              <h3 className="text-sm font-medium text-white mb-3">Filtres</h3>
+            <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-6 shadow-lg hover:shadow-xl transition-all duration-300 hover:border-zinc-700">
+              <h3 className="text-sm font-semibold text-white mb-4 flex items-center gap-2">
+                <svg className="w-4 h-4 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
+                </svg>
+                Filtres
+              </h3>
               <div className="grid grid-cols-4 gap-4">
                 <div>
                   <label className="block text-xs text-zinc-400 mb-1">Mois</label>
@@ -1882,13 +1897,18 @@ export default function DashboardPage() {
         {activeTab === 'limites' && (
           <div className="space-y-4">
             {/* Filtres */}
-            <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
-              <h3 className="text-sm font-medium text-white mb-3">Filtres</h3>
+            <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-6 shadow-lg hover:shadow-xl transition-all duration-300 hover:border-zinc-700">
+              <h3 className="text-sm font-semibold text-white mb-4 flex items-center gap-2">
+                <svg className="w-4 h-4 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
+                </svg>
+                Filtres
+              </h3>
               <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
                 <select
                   value={filterLimitesMois}
                   onChange={(e) => setFilterLimitesMois(e.target.value)}
-                  className="bg-background border border-border rounded px-3 py-2 text-sm text-textPrimary focus:outline-none focus:ring-2 focus:ring-primary"
+                  className="bg-background border-2 border-border rounded-lg px-4 py-2.5 text-sm text-white font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 hover:border-zinc-600 transition-all cursor-pointer shadow-sm"
                 >
                   <option value="all">Tous les mois</option>
                   {Array.from(new Set(limitesData.map(b => b.Mois).filter(Boolean))).sort().map(month => (
@@ -1899,7 +1919,7 @@ export default function DashboardPage() {
                 <select
                   value={filterLimitesCategorie}
                   onChange={(e) => setFilterLimitesCategorie(e.target.value)}
-                  className="bg-background border border-border rounded px-3 py-2 text-sm text-textPrimary focus:outline-none focus:ring-2 focus:ring-primary"
+                  className="bg-background border-2 border-border rounded-lg px-4 py-2.5 text-sm text-white font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 hover:border-zinc-600 transition-all cursor-pointer shadow-sm"
                 >
                   <option value="all">Toutes les catégories</option>
                   {Array.from(new Set(limitesData.map(b => b.Catégorie).filter(Boolean))).sort().map(cat => (
@@ -1910,7 +1930,7 @@ export default function DashboardPage() {
                 <select
                   value={filterLimitesSecteur}
                   onChange={(e) => setFilterLimitesSecteur(e.target.value)}
-                  className="bg-background border border-border rounded px-3 py-2 text-sm text-textPrimary focus:outline-none focus:ring-2 focus:ring-primary"
+                  className="bg-background border-2 border-border rounded-lg px-4 py-2.5 text-sm text-white font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 hover:border-zinc-600 transition-all cursor-pointer shadow-sm"
                 >
                   <option value="all">Tous les secteurs</option>
                   {Array.from(new Set(limitesData.map(b => b.Secteur).filter(Boolean))).sort().map(secteur => (
@@ -2108,13 +2128,18 @@ export default function DashboardPage() {
         {activeTab === 'visites' && (
           <div className="space-y-4">
             {/* Filtres */}
-            <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
-              <h3 className="text-sm font-medium text-white mb-3">Filtres</h3>
+            <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-6 shadow-lg hover:shadow-xl transition-all duration-300 hover:border-zinc-700">
+              <h3 className="text-sm font-semibold text-white mb-4 flex items-center gap-2">
+                <svg className="w-4 h-4 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
+                </svg>
+                Filtres
+              </h3>
               <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
                 <select
                   value={filterMois}
                   onChange={(e) => setFilterMois(e.target.value)}
-                  className="bg-background border border-border rounded px-3 py-2 text-sm text-textPrimary focus:outline-none focus:ring-2 focus:ring-primary"
+                  className="bg-background border-2 border-border rounded-lg px-4 py-2.5 text-sm text-white font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 hover:border-zinc-600 transition-all cursor-pointer shadow-sm"
                 >
                   <option value="all">Tous les mois</option>
                   {Array.from(new Set(visitesData.map(v => v.Mois))).sort().reverse().map(mois => (
@@ -2125,7 +2150,7 @@ export default function DashboardPage() {
                 <select
                   value={filterVisiteType}
                   onChange={(e) => setFilterVisiteType(e.target.value)}
-                  className="bg-background border border-border rounded px-3 py-2 text-sm text-textPrimary focus:outline-none focus:ring-2 focus:ring-primary"
+                  className="bg-background border-2 border-border rounded-lg px-4 py-2.5 text-sm text-white font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 hover:border-zinc-600 transition-all cursor-pointer shadow-sm"
                 >
                   <option value="all">Tous les types</option>
                   <option value="Touristes">Touristes</option>
@@ -2136,7 +2161,7 @@ export default function DashboardPage() {
                   onChange={(e) => {
                     // Filtre groupe si nécessaire
                   }}
-                  className="bg-background border border-border rounded px-3 py-2 text-sm text-textPrimary focus:outline-none focus:ring-2 focus:ring-primary"
+                  className="bg-background border-2 border-border rounded-lg px-4 py-2.5 text-sm text-white font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 hover:border-zinc-600 transition-all cursor-pointer shadow-sm"
                 >
                   <option value="all">Tous les groupes</option>
                   {Array.from(new Set(visitesData.map(v => v.Groupe))).sort().map(groupe => (
@@ -2147,7 +2172,7 @@ export default function DashboardPage() {
                 <select
                   value={filterVisiteOrganisation}
                   onChange={(e) => setFilterVisiteOrganisation(e.target.value)}
-                  className="bg-background border border-border rounded px-3 py-2 text-sm text-textPrimary focus:outline-none focus:ring-2 focus:ring-primary"
+                  className="bg-background border-2 border-border rounded-lg px-4 py-2.5 text-sm text-white font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 hover:border-zinc-600 transition-all cursor-pointer shadow-sm"
                 >
                   <option value="all">Toutes les organisations</option>
                   {Array.from(new Set(visitesData.map(v => v.Organisation || 'Non spécifié'))).sort().map(org => (
@@ -2441,13 +2466,18 @@ export default function DashboardPage() {
         {activeTab === 'presse' && (
           <div className="space-y-4">
             {/* Filtres */}
-            <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
-              <h3 className="text-sm font-medium text-white mb-3">Filtres</h3>
+            <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-6 shadow-lg hover:shadow-xl transition-all duration-300 hover:border-zinc-700">
+              <h3 className="text-sm font-semibold text-white mb-4 flex items-center gap-2">
+                <svg className="w-4 h-4 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
+                </svg>
+                Filtres
+              </h3>
               <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
                 <select
                   value={filterMois}
                   onChange={(e) => setFilterMois(e.target.value)}
-                  className="bg-background border border-border rounded px-3 py-2 text-sm text-textPrimary focus:outline-none focus:ring-2 focus:ring-primary"
+                  className="bg-background border-2 border-border rounded-lg px-4 py-2.5 text-sm text-white font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 hover:border-zinc-600 transition-all cursor-pointer shadow-sm"
                 >
                   <option value="all">Tous les mois</option>
                   {Array.from(new Set(presseData.map(p => p.Mois))).sort().reverse().map(mois => (
@@ -2458,7 +2488,7 @@ export default function DashboardPage() {
                 <select
                   value={filterPresseTon}
                   onChange={(e) => setFilterPresseTon(e.target.value)}
-                  className="bg-background border border-border rounded px-3 py-2 text-sm text-textPrimary focus:outline-none focus:ring-2 focus:ring-primary"
+                  className="bg-background border-2 border-border rounded-lg px-4 py-2.5 text-sm text-white font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 hover:border-zinc-600 transition-all cursor-pointer shadow-sm"
                 >
                   <option value="all">Tous les tons</option>
                   <option value="Positif">Positif</option>
@@ -2469,7 +2499,7 @@ export default function DashboardPage() {
                 <select
                   value={filterPresseTheme}
                   onChange={(e) => setFilterPresseTheme(e.target.value)}
-                  className="bg-background border border-border rounded px-3 py-2 text-sm text-textPrimary focus:outline-none focus:ring-2 focus:ring-primary"
+                  className="bg-background border-2 border-border rounded-lg px-4 py-2.5 text-sm text-white font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 hover:border-zinc-600 transition-all cursor-pointer shadow-sm"
                 >
                   <option value="all">Tous les thèmes</option>
                   {Array.from(new Set(presseData.map(p => p.Thematique))).sort().map(theme => (
@@ -2480,7 +2510,7 @@ export default function DashboardPage() {
                 <select
                   value={filterPresseMedia}
                   onChange={(e) => setFilterPresseMedia(e.target.value)}
-                  className="bg-background border border-border rounded px-3 py-2 text-sm text-textPrimary focus:outline-none focus:ring-2 focus:ring-primary"
+                  className="bg-background border-2 border-border rounded-lg px-4 py-2.5 text-sm text-white font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 hover:border-zinc-600 transition-all cursor-pointer shadow-sm"
                 >
                   <option value="all">Tous les médias</option>
                   {Array.from(new Set(presseData.map(p => p.Media))).sort().map(media => (
@@ -2764,8 +2794,13 @@ export default function DashboardPage() {
         {activeTab === 'terrains' && (
           <div className="space-y-4">
             {/* Filtres */}
-            <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
-              <h3 className="text-sm font-medium text-white mb-3">Filtres</h3>
+            <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-6 shadow-lg hover:shadow-xl transition-all duration-300 hover:border-zinc-700">
+              <h3 className="text-sm font-semibold text-white mb-4 flex items-center gap-2">
+                <svg className="w-4 h-4 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
+                </svg>
+                Filtres
+              </h3>
               <div className="grid grid-cols-3 gap-4">
                 <div>
                   <label className="block text-xs text-zinc-400 mb-1">Entité</label>
