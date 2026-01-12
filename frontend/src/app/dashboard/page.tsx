@@ -7,6 +7,7 @@ import ExportButton from '@/components/ExportButton'
 import KPICard from '@/components/KPICard'
 import KeyboardShortcutsHelp from '@/components/KeyboardShortcutsHelp'
 import AnimatedChart from '@/components/AnimatedChart'
+import RecentActivitiesTimeline from '@/components/RecentActivitiesTimeline'
 import { useKeyboardShortcuts } from '@/hooks/useKeyboardShortcuts'
 import { usePresentation } from '@/components/PresentationMode'
 import { Line, Bar, Doughnut } from 'react-chartjs-2'
@@ -630,6 +631,16 @@ export default function DashboardPage() {
               </div>
             </div>
 
+            {/* Recent Activities Timeline */}
+            <RecentActivitiesTimeline
+              activities={activitesData.filter(a =>
+                (filterMois === 'all' || a.Mois === filterMois) &&
+                (filterActiviteType === 'all' || a["Type d'activité"] === filterActiviteType || a.Type === filterActiviteType)
+              )}
+              title="Activités"
+              type="activites"
+            />
+
             {/* Graphiques KPI Style Google Forms - EN HAUT */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               {/* Par Type d'Activité */}
@@ -1123,6 +1134,17 @@ export default function DashboardPage() {
               </div>
             </div>
 
+            {/* Recent Activities Timeline */}
+            <RecentActivitiesTimeline
+              activities={newsletterCampaigns.filter(c =>
+                (filterMois === 'all' || c.mois === filterMois) &&
+                (filterNewsletterTheme === 'all' || c.theme === filterNewsletterTheme) &&
+                (filterNewsletterSecteur === 'all' || c.secteur === filterNewsletterSecteur)
+              )}
+              title="Newsletter"
+              type="newsletter"
+            />
+
             {/* Graphiques KPI Style Google Forms - EN HAUT */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               {/* Répartition par Thème */}
@@ -1569,6 +1591,18 @@ export default function DashboardPage() {
                 </div>
               </div>
             </div>
+
+            {/* Recent Activities Timeline */}
+            <RecentActivitiesTimeline
+              activities={contenuMediaData.filter(c =>
+                (filterContenuMois === 'all' || c.Mois === filterContenuMois) &&
+                (filterContenuType === 'all' || c.Type === filterContenuType) &&
+                (filterContenuSecteur === 'all' || c.Secteur === filterContenuSecteur) &&
+                (filterContenuStatut === 'all' || c.Statut === filterContenuStatut)
+              )}
+              title="Contenu Média"
+              type="contenu-media"
+            />
 
             {/* Graphiques Google Forms - EN HAUT */}
             <div className="grid grid-cols-3 gap-4">
@@ -2123,6 +2157,17 @@ export default function DashboardPage() {
               </div>
             </div>
 
+            {/* Recent Activities Timeline */}
+            <RecentActivitiesTimeline
+              activities={visitesData.filter(v =>
+                (filterMois === 'all' || v.Mois === filterMois) &&
+                (filterVisiteType === 'all' || v["Type de visite"] === filterVisiteType) &&
+                (filterVisiteOrganisation === 'all' || v.Organisation === filterVisiteOrganisation)
+              )}
+              title="Visites"
+              type="visites"
+            />
+
             {/* Graphiques KPI Style Google Forms - EN HAUT */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               {/* Par Type */}
@@ -2444,6 +2489,18 @@ export default function DashboardPage() {
                 </select>
               </div>
             </div>
+
+            {/* Recent Activities Timeline */}
+            <RecentActivitiesTimeline
+              activities={presseData.filter(p =>
+                (filterMois === 'all' || p.Mois === filterMois) &&
+                (filterPresseTon === 'all' || p.Ton === filterPresseTon) &&
+                (filterPresseTheme === 'all' || p.Thematique === filterPresseTheme) &&
+                (filterPresseMedia === 'all' || p.Media === filterPresseMedia)
+              )}
+              title="Presse"
+              type="presse"
+            />
 
             {/* Graphiques KPI Style Google Forms - EN HAUT */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
