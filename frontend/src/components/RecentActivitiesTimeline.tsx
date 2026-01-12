@@ -126,39 +126,6 @@ export default function RecentActivitiesTimeline({
           </div>
         </div>
       </div>
-
-      {/* Table of Recent Activities */}
-      <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
-        <h3 className="text-sm font-medium text-white mb-3">Tableau des 5 Dernières</h3>
-        <div className="overflow-x-auto">
-          <table className="w-full text-xs">
-            <thead>
-              <tr className="border-b border-border">
-                <th className="text-left py-2 px-3 text-zinc-400 font-medium">Date</th>
-                <th className="text-left py-2 px-3 text-zinc-400 font-medium">Titre</th>
-                <th className="text-left py-2 px-3 text-zinc-400 font-medium">Description</th>
-                <th className="text-left py-2 px-3 text-zinc-400 font-medium">Détail</th>
-              </tr>
-            </thead>
-            <tbody>
-              {recentActivities.map((activity, index) => {
-                const data = getDisplayData(activity)
-                return (
-                  <tr
-                    key={index}
-                    className="border-b border-border/50 hover:bg-bg transition-colors"
-                  >
-                    <td className="py-2 px-3 text-zinc-300">{data.date}</td>
-                    <td className="py-2 px-3 text-white font-medium">{data.title}</td>
-                    <td className="py-2 px-3 text-zinc-400">{data.description}</td>
-                    <td className="py-2 px-3 text-emerald-400">{data.detail}</td>
-                  </tr>
-                )
-              })}
-            </tbody>
-          </table>
-        </div>
-      </div>
     </div>
   )
 }

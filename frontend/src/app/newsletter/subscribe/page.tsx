@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { Mail, CheckCircle, AlertCircle, Instagram, Facebook, Linkedin } from 'lucide-react'
 import Link from 'next/link'
 import Image from 'next/image'
+import PhotoCarousel from '@/components/PhotoCarousel'
 
 export default function NewsletterSubscribe() {
   const [formData, setFormData] = useState({
@@ -73,9 +74,24 @@ export default function NewsletterSubscribe() {
           <div className="grid lg:grid-cols-2 gap-12 items-center mb-16">
             {/* Left Column - Text */}
             <div className="text-white space-y-6">
+              {/* Logo Virunga */}
+              <div className="mb-8">
+                <Image
+                  src="/assets/logo/logo-virunga.png"
+                  alt="Logo Parc National des Virunga"
+                  width={120}
+                  height={120}
+                  className="object-contain"
+                  onError={(e) => {
+                    // Fallback if logo not found
+                    e.currentTarget.style.display = 'none'
+                  }}
+                />
+              </div>
+
               <h1 className="text-5xl lg:text-6xl font-bold leading-tight">
                 Restez Connecté au
-                <span className="block text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-green-300">
+                <span className="block text-transparent bg-clip-text bg-gradient-to-r from-orange-400 to-orange-300">
                   PNVi
                 </span>
               </h1>
@@ -91,7 +107,7 @@ export default function NewsletterSubscribe() {
                   href="https://instagram.com/virunga"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center justify-center w-12 h-12 bg-zinc-800 hover:bg-emerald-600 rounded-lg transition-all duration-300 hover:scale-110"
+                  className="flex items-center justify-center w-12 h-12 bg-zinc-800 hover:bg-orange-600 rounded-lg transition-all duration-300 hover:scale-110"
                 >
                   <Instagram className="w-6 h-6" />
                 </a>
@@ -117,14 +133,14 @@ export default function NewsletterSubscribe() {
             {/* Right Column - Form */}
             <div className="bg-zinc-900 border border-zinc-800 rounded-2xl shadow-2xl overflow-hidden hover:scale-105 transition-transform duration-300">
               {/* Form Header */}
-              <div className="bg-gradient-to-r from-emerald-600 to-green-600 p-6">
+              <div className="bg-gradient-to-r from-orange-600 to-orange-500 p-6">
                 <div className="flex items-center gap-3 mb-2">
                   <div className="w-10 h-10 bg-white/20 rounded-xl flex items-center justify-center backdrop-blur-sm">
                     <Mail className="w-5 h-5 text-white" />
                   </div>
                   <h2 className="text-2xl font-bold text-white">Inscription Newsletter</h2>
                 </div>
-                <p className="text-emerald-100 text-sm">
+                <p className="text-orange-100 text-sm">
                   Remplissez le formulaire ci-dessous pour ne rien manquer
                 </p>
               </div>
@@ -143,7 +159,7 @@ export default function NewsletterSubscribe() {
                     required
                     value={formData.email}
                     onChange={handleChange}
-                    className="w-full px-4 py-2.5 bg-zinc-800 border border-zinc-700 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all text-white"
+                    className="w-full px-4 py-2.5 bg-zinc-800 border border-zinc-700 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent transition-all text-white"
                     placeholder="votre.email@exemple.com"
                   />
                 </div>
@@ -161,8 +177,8 @@ export default function NewsletterSubscribe() {
                       required
                       value={formData.prenom}
                       onChange={handleChange}
-                      className="w-full px-4 py-2.5 bg-zinc-800 border border-zinc-700 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all text-white"
-                      placeholder="Jean"
+                      className="w-full px-4 py-2.5 bg-zinc-800 border border-zinc-700 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent transition-all text-white"
+                      placeholder="Jeremie"
                     />
                   </div>
 
@@ -177,8 +193,8 @@ export default function NewsletterSubscribe() {
                       required
                       value={formData.nom}
                       onChange={handleChange}
-                      className="w-full px-4 py-2.5 bg-zinc-800 border border-zinc-700 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all text-white"
-                      placeholder="Dupont"
+                      className="w-full px-4 py-2.5 bg-zinc-800 border border-zinc-700 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent transition-all text-white"
+                      placeholder="Shukuru"
                     />
                   </div>
                 </div>
@@ -194,7 +210,7 @@ export default function NewsletterSubscribe() {
                     name="organisation"
                     value={formData.organisation}
                     onChange={handleChange}
-                    className="w-full px-4 py-2.5 bg-zinc-800 border border-zinc-700 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all text-white"
+                    className="w-full px-4 py-2.5 bg-zinc-800 border border-zinc-700 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent transition-all text-white"
                     placeholder="Votre organisation (optionnel)"
                   />
                 </div>
@@ -209,7 +225,7 @@ export default function NewsletterSubscribe() {
                     name="secteur"
                     value={formData.secteur}
                     onChange={handleChange}
-                    className="w-full px-4 py-2.5 bg-zinc-800 border border-zinc-700 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all text-white"
+                    className="w-full px-4 py-2.5 bg-zinc-800 border border-zinc-700 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent transition-all text-white"
                   >
                     <option value="">Sélectionnez un secteur</option>
                     <option value="Mikeno">🏔️ Mikeno</option>
@@ -224,10 +240,10 @@ export default function NewsletterSubscribe() {
                 {/* Status Messages */}
                 {status === 'success' && (
                   <div className="flex items-start gap-3 p-4 bg-emerald-900/20 border border-emerald-600 rounded-lg">
-                    <CheckCircle className="w-5 h-5 text-emerald-400 flex-shrink-0 mt-0.5" />
+                    <CheckCircle className="w-5 h-5 text-orange-400 flex-shrink-0 mt-0.5" />
                     <div>
-                      <p className="text-sm font-medium text-emerald-300">{message}</p>
-                      <p className="text-xs text-emerald-400 mt-1">Vous recevrez bientôt votre première newsletter.</p>
+                      <p className="text-sm font-medium text-orange-300">{message}</p>
+                      <p className="text-xs text-orange-400 mt-1">Vous recevrez bientôt votre première newsletter.</p>
                     </div>
                   </div>
                 )}
@@ -243,7 +259,7 @@ export default function NewsletterSubscribe() {
                 <button
                   type="submit"
                   disabled={status === 'loading'}
-                  className="w-full bg-gradient-to-r from-emerald-600 to-green-600 hover:from-emerald-700 hover:to-green-700 text-white font-semibold py-3.5 px-6 rounded-lg transition-all shadow-lg hover:shadow-xl disabled:opacity-50 disabled:cursor-not-allowed transform hover:scale-105 active:scale-95"
+                  className="w-full bg-gradient-to-r from-orange-600 to-orange-500 hover:from-orange-700 hover:to-orange-600 text-white font-semibold py-3.5 px-6 rounded-lg transition-all shadow-lg hover:shadow-xl disabled:opacity-50 disabled:cursor-not-allowed transform hover:scale-105 active:scale-95"
                 >
                   {status === 'loading' ? (
                     <span className="flex items-center justify-center gap-2">
@@ -267,63 +283,35 @@ export default function NewsletterSubscribe() {
             </div>
           </div>
 
-          {/* Hero Images Gallery */}
+          {/* Hero Images Gallery - Carousel */}
           <div className="mb-16">
             <h2 className="text-3xl font-bold text-center text-white mb-8">
               Découvrez la Beauté de Virunga
             </h2>
-            <div className="grid md:grid-cols-3 gap-6">
-              {/* Gorillas */}
-              <div className="group relative overflow-hidden rounded-2xl aspect-[4/3] shadow-2xl hover:shadow-emerald-500/30 transition-all duration-300 hover:scale-105">
-                <Image
-                  src="/assets/photos/hero-wildlife.png"
-                  alt="Gorilles des montagnes dans la forêt de Virunga"
-                  fill
-                  className="object-cover group-hover:scale-110 transition-transform duration-500"
-                  priority
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                  <div className="absolute bottom-0 left-0 right-0 p-6">
-                    <h3 className="text-white font-bold text-xl mb-1">Gorilles de Montagne</h3>
-                    <p className="text-emerald-200 text-sm">Protégeons nos plus proches cousins</p>
-                  </div>
-                </div>
-              </div>
-
-              {/* Elephants */}
-              <div className="group relative overflow-hidden rounded-2xl aspect-[4/3] shadow-2xl hover:shadow-green-500/30 transition-all duration-300 hover:scale-105">
-                <Image
-                  src="/assets/photos/hero-elephants.png"
-                  alt="Éléphants africains dans la savane de Virunga"
-                  fill
-                  className="object-cover group-hover:scale-110 transition-transform duration-500"
-                  priority
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                  <div className="absolute bottom-0 left-0 right-0 p-6">
-                    <h3 className="text-white font-bold text-xl mb-1">Éléphants d'Afrique</h3>
-                    <p className="text-green-200 text-sm">Gardiens de la savane</p>
-                  </div>
-                </div>
-              </div>
-
-              {/* Community */}
-              <div className="group relative overflow-hidden rounded-2xl aspect-[4/3] shadow-2xl hover:shadow-teal-500/30 transition-all duration-300 hover:scale-105">
-                <Image
-                  src="/assets/photos/hero-community.png"
-                  alt="Communauté locale du Parc National des Virunga"
-                  fill
-                  className="object-cover group-hover:scale-110 transition-transform duration-500"
-                  priority
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                  <div className="absolute bottom-0 left-0 right-0 p-6">
-                    <h3 className="text-white font-bold text-xl mb-1">Notre Communauté</h3>
-                    <p className="text-teal-200 text-sm">Ensemble pour l'avenir</p>
-                  </div>
-                </div>
-              </div>
-            </div>
+            <PhotoCarousel
+              photos={[
+                {
+                  src: '/assets/photos/hero-wildlife.png',
+                  alt: 'Gorilles des montagnes dans la forêt de Virunga',
+                  title: 'Gorilles de Montagne',
+                  description: 'Protégeons nos plus proches cousins'
+                },
+                {
+                  src: '/assets/photos/hero-elephants.png',
+                  alt: 'Éléphants africains dans la savane de Virunga',
+                  title: "Éléphants d'Afrique",
+                  description: 'Gardiens de la savane'
+                },
+                {
+                  src: '/assets/photos/hero-community.png',
+                  alt: 'Communauté locale du Parc National des Virunga',
+                  title: 'Notre Communauté',
+                  description: "Ensemble pour l'avenir"
+                }
+              ]}
+              autoPlay={true}
+              interval={5000}
+            />
           </div>
 
           {/* Footer */}
