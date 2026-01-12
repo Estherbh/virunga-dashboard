@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { Mail, CheckCircle, AlertCircle, Leaf, Users, BookOpen, Heart, Sparkles, Mountain } from 'lucide-react'
+import { Mail, CheckCircle, AlertCircle, Instagram, Facebook, Linkedin } from 'lucide-react'
 import Link from 'next/link'
 import Image from 'next/image'
 
@@ -51,10 +51,9 @@ export default function NewsletterSubscribe() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-emerald-950 via-green-900 to-teal-950">
+    <div className="min-h-screen bg-[#050505]">
       {/* Background Pattern */}
       <div className="absolute inset-0 bg-[url('/noise.png')] opacity-[0.02] pointer-events-none"></div>
-      <div className="absolute inset-0 bg-gradient-to-b from-transparent via-emerald-900/10 to-emerald-950/50 pointer-events-none"></div>
 
       {/* Hero Section */}
       <div className="relative z-10 container mx-auto px-4 pt-16 pb-8">
@@ -62,7 +61,7 @@ export default function NewsletterSubscribe() {
           {/* Navigation Link */}
           <Link
             href="/dashboard"
-            className="inline-flex items-center gap-2 text-emerald-300 hover:text-white transition-colors mb-8 group"
+            className="inline-flex items-center gap-2 text-zinc-400 hover:text-white transition-colors mb-8 group"
           >
             <svg className="w-4 h-4 group-hover:-translate-x-1 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
@@ -74,42 +73,49 @@ export default function NewsletterSubscribe() {
           <div className="grid lg:grid-cols-2 gap-12 items-center mb-16">
             {/* Left Column - Text */}
             <div className="text-white space-y-6">
-              <div className="inline-flex items-center gap-2 px-4 py-2 bg-emerald-500/20 border border-emerald-500/30 rounded-full text-emerald-300 text-sm font-medium backdrop-blur-sm">
-                <Sparkles className="w-4 h-4" />
-                Rejoignez notre communauté
-              </div>
-
               <h1 className="text-5xl lg:text-6xl font-bold leading-tight">
-                Restez Connecté à
+                Restez Connecté au
                 <span className="block text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-green-300">
-                  Virunga
+                  PNVi
                 </span>
               </h1>
 
-              <p className="text-xl text-emerald-100 leading-relaxed">
+              <p className="text-xl text-zinc-300 leading-relaxed">
                 Recevez en exclusivité les dernières nouvelles sur la conservation,
                 le développement communautaire et les initiatives du Parc National des Virunga.
               </p>
 
-              {/* Stats */}
-              <div className="flex gap-8 pt-4">
-                <div>
-                  <div className="text-3xl font-bold text-white">2,500+</div>
-                  <div className="text-sm text-emerald-300">Abonnés actifs</div>
-                </div>
-                <div>
-                  <div className="text-3xl font-bold text-white">12</div>
-                  <div className="text-sm text-emerald-300">Newsletters/an</div>
-                </div>
-                <div>
-                  <div className="text-3xl font-bold text-white">5★</div>
-                  <div className="text-sm text-emerald-300">Satisfaction</div>
-                </div>
+              {/* Social Media Icons */}
+              <div className="flex gap-4 pt-4">
+                <a
+                  href="https://instagram.com/virunga"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center justify-center w-12 h-12 bg-zinc-800 hover:bg-emerald-600 rounded-lg transition-all duration-300 hover:scale-110"
+                >
+                  <Instagram className="w-6 h-6" />
+                </a>
+                <a
+                  href="https://facebook.com/virunga"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center justify-center w-12 h-12 bg-zinc-800 hover:bg-blue-600 rounded-lg transition-all duration-300 hover:scale-110"
+                >
+                  <Facebook className="w-6 h-6" />
+                </a>
+                <a
+                  href="https://linkedin.com/company/virunga"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center justify-center w-12 h-12 bg-zinc-800 hover:bg-blue-500 rounded-lg transition-all duration-300 hover:scale-110"
+                >
+                  <Linkedin className="w-6 h-6" />
+                </a>
               </div>
             </div>
 
             {/* Right Column - Form */}
-            <div className="bg-white rounded-3xl shadow-2xl overflow-hidden">
+            <div className="bg-zinc-900 border border-zinc-800 rounded-2xl shadow-2xl overflow-hidden hover:scale-105 transition-transform duration-300">
               {/* Form Header */}
               <div className="bg-gradient-to-r from-emerald-600 to-green-600 p-6">
                 <div className="flex items-center gap-3 mb-2">
@@ -127,7 +133,7 @@ export default function NewsletterSubscribe() {
               <form onSubmit={handleSubmit} className="p-6 space-y-4">
                 {/* Email */}
                 <div>
-                  <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-1.5">
+                  <label htmlFor="email" className="block text-sm font-medium text-zinc-300 mb-1.5">
                     Email <span className="text-red-500">*</span>
                   </label>
                   <input
@@ -137,7 +143,7 @@ export default function NewsletterSubscribe() {
                     required
                     value={formData.email}
                     onChange={handleChange}
-                    className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all text-gray-900"
+                    className="w-full px-4 py-2.5 bg-zinc-800 border border-zinc-700 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all text-white"
                     placeholder="votre.email@exemple.com"
                   />
                 </div>
@@ -145,7 +151,7 @@ export default function NewsletterSubscribe() {
                 {/* Prenom & Nom */}
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label htmlFor="prenom" className="block text-sm font-medium text-gray-700 mb-1.5">
+                    <label htmlFor="prenom" className="block text-sm font-medium text-zinc-300 mb-1.5">
                       Prénom <span className="text-red-500">*</span>
                     </label>
                     <input
@@ -155,13 +161,13 @@ export default function NewsletterSubscribe() {
                       required
                       value={formData.prenom}
                       onChange={handleChange}
-                      className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all text-gray-900"
+                      className="w-full px-4 py-2.5 bg-zinc-800 border border-zinc-700 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all text-white"
                       placeholder="Jean"
                     />
                   </div>
 
                   <div>
-                    <label htmlFor="nom" className="block text-sm font-medium text-gray-700 mb-1.5">
+                    <label htmlFor="nom" className="block text-sm font-medium text-zinc-300 mb-1.5">
                       Nom <span className="text-red-500">*</span>
                     </label>
                     <input
@@ -171,7 +177,7 @@ export default function NewsletterSubscribe() {
                       required
                       value={formData.nom}
                       onChange={handleChange}
-                      className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all text-gray-900"
+                      className="w-full px-4 py-2.5 bg-zinc-800 border border-zinc-700 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all text-white"
                       placeholder="Dupont"
                     />
                   </div>
@@ -179,7 +185,7 @@ export default function NewsletterSubscribe() {
 
                 {/* Organisation */}
                 <div>
-                  <label htmlFor="organisation" className="block text-sm font-medium text-gray-700 mb-1.5">
+                  <label htmlFor="organisation" className="block text-sm font-medium text-zinc-300 mb-1.5">
                     Organisation
                   </label>
                   <input
@@ -188,14 +194,14 @@ export default function NewsletterSubscribe() {
                     name="organisation"
                     value={formData.organisation}
                     onChange={handleChange}
-                    className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all text-gray-900"
+                    className="w-full px-4 py-2.5 bg-zinc-800 border border-zinc-700 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all text-white"
                     placeholder="Votre organisation (optionnel)"
                   />
                 </div>
 
                 {/* Secteur d'interet */}
                 <div>
-                  <label htmlFor="secteur" className="block text-sm font-medium text-gray-700 mb-1.5">
+                  <label htmlFor="secteur" className="block text-sm font-medium text-zinc-300 mb-1.5">
                     Secteur d'intérêt
                   </label>
                   <select
@@ -203,7 +209,7 @@ export default function NewsletterSubscribe() {
                     name="secteur"
                     value={formData.secteur}
                     onChange={handleChange}
-                    className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all text-gray-900 bg-white"
+                    className="w-full px-4 py-2.5 bg-zinc-800 border border-zinc-700 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all text-white"
                   >
                     <option value="">Sélectionnez un secteur</option>
                     <option value="Mikeno">🏔️ Mikeno</option>
@@ -217,19 +223,19 @@ export default function NewsletterSubscribe() {
 
                 {/* Status Messages */}
                 {status === 'success' && (
-                  <div className="flex items-start gap-3 p-4 bg-emerald-50 border border-emerald-200 rounded-lg animate-in fade-in slide-in-from-top-2">
-                    <CheckCircle className="w-5 h-5 text-emerald-600 flex-shrink-0 mt-0.5" />
+                  <div className="flex items-start gap-3 p-4 bg-emerald-900/20 border border-emerald-600 rounded-lg">
+                    <CheckCircle className="w-5 h-5 text-emerald-400 flex-shrink-0 mt-0.5" />
                     <div>
-                      <p className="text-sm font-medium text-emerald-900">{message}</p>
-                      <p className="text-xs text-emerald-700 mt-1">Vous recevrez bientôt votre première newsletter.</p>
+                      <p className="text-sm font-medium text-emerald-300">{message}</p>
+                      <p className="text-xs text-emerald-400 mt-1">Vous recevrez bientôt votre première newsletter.</p>
                     </div>
                   </div>
                 )}
 
                 {status === 'error' && (
-                  <div className="flex items-start gap-3 p-4 bg-red-50 border border-red-200 rounded-lg animate-in fade-in slide-in-from-top-2">
-                    <AlertCircle className="w-5 h-5 text-red-600 flex-shrink-0 mt-0.5" />
-                    <p className="text-sm text-red-800">{message}</p>
+                  <div className="flex items-start gap-3 p-4 bg-red-900/20 border border-red-600 rounded-lg">
+                    <AlertCircle className="w-5 h-5 text-red-400 flex-shrink-0 mt-0.5" />
+                    <p className="text-sm text-red-300">{message}</p>
                   </div>
                 )}
 
@@ -237,7 +243,7 @@ export default function NewsletterSubscribe() {
                 <button
                   type="submit"
                   disabled={status === 'loading'}
-                  className="w-full bg-gradient-to-r from-emerald-600 to-green-600 hover:from-emerald-700 hover:to-green-700 text-white font-semibold py-3.5 px-6 rounded-lg transition-all shadow-lg hover:shadow-xl disabled:opacity-50 disabled:cursor-not-allowed transform hover:scale-[1.02] active:scale-[0.98]"
+                  className="w-full bg-gradient-to-r from-emerald-600 to-green-600 hover:from-emerald-700 hover:to-green-700 text-white font-semibold py-3.5 px-6 rounded-lg transition-all shadow-lg hover:shadow-xl disabled:opacity-50 disabled:cursor-not-allowed transform hover:scale-105 active:scale-95"
                 >
                   {status === 'loading' ? (
                     <span className="flex items-center justify-center gap-2">
@@ -253,7 +259,7 @@ export default function NewsletterSubscribe() {
                 </button>
 
                 {/* Privacy Note */}
-                <p className="text-xs text-gray-500 text-center leading-relaxed">
+                <p className="text-xs text-zinc-500 text-center leading-relaxed">
                   🔒 En vous inscrivant, vous acceptez de recevoir nos newsletters.
                   Désinscription possible à tout moment. Vos données sont protégées.
                 </p>
@@ -268,7 +274,7 @@ export default function NewsletterSubscribe() {
             </h2>
             <div className="grid md:grid-cols-3 gap-6">
               {/* Gorillas */}
-              <div className="group relative overflow-hidden rounded-2xl aspect-[4/3] shadow-2xl hover:shadow-emerald-500/50 transition-all duration-300">
+              <div className="group relative overflow-hidden rounded-2xl aspect-[4/3] shadow-2xl hover:shadow-emerald-500/30 transition-all duration-300 hover:scale-105">
                 <Image
                   src="/assets/photos/hero-wildlife.png"
                   alt="Gorilles des montagnes dans la forêt de Virunga"
@@ -285,7 +291,7 @@ export default function NewsletterSubscribe() {
               </div>
 
               {/* Elephants */}
-              <div className="group relative overflow-hidden rounded-2xl aspect-[4/3] shadow-2xl hover:shadow-green-500/50 transition-all duration-300">
+              <div className="group relative overflow-hidden rounded-2xl aspect-[4/3] shadow-2xl hover:shadow-green-500/30 transition-all duration-300 hover:scale-105">
                 <Image
                   src="/assets/photos/hero-elephants.png"
                   alt="Éléphants africains dans la savane de Virunga"
@@ -302,7 +308,7 @@ export default function NewsletterSubscribe() {
               </div>
 
               {/* Community */}
-              <div className="group relative overflow-hidden rounded-2xl aspect-[4/3] shadow-2xl hover:shadow-teal-500/50 transition-all duration-300">
+              <div className="group relative overflow-hidden rounded-2xl aspect-[4/3] shadow-2xl hover:shadow-teal-500/30 transition-all duration-300 hover:scale-105">
                 <Image
                   src="/assets/photos/hero-community.png"
                   alt="Communauté locale du Parc National des Virunga"
@@ -320,57 +326,10 @@ export default function NewsletterSubscribe() {
             </div>
           </div>
 
-          {/* Benefits Section */}
-          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6 mb-16">
-            <div className="bg-white/5 backdrop-blur-sm border border-emerald-500/20 rounded-2xl p-6 hover:bg-white/10 transition-all group">
-              <div className="w-12 h-12 bg-emerald-500/20 rounded-xl flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
-                <Leaf className="w-6 h-6 text-emerald-400" />
-              </div>
-              <h3 className="text-white font-semibold mb-2">Conservation</h3>
-              <p className="text-emerald-200 text-sm">
-                Découvrez nos actions pour protéger la biodiversité unique de Virunga
-              </p>
-            </div>
-
-            <div className="bg-white/5 backdrop-blur-sm border border-green-500/20 rounded-2xl p-6 hover:bg-white/10 transition-all group">
-              <div className="w-12 h-12 bg-green-500/20 rounded-xl flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
-                <Users className="w-6 h-6 text-green-400" />
-              </div>
-              <h3 className="text-white font-semibold mb-2">Communauté</h3>
-              <p className="text-green-200 text-sm">
-                Suivez nos programmes de développement local et d'autonomisation
-              </p>
-            </div>
-
-            <div className="bg-white/5 backdrop-blur-sm border border-teal-500/20 rounded-2xl p-6 hover:bg-white/10 transition-all group">
-              <div className="w-12 h-12 bg-teal-500/20 rounded-xl flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
-                <BookOpen className="w-6 h-6 text-teal-400" />
-              </div>
-              <h3 className="text-white font-semibold mb-2">Recherche</h3>
-              <p className="text-teal-200 text-sm">
-                Accédez aux dernières découvertes scientifiques et études terrain
-              </p>
-            </div>
-
-            <div className="bg-white/5 backdrop-blur-sm border border-emerald-500/20 rounded-2xl p-6 hover:bg-white/10 transition-all group">
-              <div className="w-12 h-12 bg-emerald-500/20 rounded-xl flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
-                <Heart className="w-6 h-6 text-emerald-400" />
-              </div>
-              <h3 className="text-white font-semibold mb-2">Impact</h3>
-              <p className="text-emerald-200 text-sm">
-                Mesurez l'impact de nos initiatives grâce à des rapports détaillés
-              </p>
-            </div>
-          </div>
-
           {/* Footer */}
           <div className="text-center">
-            <div className="inline-flex items-center gap-2 text-emerald-300 mb-4">
-              <Mountain className="w-5 h-5" />
-              <span className="font-semibold">Parc National des Virunga</span>
-            </div>
-            <p className="text-emerald-400 text-sm">
-              © 2025 Virunga - Tous droits réservés |
+            <p className="text-zinc-500 text-sm">
+              © 2025 Parc National des Virunga - Tous droits réservés |
               <Link href="/dashboard" className="hover:text-white transition-colors ml-1">
                 Accès Dashboard
               </Link>

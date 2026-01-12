@@ -73,18 +73,18 @@ export default function KPICard({
   return (
     <div
       onClick={onClick}
-      className={`stat-card bg-gradient-to-br from-emerald-900/20 to-green-900/20 backdrop-blur-sm border-2 border-emerald-500/30 rounded-2xl p-6 flex flex-col justify-between h-40 hover:border-emerald-400 transition-all duration-500 cursor-default group shadow-lg hover:shadow-emerald-500/30 animate-fade-in-up ${
-        onClick ? 'cursor-pointer hover:scale-105 hover:shadow-2xl hover:shadow-emerald-500/50' : ''
+      className={`bg-surfaceHighlight/50 border border-border rounded-lg p-4 flex flex-col justify-between h-32 hover:border-zinc-700 transition-all duration-300 cursor-default group ${
+        onClick ? 'cursor-pointer hover:scale-105 hover:shadow-xl' : 'hover:scale-102'
       }`}
     >
       {/* Header */}
       <div className="flex items-start justify-between">
-        <span className="text-xs text-emerald-300/80 uppercase tracking-wider font-semibold">
+        <span className="text-[11px] text-zinc-500 uppercase tracking-wider font-mono">
           {title}
         </span>
-        <div className="text-emerald-400 group-hover:text-emerald-300 group-hover:scale-125 transition-all duration-300 icon">
+        <div className="text-zinc-600 group-hover:text-white transition-colors">
           {icon || (
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
             </svg>
           )}
@@ -94,16 +94,16 @@ export default function KPICard({
       {/* Value & Trend */}
       <div className="flex items-end justify-between">
         <div>
-          <div className="text-4xl text-white font-bold tracking-tight drop-shadow-lg group-hover:text-emerald-100 transition-colors duration-300">
+          <div className="text-2xl text-white font-medium tracking-tight font-mono">
             <CountUp end={value} duration={2} />
           </div>
 
           {/* Trend indicator */}
           {trendValue && (
-            <div className={`flex items-center gap-1.5 mt-2 text-xs font-semibold ${getTrendColor()}`}>
+            <div className={`flex items-center gap-1 mt-1 text-[10px] ${getTrendColor()}`}>
               {getTrendIcon()}
               <span>{trendValue}</span>
-              <span className="text-emerald-400/60">{trendLabel}</span>
+              <span className="text-zinc-600">{trendLabel}</span>
             </div>
           )}
         </div>
@@ -124,15 +124,15 @@ export default function KPICard({
 
       {/* Progress bar */}
       {progress !== undefined && (
-        <div className="mt-3">
-          <div className="flex items-center justify-between text-xs text-emerald-300/80 mb-2 font-semibold">
+        <div className="mt-2">
+          <div className="flex items-center justify-between text-[9px] text-zinc-500 mb-1">
             <span>{progressLabel || 'Objectif'}</span>
             <span>{Math.round(progress)}%</span>
           </div>
-          <div className="w-full bg-emerald-950/50 h-2 rounded-full overflow-hidden border border-emerald-500/30">
+          <div className="w-full bg-zinc-800 h-1 rounded-full overflow-hidden">
             <div
-              className={`h-full transition-all duration-1000 animate-shimmer ${
-                progress >= 100 ? 'bg-gradient-to-r from-emerald-500 to-green-400' : progress >= 75 ? 'bg-gradient-to-r from-emerald-600 to-emerald-400' : 'bg-gradient-to-r from-orange-500 to-orange-400'
+              className={`h-full transition-all duration-1000 ${
+                progress >= 100 ? 'bg-emerald-500' : progress >= 75 ? 'bg-blue-500' : 'bg-white'
               }`}
               style={{ width: `${Math.min(progress, 100)}%` }}
             />

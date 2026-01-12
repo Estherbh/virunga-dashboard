@@ -25,35 +25,34 @@ export default function DashboardLayout({
   subtitle = 'Tableau de Bord'
 }: DashboardLayoutProps) {
   return (
-    <div className="h-screen w-full flex bg-gradient-to-br from-emerald-950 via-green-950 to-teal-950 p-3 gap-3">
-      <div className="absolute inset-0 bg-noise pointer-events-none z-0 opacity-20"></div>
+    <div className="h-screen w-full flex bg-bg p-3 gap-3">
+      <div className="absolute inset-0 bg-noise pointer-events-none z-0"></div>
 
       {/* Sidebar */}
       <Sidebar activeTab={activeTab} onTabChange={onTabChange} userName={userName} userRole={userRole} />
 
       {/* Main Canvas */}
-      <main className="flex-1 flex flex-col glass border-2 border-emerald-500/30 rounded-2xl shadow-2xl shadow-emerald-900/50 overflow-hidden relative z-10 backdrop-blur-xl">
+      <main className="flex-1 flex flex-col bg-surface border border-border rounded-xl shadow-2xl overflow-hidden relative z-10">
         {/* Top Bar */}
-        <header className="h-14 border-b-2 border-emerald-500/30 flex items-center justify-between px-6 bg-gradient-to-r from-emerald-900/30 to-green-900/30 backdrop-blur-md sticky top-0 z-30">
+        <header className="h-12 border-b border-border flex items-center justify-between px-4 bg-surface/50 backdrop-blur-sm sticky top-0 z-30">
           <div className="flex items-center gap-3">
-            <span className="text-emerald-300 text-sm font-semibold">{title}</span>
-            <span className="text-emerald-500 text-xs">/</span>
-            <span className="text-white text-sm font-bold drop-shadow-lg">{subtitle}</span>
+            <span className="text-zinc-500 text-sm">{title}</span>
+            <span className="text-zinc-700 text-xs">/</span>
+            <span className="text-zinc-200 text-sm font-medium">{subtitle}</span>
           </div>
 
-          <div className="flex items-center gap-4">
-            <div className="flex items-center gap-2 bg-emerald-500/20 border border-emerald-400/50 rounded-lg px-3 py-1.5 shadow-lg shadow-emerald-500/20 animate-glow">
-              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse-custom shadow-lg shadow-emerald-400"></span>
-              <span className="text-xs text-emerald-300 font-bold tracking-wide">LIVE</span>
+          <div className="flex items-center gap-3">
+            <div className="flex items-center gap-1.5 bg-surfaceHighlight border border-border rounded-md px-2 py-1">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+              <span className="text-[11px] text-zinc-400 font-mono">LIVE</span>
             </div>
-            <div className="h-6 w-[2px] bg-emerald-500/30 mx-1"></div>
+            <div className="h-4 w-[1px] bg-border mx-1"></div>
             <PresentationButton />
-            <button className="text-emerald-400 hover:text-emerald-300 hover:scale-110 transition-all duration-300">
-              <Search className="w-5 h-5" />
+            <button className="text-zinc-500 hover:text-white hover:scale-110 transition-all duration-200">
+              <Search className="w-4 h-4" />
             </button>
-            <button className="text-emerald-400 hover:text-emerald-300 hover:scale-110 transition-all duration-300 relative">
-              <Bell className="w-5 h-5" />
-              <span className="absolute -top-1 -right-1 w-2 h-2 bg-orange-500 rounded-full animate-pulse"></span>
+            <button className="text-zinc-500 hover:text-white hover:scale-110 transition-all duration-200">
+              <Bell className="w-4 h-4" />
             </button>
           </div>
         </header>
