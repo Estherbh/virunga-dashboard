@@ -6,6 +6,7 @@ import CountUp from '@/components/CountUp'
 import ExportButton from '@/components/ExportButton'
 import KPICard from '@/components/KPICard'
 import KeyboardShortcutsHelp from '@/components/KeyboardShortcutsHelp'
+import AnimatedChart from '@/components/AnimatedChart'
 import { useKeyboardShortcuts } from '@/hooks/useKeyboardShortcuts'
 import { usePresentation } from '@/components/PresentationMode'
 import { Line, Bar, Doughnut } from 'react-chartjs-2'
@@ -576,9 +577,11 @@ export default function DashboardPage() {
                   <button className="px-2 py-0.5 text-[10px] text-zinc-500 hover:text-zinc-300">Tout</button>
                 </div>
               </div>
-              <div className="w-full h-[300px]">
-                <Line data={chartData} options={chartOptions} />
-              </div>
+              <AnimatedChart delay={0}>
+                <div className="w-full h-[300px]">
+                  <Line data={chartData} options={chartOptions} />
+                </div>
+              </AnimatedChart>
             </div>
           </>
         )}
@@ -632,8 +635,9 @@ export default function DashboardPage() {
               {/* Par Type d'Activité */}
               <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
                 <h3 className="text-sm font-medium text-white mb-4">Répartition par Type</h3>
-                <div className="h-[200px]">
-                  <Doughnut
+                <AnimatedChart delay={100}>
+                  <div className="h-[200px]">
+                    <Doughnut
                     data={{
                       labels: (() => {
                         const filtered = activitesData.filter(a =>
@@ -670,15 +674,17 @@ export default function DashboardPage() {
                         tooltip: { backgroundColor: '#0A0A0A', titleColor: '#ffffff', bodyColor: '#a1a1aa' }
                       }
                     }}
-                  />
-                </div>
+                    />
+                  </div>
+                </AnimatedChart>
               </div>
 
               {/* Par Secteur */}
               <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
                 <h3 className="text-sm font-medium text-white mb-4">Répartition par Secteur</h3>
-                <div className="h-[200px]">
-                  <Bar
+                <AnimatedChart delay={200}>
+                  <div className="h-[200px]">
+                    <Bar
                     data={{
                       labels: (() => {
                         const filtered = activitesData.filter(a =>
@@ -720,15 +726,17 @@ export default function DashboardPage() {
                         y: { grid: { color: 'rgba(255, 255, 255, 0.03)' }, ticks: { color: '#71717a', font: { size: 10 } } }
                       }
                     }}
-                  />
-                </div>
+                    />
+                  </div>
+                </AnimatedChart>
               </div>
 
               {/* Participants par Type */}
               <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
                 <h3 className="text-sm font-medium text-white mb-4">Participants par Type</h3>
-                <div className="h-[200px]">
-                  <Bar
+                <AnimatedChart delay={300}>
+                  <div className="h-[200px]">
+                    <Bar
                     data={{
                       labels: (() => {
                         const filtered = activitesData.filter(a =>
@@ -772,8 +780,9 @@ export default function DashboardPage() {
                         y: { grid: { color: 'rgba(255, 255, 255, 0.03)' }, ticks: { color: '#71717a', font: { size: 10 } } }
                       }
                     }}
-                  />
-                </div>
+                    />
+                  </div>
+                </AnimatedChart>
               </div>
             </div>
 
@@ -782,8 +791,9 @@ export default function DashboardPage() {
               {/* Par Organisateur */}
               <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
                 <h3 className="text-sm font-medium text-white mb-4">Activités par Organisateur</h3>
-                <div className="h-[200px]">
-                  <Bar
+                <AnimatedChart delay={400}>
+                  <div className="h-[200px]">
+                    <Bar
                     data={{
                       labels: (() => {
                         const filtered = activitesData.filter(a =>
@@ -828,15 +838,17 @@ export default function DashboardPage() {
                         y: { grid: { color: 'rgba(255, 255, 255, 0.03)' }, ticks: { color: '#71717a', font: { size: 10 } } }
                       }
                     }}
-                  />
-                </div>
+                    />
+                  </div>
+                </AnimatedChart>
               </div>
 
               {/* Démographie (Hommes/Femmes/Enfants) */}
               <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
                 <h3 className="text-sm font-medium text-white mb-4">Démographie (H/F/E)</h3>
-                <div className="h-[200px]">
-                  <Doughnut
+                <AnimatedChart delay={500}>
+                  <div className="h-[200px]">
+                    <Doughnut
                     data={{
                       labels: ['Hommes', 'Femmes', 'Enfants'],
                       datasets: [{
@@ -875,15 +887,17 @@ export default function DashboardPage() {
                         }
                       }
                     }}
-                  />
-                </div>
+                    />
+                  </div>
+                </AnimatedChart>
               </div>
 
               {/* Par Lieu Précis */}
               <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
                 <h3 className="text-sm font-medium text-white mb-4">Activités par Lieu Précis</h3>
-                <div className="h-[200px]">
-                  <Bar
+                <AnimatedChart delay={600}>
+                  <div className="h-[200px]">
+                    <Bar
                     data={{
                       labels: (() => {
                         const filtered = activitesData.filter(a =>
@@ -927,17 +941,20 @@ export default function DashboardPage() {
                         y: { grid: { color: 'rgba(255, 255, 255, 0.03)' }, ticks: { color: '#71717a', font: { size: 10 } } }
                       }
                     }}
-                  />
-                </div>
+                    />
+                  </div>
+                </AnimatedChart>
               </div>
             </div>
 
             {/* Évolution Temporelle - EN BAS */}
             <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
               <h3 className="text-sm font-medium text-white mb-4">Évolution des Activités</h3>
-              <div className="w-full h-[250px]">
-                <Line data={chartData} options={chartOptions} />
-              </div>
+              <AnimatedChart delay={700}>
+                <div className="w-full h-[250px]">
+                  <Line data={chartData} options={chartOptions} />
+                </div>
+              </AnimatedChart>
             </div>
 
             {/* Table de données */}
@@ -1111,8 +1128,9 @@ export default function DashboardPage() {
               {/* Répartition par Thème */}
               <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
                 <h3 className="text-sm font-medium text-white mb-4">Répartition par Thème</h3>
-                <div className="h-[200px]">
-                  <Doughnut
+                <AnimatedChart delay={100}>
+                  <div className="h-[200px]">
+                    <Doughnut
                     data={{
                       labels: (() => {
                         const filtered = newsletterCampaigns.filter(c =>
@@ -1143,15 +1161,17 @@ export default function DashboardPage() {
                         tooltip: { backgroundColor: '#0A0A0A', titleColor: '#ffffff', bodyColor: '#a1a1aa' }
                       }
                     }}
-                  />
-                </div>
+                    />
+                  </div>
+                </AnimatedChart>
               </div>
 
               {/* Répartition par Secteur */}
               <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
                 <h3 className="text-sm font-medium text-white mb-4">Répartition par Secteur</h3>
-                <div className="h-[200px]">
-                  <Doughnut
+                <AnimatedChart delay={200}>
+                  <div className="h-[200px]">
+                    <Doughnut
                     data={{
                       labels: (() => {
                         const filtered = newsletterCampaigns.filter(c =>
@@ -1184,6 +1204,7 @@ export default function DashboardPage() {
                     }}
                   />
                 </div>
+              </AnimatedChart>
               </div>
 
               {/* Taux d'Ouverture par Thème (Owner only) */}
@@ -1191,7 +1212,8 @@ export default function DashboardPage() {
                 <h3 className="text-sm font-medium text-white mb-4">
                   {userRole === 'owner' ? 'Taux d\'Ouverture par Thème' : 'Campagnes par Thème'}
                 </h3>
-                <div className="h-[200px]">
+                <AnimatedChart delay={300}>
+                  <div className="h-[200px]">
                   {userRole === 'owner' ? (
                     <Bar
                       data={{
@@ -1272,12 +1294,14 @@ export default function DashboardPage() {
                     />
                   )}
                 </div>
+              </AnimatedChart>
               </div>
             </div>
 
             {/* Évolution Temporelle - EN BAS */}
             <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
               <h3 className="text-sm font-medium text-white mb-4">Newsletters Envoyées par Mois</h3>
+              <AnimatedChart delay={100}>
               <div className="w-full h-[250px]">
                 <Line
                   data={{
@@ -1326,6 +1350,7 @@ export default function DashboardPage() {
                   options={chartOptions}
                 />
               </div>
+              </AnimatedChart>
             </div>
 
             {/* Campagnes */}
@@ -1550,6 +1575,7 @@ export default function DashboardPage() {
               {/* Répartition par Type */}
               <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
                 <h3 className="text-sm font-medium text-white mb-4">Répartition par Type</h3>
+                <AnimatedChart delay={200}>
                 <div className="w-full h-[200px] flex items-center justify-center">
                   <Doughnut
                     data={{
@@ -1588,11 +1614,13 @@ export default function DashboardPage() {
                     }}
                   />
                 </div>
+                </AnimatedChart>
               </div>
 
               {/* Répartition par Statut */}
               <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
                 <h3 className="text-sm font-medium text-white mb-4">Répartition par Statut</h3>
+                <AnimatedChart delay={300}>
                 <div className="w-full h-[200px] flex items-center justify-center">
                   <Doughnut
                     data={{
@@ -1625,11 +1653,13 @@ export default function DashboardPage() {
                     }}
                   />
                 </div>
+                </AnimatedChart>
               </div>
 
               {/* Contenus par Secteur */}
               <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
                 <h3 className="text-sm font-medium text-white mb-4">Contenus par Secteur</h3>
+                <AnimatedChart delay={400}>
                 <div className="w-full h-[200px]">
                   <Bar
                     data={{
@@ -1679,12 +1709,14 @@ export default function DashboardPage() {
                     }}
                   />
                 </div>
+                </AnimatedChart>
               </div>
             </div>
 
             {/* Évolution Temporelle - EN BAS */}
             <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
               <h3 className="text-sm font-medium text-white mb-4">Évolution de la Production (6 mois)</h3>
+              <AnimatedChart delay={500}>
               <div className="w-full h-[250px]">
                 <Line
                   data={{
@@ -1737,6 +1769,7 @@ export default function DashboardPage() {
                   options={chartOptions}
                 />
               </div>
+              </AnimatedChart>
             </div>
 
             {/* Table de données */}
@@ -1869,6 +1902,7 @@ export default function DashboardPage() {
               {/* Par Catégorie de Borne */}
               <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
                 <h3 className="text-sm font-medium text-white mb-4">Répartition par Catégorie</h3>
+                <AnimatedChart delay={600}>
                 <div className="h-[200px]">
                   <Doughnut
                     data={{
@@ -1905,11 +1939,13 @@ export default function DashboardPage() {
                     }}
                   />
                 </div>
+                </AnimatedChart>
               </div>
 
               {/* Par Secteur */}
               <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
                 <h3 className="text-sm font-medium text-white mb-4">Bornes par Secteur</h3>
+                <AnimatedChart delay={700}>
                 <div className="h-[200px]">
                   <Bar
                     data={{
@@ -1959,11 +1995,13 @@ export default function DashboardPage() {
                     }}
                   />
                 </div>
+                </AnimatedChart>
               </div>
 
               {/* Par Site */}
               <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
                 <h3 className="text-sm font-medium text-white mb-4">Bornes par Site</h3>
+                <AnimatedChart delay={800}>
                 <div className="h-[200px]">
                   <Bar
                     data={{
@@ -2014,6 +2052,7 @@ export default function DashboardPage() {
                     }}
                   />
                 </div>
+                </AnimatedChart>
               </div>
             </div>
 
@@ -2089,6 +2128,7 @@ export default function DashboardPage() {
               {/* Par Type */}
               <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
                 <h3 className="text-sm font-medium text-white mb-4">Répartition par Type</h3>
+                <AnimatedChart delay={900}>
                 <div className="h-[200px]">
                   <Doughnut
                     data={{
@@ -2120,11 +2160,13 @@ export default function DashboardPage() {
                     }}
                   />
                 </div>
+                </AnimatedChart>
               </div>
 
               {/* Par Groupe */}
               <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
                 <h3 className="text-sm font-medium text-white mb-4">Répartition par Groupe</h3>
+                <AnimatedChart delay={1000}>
                 <div className="h-[200px]">
                   <Bar
                     data={{
@@ -2175,11 +2217,13 @@ export default function DashboardPage() {
                     }}
                   />
                 </div>
+                </AnimatedChart>
               </div>
 
               {/* Par Organisation */}
               <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
                 <h3 className="text-sm font-medium text-white mb-4">Visiteurs par Organisation</h3>
+                <AnimatedChart delay={1100}>
                 <div className="h-[200px]">
                   <Bar
                     data={{
@@ -2228,12 +2272,14 @@ export default function DashboardPage() {
                     }}
                   />
                 </div>
+                </AnimatedChart>
               </div>
             </div>
 
             {/* Évolution Temporelle - EN BAS */}
             <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
               <h3 className="text-sm font-medium text-white mb-4">Évolution des Visites</h3>
+              <AnimatedChart delay={1200}>
               <div className="w-full h-[250px]">
                 <Line
                   data={{
@@ -2286,6 +2332,7 @@ export default function DashboardPage() {
                   options={chartOptions}
                 />
               </div>
+              </AnimatedChart>
             </div>
 
             {/* Table */}
@@ -2403,6 +2450,7 @@ export default function DashboardPage() {
               {/* Par Ton */}
               <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
                 <h3 className="text-sm font-medium text-white mb-4">Répartition par Ton</h3>
+                <AnimatedChart delay={1300}>
                 <div className="h-[200px]">
                   <Doughnut
                     data={{
@@ -2427,11 +2475,13 @@ export default function DashboardPage() {
                     }}
                   />
                 </div>
+                </AnimatedChart>
               </div>
 
               {/* Par Thématique */}
               <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
                 <h3 className="text-sm font-medium text-white mb-4">Articles par Thématique</h3>
+                <AnimatedChart delay={1400}>
                 <div className="h-[200px]">
                   <Bar
                     data={{
@@ -2473,11 +2523,13 @@ export default function DashboardPage() {
                     }}
                   />
                 </div>
+                </AnimatedChart>
               </div>
 
               {/* Par Média */}
               <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
                 <h3 className="text-sm font-medium text-white mb-4">Articles par Média</h3>
+                <AnimatedChart delay={1500}>
                 <div className="h-[200px]">
                   <Bar
                     data={{
@@ -2519,12 +2571,14 @@ export default function DashboardPage() {
                     }}
                   />
                 </div>
+                </AnimatedChart>
               </div>
             </div>
 
             {/* Évolution Temporelle - EN BAS */}
             <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
               <h3 className="text-sm font-medium text-white mb-4">Évolution de la Couverture Presse</h3>
+              <AnimatedChart delay={1600}>
               <div className="w-full h-[250px]">
                 <Line
                   data={{
@@ -2573,6 +2627,7 @@ export default function DashboardPage() {
                   options={chartOptions}
                 />
               </div>
+              </AnimatedChart>
             </div>
 
             {/* Table */}
@@ -2702,6 +2757,7 @@ export default function DashboardPage() {
               {/* Par Entité */}
               <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
                 <h3 className="text-sm font-medium text-white mb-4">Répartition par Entité</h3>
+                <AnimatedChart delay={1700}>
                 <div className="h-[200px]">
                   <Doughnut
                     data={{
@@ -2742,11 +2798,13 @@ export default function DashboardPage() {
                     }}
                   />
                 </div>
+                </AnimatedChart>
               </div>
 
               {/* Par Usage */}
               <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
                 <h3 className="text-sm font-medium text-white mb-4">Propriétés par Usage</h3>
+                <AnimatedChart delay={1800}>
                 <div className="h-[200px]">
                   <Bar
                     data={{
@@ -2799,11 +2857,13 @@ export default function DashboardPage() {
                     }}
                   />
                 </div>
+                </AnimatedChart>
               </div>
 
               {/* Par Statut */}
               <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
                 <h3 className="text-sm font-medium text-white mb-4">Répartition par Statut</h3>
+                <AnimatedChart delay={1900}>
                 <div className="h-[200px]">
                   <Doughnut
                     data={{
@@ -2844,6 +2904,7 @@ export default function DashboardPage() {
                     }}
                   />
                 </div>
+                </AnimatedChart>
               </div>
             </div>
 
@@ -2852,6 +2913,7 @@ export default function DashboardPage() {
               {/* Par Durée */}
               <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
                 <h3 className="text-sm font-medium text-white mb-4">Répartition par Durée</h3>
+                <AnimatedChart delay={2000}>
                 <div className="h-[200px]">
                   <Doughnut
                     data={{
@@ -2895,11 +2957,13 @@ export default function DashboardPage() {
                     }}
                   />
                 </div>
+                </AnimatedChart>
               </div>
 
               {/* Documents Manquants */}
               <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
                 <h3 className="text-sm font-medium text-white mb-4">Top Documents Manquants</h3>
+                <AnimatedChart delay={2100}>
                 <div className="h-[200px]">
                   <Bar
                     data={{
@@ -2964,11 +3028,13 @@ export default function DashboardPage() {
                     }}
                   />
                 </div>
+                </AnimatedChart>
               </div>
 
               {/* Par Année d'Émission */}
               <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
                 <h3 className="text-sm font-medium text-white mb-4">Titres par Année d'Émission</h3>
+                <AnimatedChart delay={2200}>
                 <div className="h-[200px]">
                   <Bar
                     data={{
@@ -3024,6 +3090,7 @@ export default function DashboardPage() {
                     }}
                   />
                 </div>
+                </AnimatedChart>
               </div>
             </div>
 
