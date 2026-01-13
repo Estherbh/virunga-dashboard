@@ -9,7 +9,16 @@ import KeyboardShortcutsHelp from '@/components/KeyboardShortcutsHelp'
 import AnimatedChart from '@/components/AnimatedChart'
 import RecentActivitiesTimeline from '@/components/RecentActivitiesTimeline'
 import SpotlightLoader from '@/components/SpotlightLoader'
+import ChartDownloadButton from '@/components/ChartDownloadButton'
+import TabKPI from '@/components/TabKPI'
+import HorizontalActivityCard from '@/components/HorizontalActivityCard'
+import AdvancedTableExample from '@/components/AdvancedTableExample'
+import AdvancedMapExample from '@/components/AdvancedMapExample'
+import CustomDashboardExample from '@/components/CustomDashboardExample'
+import PeriodComparisonToggle from '@/components/PeriodComparisonToggle'
+import MonthlyComparisonIndicators from '@/components/MonthlyComparisonIndicators'
 import { useKeyboardShortcuts } from '@/hooks/useKeyboardShortcuts'
+import { usePeriodComparison } from '@/hooks/usePeriodComparison'
 import { usePresentation } from '@/components/PresentationMode'
 import { Line, Bar, Doughnut } from 'react-chartjs-2'
 import {
@@ -98,6 +107,15 @@ export default function DashboardPage() {
   const [filterLimitesMois, setFilterLimitesMois] = useState<string>('all')
   const [filterLimitesCategorie, setFilterLimitesCategorie] = useState<string>('all')
   const [filterLimitesSecteur, setFilterLimitesSecteur] = useState<string>('all')
+
+  // Hook pour la comparaison de périodes
+  const {
+    selectedPeriod,
+    setSelectedPeriod,
+    getChartData,
+    monthlyComparisons,
+    overallComparison
+  } = usePeriodComparison()
 
   // Ora Chat
   const [oraMessages, setOraMessages] = useState<any[]>([])
@@ -566,19 +584,83 @@ export default function DashboardPage() {
               />
             </div>
 
+            {/* Cartes Interactives Avancées - Temporairement désactivé */}
+            {/* <AdvancedMapExample /> */}
+            <div className="bg-zinc-800/50 border border-zinc-700 rounded-lg p-6">
+              <h3 className="text-lg font-semibold text-white mb-4">🗺️ Cartes Interactives Avancées</h3>
+              <p className="text-zinc-400 mb-4">
+                Fonctionnalité temporairement désactivée en raison d'un conflit avec les dépendances Leaflet.
+              </p>
+              <div className="bg-zinc-900/50 rounded-lg p-4 text-center">
+                <div className="text-4xl mb-2">🗺️</div>
+                <p className="text-zinc-400">Clustering • Layers • Export PNG/GeoJSON/KML</p>
+                <p className="text-sm text-zinc-500 mt-2">Disponible prochainement</p>
+              </div>
+            </div>
+
+            {/* Dashboard Personnalisable - Temporairement désactivé */}
+            {/* <CustomDashboardExample /> */}
+            <div className="bg-zinc-800/50 border border-zinc-700 rounded-lg p-6">
+              <h3 className="text-lg font-semibold text-white mb-4">🎛️ Dashboard Personnalisable</h3>
+              <p className="text-zinc-400 mb-4">
+                Fonctionnalité temporairement désactivée en raison de conflits de dépendances.
+              </p>
+              <div className="bg-zinc-900/50 rounded-lg p-4 text-center">
+                <div className="text-4xl mb-2">🎛️</div>
+                <p className="text-zinc-400">Drag & Drop • Redimensionnement • Sauvegarde</p>
+                <p className="text-sm text-zinc-500 mt-2">Disponible prochainement</p>
+              </div>
+            </div>
+
+            {/* 5 Dernières Entrées - GLOBAL */}
+            <HorizontalActivityCard
+              activities={[
+                ...activitesData.map(a => ({ ...a, _type: 'activites' })),
+                ...visitesData.map(v => ({ ...v, _type: 'visites' })),
+                ...presseData.map(p => ({ ...p, _type: 'presse' })),
+                ...newsletterCampaigns.map(n => ({ ...n, _type: 'newsletter' })),
+                ...contenuMediaData.map(c => ({ ...c, _type: 'contenu-media' })),
+                ...terrainsData.map(t => ({ ...t, _type: 'terrains' })),
+                ...limitesData.map(l => ({ ...l, _type: 'limites' }))
+              ].sort((a, b) => {
+                const dateA = a.Date || a.sent_at || a.dateEmission || '';
+                const dateB = b.Date || b.sent_at || b.dateEmission || '';
+                return dateB.localeCompare(dateA);
+              })}
+              type="global"
+            />
+
+            {/* Comparaison de Périodes */}
+            <PeriodComparisonToggle
+              selectedPeriod={selectedPeriod}
+              onPeriodChange={setSelectedPeriod}
+              overallComparison={selectedPeriod === 'comparison' ? overallComparison : undefined}
+            />
+
+            {/* Indicateurs de comparaison mensuelle */}
+            {selectedPeriod === 'comparison' && (
+              <MonthlyComparisonIndicators comparisons={monthlyComparisons} />
+            )}
+
             {/* Main Chart */}
             <div className="bg-surfaceHighlight/30 border border-border rounded-lg p-5">
               <div className="flex items-center justify-between mb-6">
-                <h3 className="text-sm font-medium text-white">Évolution des Activités (6 derniers mois)</h3>
-                <div className="flex bg-surface border border-border rounded-md p-0.5">
-                  <button className="px-2 py-0.5 text-[10px] text-white bg-zinc-800 rounded shadow-sm">6M</button>
-                  <button className="px-2 py-0.5 text-[10px] text-zinc-500 hover:text-zinc-300">1A</button>
-                  <button className="px-2 py-0.5 text-[10px] text-zinc-500 hover:text-zinc-300">Tout</button>
+                <h3 className="text-sm font-medium text-white">
+                  Évolution des Activités {selectedPeriod === '2024' ? '(2024)' : selectedPeriod === '2025' ? '(2025)' : '(Comparaison 2024 vs 2025)'}
+                </h3>
+                <div className="flex items-center gap-3">
+                  <div className="flex bg-surface border border-border rounded-md p-0.5">
+                    <button className="px-2 py-0.5 text-[10px] text-white bg-zinc-800 rounded shadow-sm">12M</button>
+                  </div>
+                  <ChartDownloadButton
+                    chartId="dashboard-evolution-chart"
+                    filename={`Evolution_Activites_${selectedPeriod}`}
+                  />
                 </div>
               </div>
               <AnimatedChart delay={0}>
-                <div className="w-full h-[300px]">
-                  <Line data={chartData} options={chartOptions} />
+                <div id="dashboard-evolution-chart" className="w-full h-[300px]">
+                  <Line data={getChartData('line')} options={chartOptions} />
                 </div>
               </AnimatedChart>
             </div>
@@ -588,59 +670,81 @@ export default function DashboardPage() {
         {/* ACTIVITES TAB */}
         {activeTab === 'activites' && (
           <div className="space-y-4">
-            {/* Filtres */}
-            <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-6 shadow-lg hover:shadow-xl transition-all duration-300 hover:border-zinc-700">
-              <h3 className="text-sm font-semibold text-white mb-4 flex items-center gap-2">
-                <svg className="w-4 h-4 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
-                </svg>
-                Filtres
-              </h3>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <select
-                  value={filterMois}
-                  onChange={(e) => setFilterMois(e.target.value)}
-                  className="bg-background border-2 border-border rounded-lg px-4 py-2.5 text-sm text-white font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 hover:border-zinc-600 transition-all cursor-pointer shadow-sm"
-                >
-                  <option value="all">Tous les mois</option>
-                  {Array.from(new Set(activitesData.map(a => a.Mois))).sort().reverse().map(mois => (
-                    <option key={mois} value={mois}>{mois}</option>
-                  ))}
-                </select>
+            {/* Filtres - AU DESSUS DES KPI */}
+            <div className="flex gap-2 items-center">
+              <select
+                value={filterMois}
+                onChange={(e) => setFilterMois(e.target.value)}
+                className="bg-black border border-zinc-800 rounded px-3 py-1.5 text-xs text-white focus:outline-none focus:border-zinc-700 hover:border-zinc-700 transition-all"
+              >
+                <option value="all">Tous les mois</option>
+                {Array.from(new Set(activitesData.map(a => a.Mois))).sort().reverse().map(mois => (
+                  <option key={mois} value={mois}>{mois}</option>
+                ))}
+              </select>
 
-                <select
-                  value={filterActiviteType}
-                  onChange={(e) => setFilterActiviteType(e.target.value)}
-                  className="bg-background border-2 border-border rounded-lg px-4 py-2.5 text-sm text-white font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 hover:border-zinc-600 transition-all cursor-pointer shadow-sm"
-                >
-                  <option value="all">Tous les types</option>
-                  {Array.from(new Set(activitesData.map(a => a["Type d'activité"] || a.Type))).sort().map(type => (
-                    <option key={type} value={type}>{type}</option>
-                  ))}
-                </select>
+              <select
+                value={filterActiviteType}
+                onChange={(e) => setFilterActiviteType(e.target.value)}
+                className="bg-black border border-zinc-800 rounded px-3 py-1.5 text-xs text-white focus:outline-none focus:border-zinc-700 hover:border-zinc-700 transition-all"
+              >
+                <option value="all">Tous les types</option>
+                {Array.from(new Set(activitesData.map(a => a["Type d'activité"] || a.Type))).sort().map(type => (
+                  <option key={type} value={type}>{type}</option>
+                ))}
+              </select>
 
-                <select
-                  onChange={(e) => {
-                    const secteur = e.target.value
-                    // Utiliser un filtre de secteur local si nécessaire
-                  }}
-                  className="bg-background border-2 border-border rounded-lg px-4 py-2.5 text-sm text-white font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 hover:border-zinc-600 transition-all cursor-pointer shadow-sm"
-                >
-                  <option value="all">Tous les secteurs</option>
-                  {Array.from(new Set(activitesData.map(a => a.Secteur))).sort().map(secteur => (
-                    <option key={secteur} value={secteur}>{secteur}</option>
-                  ))}
-                </select>
-              </div>
+              <select
+                onChange={(e) => {
+                  const secteur = e.target.value
+                }}
+                className="bg-black border border-zinc-800 rounded px-3 py-1.5 text-xs text-white focus:outline-none focus:border-zinc-700 hover:border-zinc-700 transition-all"
+              >
+                <option value="all">Tous les secteurs</option>
+                {Array.from(new Set(activitesData.map(a => a.Secteur))).sort().map(secteur => (
+                  <option key={secteur} value={secteur}>{secteur}</option>
+                ))}
+              </select>
             </div>
 
-            {/* Recent Activities Timeline */}
-            <RecentActivitiesTimeline
+            {/* KPI Cards */}
+            <TabKPI
+              metrics={[
+                {
+                  label: 'Total Activités',
+                  value: activitesData.filter(a => filterMois === 'all' || a.Mois === filterMois).filter(a => filterActiviteType === 'all' || a["Type d'activité"] === filterActiviteType || a.Type === filterActiviteType).length,
+                  trend: 'up',
+                  trendValue: '+12%'
+                },
+                {
+                  label: 'Participants',
+                  value: activitesData.filter(a => filterMois === 'all' || a.Mois === filterMois).filter(a => filterActiviteType === 'all' || a["Type d'activité"] === filterActiviteType || a.Type === filterActiviteType).reduce((sum, item) => sum + parseInt(item['Nombre hommes'] || 0) + parseInt(item['Nombre femmes'] || 0) + parseInt(item['Nombre enfants'] || 0), 0),
+                  trend: 'up',
+                  trendValue: '+18%'
+                },
+                {
+                  label: 'Secteurs Actifs',
+                  value: Array.from(new Set(activitesData.filter(a => filterMois === 'all' || a.Mois === filterMois).map(a => a.Secteur))).length,
+                  trend: 'stable',
+                  trendValue: '0%'
+                },
+                {
+                  label: 'Types d\'Activités',
+                  value: Array.from(new Set(activitesData.filter(a => filterMois === 'all' || a.Mois === filterMois).map(a => a["Type d'activité"] || a.Type))).length,
+                  trend: 'up',
+                  trendValue: '+5%'
+                }
+              ]}
+            />
+
+            {/* Ancien bloc filtres - SUPPRIMÉ */}
+
+            {/* Recent Activities Horizontal */}
+            <HorizontalActivityCard
               activities={activitesData.filter(a =>
                 (filterMois === 'all' || a.Mois === filterMois) &&
                 (filterActiviteType === 'all' || a["Type d'activité"] === filterActiviteType || a.Type === filterActiviteType)
               )}
-              title="Activités"
               type="activites"
             />
 
@@ -648,24 +752,15 @@ export default function DashboardPage() {
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               {/* Par Type d'Activité */}
               <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
-                <h3 className="text-sm font-medium text-white mb-4">Répartition par Type</h3>
-                <AnimatedChart delay={100}>
-                  <div className="h-[200px]">
+                <div className="flex items-center justify-between mb-4">
+                  <h3 className="text-sm font-medium text-white">Répartition par Type</h3>
+                  <ChartDownloadButton chartId="activites-type-chart" filename="Activites_Par_Type" />
+                </div>
+                <AnimatedChart delay={25}>
+                  <div id="activites-type-chart" className="h-[200px]">
                     <Doughnut
-                    data={{
-                      labels: (() => {
-                        const filtered = activitesData.filter(a =>
-                          filterMois === 'all' || a.Mois === filterMois
-                        )
-                        const types: { [key: string]: number } = {}
-                        filtered.forEach(a => {
-                          const type = a["Type d'activité"] || a.Type
-                          types[type] = (types[type] || 0) + 1
-                        })
-                        return Object.keys(types)
-                      })(),
-                      datasets: [{
-                        data: (() => {
+                      data={{
+                        labels: (() => {
                           const filtered = activitesData.filter(a =>
                             filterMois === 'all' || a.Mois === filterMois
                           )
@@ -674,20 +769,32 @@ export default function DashboardPage() {
                             const type = a["Type d'activité"] || a.Type
                             types[type] = (types[type] || 0) + 1
                           })
-                          return Object.values(types)
+                          return Object.keys(types)
                         })(),
-                        backgroundColor: ['#4285F4', '#34A853', '#FBBC04', '#EA4335', '#8B5CF6'],
-                        borderWidth: 0,
-                      }]
-                    }}
-                    options={{
-                      responsive: true,
-                      maintainAspectRatio: false,
-                      plugins: {
-                        legend: { display: true, position: 'bottom', labels: { color: '#a1a1aa', font: { size: 10 } } },
-                        tooltip: { backgroundColor: '#0A0A0A', titleColor: '#ffffff', bodyColor: '#a1a1aa' }
-                      }
-                    }}
+                        datasets: [{
+                          data: (() => {
+                            const filtered = activitesData.filter(a =>
+                              filterMois === 'all' || a.Mois === filterMois
+                            )
+                            const types: { [key: string]: number } = {}
+                            filtered.forEach(a => {
+                              const type = a["Type d'activité"] || a.Type
+                              types[type] = (types[type] || 0) + 1
+                            })
+                            return Object.values(types)
+                          })(),
+                          backgroundColor: ['#4285F4', '#34A853', '#FBBC04', '#EA4335', '#8B5CF6'],
+                          borderWidth: 0,
+                        }]
+                      }}
+                      options={{
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                          legend: { display: true, position: 'bottom', labels: { color: '#a1a1aa', font: { size: 10 } } },
+                          tooltip: { backgroundColor: '#0A0A0A', titleColor: '#ffffff', bodyColor: '#a1a1aa' }
+                        }
+                      }}
                     />
                   </div>
                 </AnimatedChart>
@@ -695,25 +802,15 @@ export default function DashboardPage() {
 
               {/* Par Secteur */}
               <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
-                <h3 className="text-sm font-medium text-white mb-4">Répartition par Secteur</h3>
-                <AnimatedChart delay={200}>
-                  <div className="h-[200px]">
+                <div className="flex items-center justify-between mb-4">
+                  <h3 className="text-sm font-medium text-white">Répartition par Secteur</h3>
+                  <ChartDownloadButton chartId="activites-secteur-chart" filename="Activites_Par_Secteur" />
+                </div>
+                <AnimatedChart delay={50}>
+                  <div id="activites-secteur-chart" className="h-[200px]">
                     <Bar
-                    data={{
-                      labels: (() => {
-                        const filtered = activitesData.filter(a =>
-                          (filterMois === 'all' || a.Mois === filterMois) &&
-                          (filterActiviteType === 'all' || a["Type d'activité"] === filterActiviteType || a.Type === filterActiviteType)
-                        )
-                        const secteurs: { [key: string]: number } = {}
-                        filtered.forEach(a => {
-                          secteurs[a.Secteur] = (secteurs[a.Secteur] || 0) + 1
-                        })
-                        return Object.keys(secteurs).sort((a, b) => secteurs[b] - secteurs[a]).slice(0, 5)
-                      })(),
-                      datasets: [{
-                        label: 'Activités',
-                        data: (() => {
+                      data={{
+                        labels: (() => {
                           const filtered = activitesData.filter(a =>
                             (filterMois === 'all' || a.Mois === filterMois) &&
                             (filterActiviteType === 'all' || a["Type d'activité"] === filterActiviteType || a.Type === filterActiviteType)
@@ -722,24 +819,37 @@ export default function DashboardPage() {
                           filtered.forEach(a => {
                             secteurs[a.Secteur] = (secteurs[a.Secteur] || 0) + 1
                           })
-                          return Object.keys(secteurs).sort((a, b) => secteurs[b] - secteurs[a]).slice(0, 5).map(s => secteurs[s])
+                          return Object.keys(secteurs).sort((a, b) => secteurs[b] - secteurs[a]).slice(0, 5)
                         })(),
-                        backgroundColor: ['#4285F4', '#34A853', '#FBBC04', '#EA4335', '#8B5CF6'],
-                        borderWidth: 0,
-                      }]
-                    }}
-                    options={{
-                      responsive: true,
-                      maintainAspectRatio: false,
-                      plugins: {
-                        legend: { display: false },
-                        tooltip: { backgroundColor: '#0A0A0A', titleColor: '#ffffff', bodyColor: '#a1a1aa' }
-                      },
-                      scales: {
-                        x: { grid: { color: 'rgba(255, 255, 255, 0.03)' }, ticks: { color: '#71717a', font: { size: 10 } } },
-                        y: { grid: { color: 'rgba(255, 255, 255, 0.03)' }, ticks: { color: '#71717a', font: { size: 10 } } }
-                      }
-                    }}
+                        datasets: [{
+                          label: 'Activités',
+                          data: (() => {
+                            const filtered = activitesData.filter(a =>
+                              (filterMois === 'all' || a.Mois === filterMois) &&
+                              (filterActiviteType === 'all' || a["Type d'activité"] === filterActiviteType || a.Type === filterActiviteType)
+                            )
+                            const secteurs: { [key: string]: number } = {}
+                            filtered.forEach(a => {
+                              secteurs[a.Secteur] = (secteurs[a.Secteur] || 0) + 1
+                            })
+                            return Object.keys(secteurs).sort((a, b) => secteurs[b] - secteurs[a]).slice(0, 5).map(s => secteurs[s])
+                          })(),
+                          backgroundColor: ['#4285F4', '#34A853', '#FBBC04', '#EA4335', '#8B5CF6'],
+                          borderWidth: 0,
+                        }]
+                      }}
+                      options={{
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                          legend: { display: false },
+                          tooltip: { backgroundColor: '#0A0A0A', titleColor: '#ffffff', bodyColor: '#a1a1aa' }
+                        },
+                        scales: {
+                          x: { grid: { color: 'rgba(255, 255, 255, 0.03)' }, ticks: { color: '#71717a', font: { size: 10 } } },
+                          y: { grid: { color: 'rgba(255, 255, 255, 0.03)' }, ticks: { color: '#71717a', font: { size: 10 } } }
+                        }
+                      }}
                     />
                   </div>
                 </AnimatedChart>
@@ -747,26 +857,15 @@ export default function DashboardPage() {
 
               {/* Participants par Type */}
               <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
-                <h3 className="text-sm font-medium text-white mb-4">Participants par Type</h3>
-                <AnimatedChart delay={300}>
-                  <div className="h-[200px]">
+                <div className="flex items-center justify-between mb-4">
+                  <h3 className="text-sm font-medium text-white">Participants par Type</h3>
+                  <ChartDownloadButton chartId="activites-participants-chart" filename="Participants_Par_Type" />
+                </div>
+                <AnimatedChart delay={75}>
+                  <div id="activites-participants-chart" className="h-[200px]">
                     <Bar
-                    data={{
-                      labels: (() => {
-                        const filtered = activitesData.filter(a =>
-                          filterMois === 'all' || a.Mois === filterMois
-                        )
-                        const types: { [key: string]: number } = {}
-                        filtered.forEach(a => {
-                          const type = a["Type d'activité"] || a.Type
-                          const participants = parseInt(a['Nombre hommes'] || 0) + parseInt(a['Nombre femmes'] || 0) + parseInt(a['Nombre enfants'] || 0)
-                          types[type] = (types[type] || 0) + participants
-                        })
-                        return Object.keys(types)
-                      })(),
-                      datasets: [{
-                        label: 'Participants',
-                        data: (() => {
+                      data={{
+                        labels: (() => {
                           const filtered = activitesData.filter(a =>
                             filterMois === 'all' || a.Mois === filterMois
                           )
@@ -776,24 +875,38 @@ export default function DashboardPage() {
                             const participants = parseInt(a['Nombre hommes'] || 0) + parseInt(a['Nombre femmes'] || 0) + parseInt(a['Nombre enfants'] || 0)
                             types[type] = (types[type] || 0) + participants
                           })
-                          return Object.values(types)
+                          return Object.keys(types)
                         })(),
-                        backgroundColor: ['#4285F4', '#34A853', '#FBBC04', '#EA4335', '#8B5CF6'],
-                        borderWidth: 0,
-                      }]
-                    }}
-                    options={{
-                      responsive: true,
-                      maintainAspectRatio: false,
-                      plugins: {
-                        legend: { display: false },
-                        tooltip: { backgroundColor: '#0A0A0A', titleColor: '#ffffff', bodyColor: '#a1a1aa' }
-                      },
-                      scales: {
-                        x: { grid: { color: 'rgba(255, 255, 255, 0.03)' }, ticks: { color: '#71717a', font: { size: 10 } } },
-                        y: { grid: { color: 'rgba(255, 255, 255, 0.03)' }, ticks: { color: '#71717a', font: { size: 10 } } }
-                      }
-                    }}
+                        datasets: [{
+                          label: 'Participants',
+                          data: (() => {
+                            const filtered = activitesData.filter(a =>
+                              filterMois === 'all' || a.Mois === filterMois
+                            )
+                            const types: { [key: string]: number } = {}
+                            filtered.forEach(a => {
+                              const type = a["Type d'activité"] || a.Type
+                              const participants = parseInt(a['Nombre hommes'] || 0) + parseInt(a['Nombre femmes'] || 0) + parseInt(a['Nombre enfants'] || 0)
+                              types[type] = (types[type] || 0) + participants
+                            })
+                            return Object.values(types)
+                          })(),
+                          backgroundColor: ['#4285F4', '#34A853', '#FBBC04', '#EA4335', '#8B5CF6'],
+                          borderWidth: 0,
+                        }]
+                      }}
+                      options={{
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                          legend: { display: false },
+                          tooltip: { backgroundColor: '#0A0A0A', titleColor: '#ffffff', bodyColor: '#a1a1aa' }
+                        },
+                        scales: {
+                          x: { grid: { color: 'rgba(255, 255, 255, 0.03)' }, ticks: { color: '#71717a', font: { size: 10 } } },
+                          y: { grid: { color: 'rgba(255, 255, 255, 0.03)' }, ticks: { color: '#71717a', font: { size: 10 } } }
+                        }
+                      }}
                     />
                   </div>
                 </AnimatedChart>
@@ -804,26 +917,15 @@ export default function DashboardPage() {
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               {/* Par Organisateur */}
               <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
-                <h3 className="text-sm font-medium text-white mb-4">Activités par Organisateur</h3>
-                <AnimatedChart delay={400}>
-                  <div className="h-[200px]">
+                <div className="flex items-center justify-between mb-4">
+                  <h3 className="text-sm font-medium text-white">Activités par Organisateur</h3>
+                  <ChartDownloadButton chartId="activites-organisateur-chart" filename="Activites_Par_Organisateur" />
+                </div>
+                <AnimatedChart delay={100}>
+                  <div id="activites-organisateur-chart" className="h-[200px]">
                     <Bar
-                    data={{
-                      labels: (() => {
-                        const filtered = activitesData.filter(a =>
-                          (filterMois === 'all' || a.Mois === filterMois) &&
-                          (filterActiviteType === 'all' || a["Type d'activité"] === filterActiviteType || a.Type === filterActiviteType)
-                        )
-                        const organisateurs: { [key: string]: number } = {}
-                        filtered.forEach(a => {
-                          const org = a.Organisateur || 'Non spécifié'
-                          organisateurs[org] = (organisateurs[org] || 0) + 1
-                        })
-                        return Object.keys(organisateurs).sort((a, b) => organisateurs[b] - organisateurs[a])
-                      })(),
-                      datasets: [{
-                        label: 'Activités',
-                        data: (() => {
+                      data={{
+                        labels: (() => {
                           const filtered = activitesData.filter(a =>
                             (filterMois === 'all' || a.Mois === filterMois) &&
                             (filterActiviteType === 'all' || a["Type d'activité"] === filterActiviteType || a.Type === filterActiviteType)
@@ -833,25 +935,39 @@ export default function DashboardPage() {
                             const org = a.Organisateur || 'Non spécifié'
                             organisateurs[org] = (organisateurs[org] || 0) + 1
                           })
-                          return Object.keys(organisateurs).sort((a, b) => organisateurs[b] - organisateurs[a]).map(o => organisateurs[o])
+                          return Object.keys(organisateurs).sort((a, b) => organisateurs[b] - organisateurs[a])
                         })(),
-                        backgroundColor: '#4285F4',
-                        borderWidth: 0,
-                      }]
-                    }}
-                    options={{
-                      indexAxis: 'y',
-                      responsive: true,
-                      maintainAspectRatio: false,
-                      plugins: {
-                        legend: { display: false },
-                        tooltip: { backgroundColor: '#0A0A0A', titleColor: '#ffffff', bodyColor: '#a1a1aa' }
-                      },
-                      scales: {
-                        x: { grid: { color: 'rgba(255, 255, 255, 0.03)' }, ticks: { color: '#71717a', font: { size: 10 } } },
-                        y: { grid: { color: 'rgba(255, 255, 255, 0.03)' }, ticks: { color: '#71717a', font: { size: 10 } } }
-                      }
-                    }}
+                        datasets: [{
+                          label: 'Activités',
+                          data: (() => {
+                            const filtered = activitesData.filter(a =>
+                              (filterMois === 'all' || a.Mois === filterMois) &&
+                              (filterActiviteType === 'all' || a["Type d'activité"] === filterActiviteType || a.Type === filterActiviteType)
+                            )
+                            const organisateurs: { [key: string]: number } = {}
+                            filtered.forEach(a => {
+                              const org = a.Organisateur || 'Non spécifié'
+                              organisateurs[org] = (organisateurs[org] || 0) + 1
+                            })
+                            return Object.keys(organisateurs).sort((a, b) => organisateurs[b] - organisateurs[a]).map(o => organisateurs[o])
+                          })(),
+                          backgroundColor: '#4285F4',
+                          borderWidth: 0,
+                        }]
+                      }}
+                      options={{
+                        indexAxis: 'y',
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                          legend: { display: false },
+                          tooltip: { backgroundColor: '#0A0A0A', titleColor: '#ffffff', bodyColor: '#a1a1aa' }
+                        },
+                        scales: {
+                          x: { grid: { color: 'rgba(255, 255, 255, 0.03)' }, ticks: { color: '#71717a', font: { size: 10 } } },
+                          y: { grid: { color: 'rgba(255, 255, 255, 0.03)' }, ticks: { color: '#71717a', font: { size: 10 } } }
+                        }
+                      }}
                     />
                   </div>
                 </AnimatedChart>
@@ -859,48 +975,51 @@ export default function DashboardPage() {
 
               {/* Démographie (Hommes/Femmes/Enfants) */}
               <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
-                <h3 className="text-sm font-medium text-white mb-4">Démographie (H/F/E)</h3>
-                <AnimatedChart delay={500}>
-                  <div className="h-[200px]">
+                <div className="flex items-center justify-between mb-4">
+                  <h3 className="text-sm font-medium text-white">Démographie (H/F/E)</h3>
+                  <ChartDownloadButton chartId="activites-demographie-chart" filename="Demographie_HFE" />
+                </div>
+                <AnimatedChart delay={125}>
+                  <div id="activites-demographie-chart" className="h-[200px]">
                     <Doughnut
-                    data={{
-                      labels: ['Hommes', 'Femmes', 'Enfants'],
-                      datasets: [{
-                        data: (() => {
-                          const filtered = activitesData.filter(a =>
-                            (filterMois === 'all' || a.Mois === filterMois) &&
-                            (filterActiviteType === 'all' || a["Type d'activité"] === filterActiviteType || a.Type === filterActiviteType)
-                          )
-                          const totalHommes = filtered.reduce((sum, a) => sum + parseInt(a['Nombre hommes'] || 0), 0)
-                          const totalFemmes = filtered.reduce((sum, a) => sum + parseInt(a['Nombre femmes'] || 0), 0)
-                          const totalEnfants = filtered.reduce((sum, a) => sum + parseInt(a['Nombre enfants'] || 0), 0)
-                          return [totalHommes, totalFemmes, totalEnfants]
-                        })(),
-                        backgroundColor: ['#4285F4', '#EA4335', '#FBBC04'],
-                        borderWidth: 0,
-                      }]
-                    }}
-                    options={{
-                      responsive: true,
-                      maintainAspectRatio: false,
-                      plugins: {
-                        legend: { display: true, position: 'bottom', labels: { color: '#a1a1aa', font: { size: 10 } } },
-                        tooltip: {
-                          backgroundColor: '#0A0A0A',
-                          titleColor: '#ffffff',
-                          bodyColor: '#a1a1aa',
-                          callbacks: {
-                            label: function(context) {
-                              const label = context.label || ''
-                              const value = context.parsed || 0
-                              const total = context.dataset.data.reduce((a: number, b: number) => a + b, 0)
-                              const percentage = ((value / total) * 100).toFixed(1)
-                              return `${label}: ${value} (${percentage}%)`
+                      data={{
+                        labels: ['Hommes', 'Femmes', 'Enfants'],
+                        datasets: [{
+                          data: (() => {
+                            const filtered = activitesData.filter(a =>
+                              (filterMois === 'all' || a.Mois === filterMois) &&
+                              (filterActiviteType === 'all' || a["Type d'activité"] === filterActiviteType || a.Type === filterActiviteType)
+                            )
+                            const totalHommes = filtered.reduce((sum, a) => sum + parseInt(a['Nombre hommes'] || 0), 0)
+                            const totalFemmes = filtered.reduce((sum, a) => sum + parseInt(a['Nombre femmes'] || 0), 0)
+                            const totalEnfants = filtered.reduce((sum, a) => sum + parseInt(a['Nombre enfants'] || 0), 0)
+                            return [totalHommes, totalFemmes, totalEnfants]
+                          })(),
+                          backgroundColor: ['#4285F4', '#EA4335', '#FBBC04'],
+                          borderWidth: 0,
+                        }]
+                      }}
+                      options={{
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                          legend: { display: true, position: 'bottom', labels: { color: '#a1a1aa', font: { size: 10 } } },
+                          tooltip: {
+                            backgroundColor: '#0A0A0A',
+                            titleColor: '#ffffff',
+                            bodyColor: '#a1a1aa',
+                            callbacks: {
+                              label: function (context) {
+                                const label = context.label || ''
+                                const value = context.parsed || 0
+                                const total = context.dataset.data.reduce((a: number, b: number) => a + b, 0)
+                                const percentage = ((value / total) * 100).toFixed(1)
+                                return `${label}: ${value} (${percentage}%)`
+                              }
                             }
                           }
                         }
-                      }
-                    }}
+                      }}
                     />
                   </div>
                 </AnimatedChart>
@@ -908,26 +1027,15 @@ export default function DashboardPage() {
 
               {/* Par Lieu Précis */}
               <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
-                <h3 className="text-sm font-medium text-white mb-4">Activités par Lieu Précis</h3>
-                <AnimatedChart delay={600}>
-                  <div className="h-[200px]">
+                <div className="flex items-center justify-between mb-4">
+                  <h3 className="text-sm font-medium text-white">Activités par Lieu Précis</h3>
+                  <ChartDownloadButton chartId="activites-lieu-chart" filename="Activites_Par_Lieu" />
+                </div>
+                <AnimatedChart delay={150}>
+                  <div id="activites-lieu-chart" className="h-[200px]">
                     <Bar
-                    data={{
-                      labels: (() => {
-                        const filtered = activitesData.filter(a =>
-                          (filterMois === 'all' || a.Mois === filterMois) &&
-                          (filterActiviteType === 'all' || a["Type d'activité"] === filterActiviteType || a.Type === filterActiviteType)
-                        )
-                        const lieux: { [key: string]: number } = {}
-                        filtered.forEach(a => {
-                          const lieu = a['Lieu précis'] || a.Lieu || 'Non spécifié'
-                          lieux[lieu] = (lieux[lieu] || 0) + 1
-                        })
-                        return Object.keys(lieux).sort((a, b) => lieux[b] - lieux[a])
-                      })(),
-                      datasets: [{
-                        label: 'Activités',
-                        data: (() => {
+                      data={{
+                        labels: (() => {
                           const filtered = activitesData.filter(a =>
                             (filterMois === 'all' || a.Mois === filterMois) &&
                             (filterActiviteType === 'all' || a["Type d'activité"] === filterActiviteType || a.Type === filterActiviteType)
@@ -937,10 +1045,88 @@ export default function DashboardPage() {
                             const lieu = a['Lieu précis'] || a.Lieu || 'Non spécifié'
                             lieux[lieu] = (lieux[lieu] || 0) + 1
                           })
-                          return Object.keys(lieux).sort((a, b) => lieux[b] - lieux[a]).map(l => lieux[l])
+                          return Object.keys(lieux).sort((a, b) => lieux[b] - lieux[a])
                         })(),
-                        backgroundColor: '#34A853',
-                        borderWidth: 0,
+                        datasets: [{
+                          label: 'Activités',
+                          data: (() => {
+                            const filtered = activitesData.filter(a =>
+                              (filterMois === 'all' || a.Mois === filterMois) &&
+                              (filterActiviteType === 'all' || a["Type d'activité"] === filterActiviteType || a.Type === filterActiviteType)
+                            )
+                            const lieux: { [key: string]: number } = {}
+                            filtered.forEach(a => {
+                              const lieu = a['Lieu précis'] || a.Lieu || 'Non spécifié'
+                              lieux[lieu] = (lieux[lieu] || 0) + 1
+                            })
+                            return Object.keys(lieux).sort((a, b) => lieux[b] - lieux[a]).map(l => lieux[l])
+                          })(),
+                          backgroundColor: '#34A853',
+                          borderWidth: 0,
+                        }]
+                      }}
+                      options={{
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                          legend: { display: false },
+                          tooltip: { backgroundColor: '#0A0A0A', titleColor: '#ffffff', bodyColor: '#a1a1aa' }
+                        },
+                        scales: {
+                          x: { grid: { color: 'rgba(255, 255, 255, 0.03)' }, ticks: { color: '#71717a', font: { size: 9 } } },
+                          y: { grid: { color: 'rgba(255, 255, 255, 0.03)' }, ticks: { color: '#71717a', font: { size: 10 } } }
+                        }
+                      }}
+                    />
+                  </div>
+                </AnimatedChart>
+              </div>
+            </div>
+
+            {/* Graphique Mensuel - Activités par Mois */}
+            <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
+              <div className="flex items-center justify-between mb-4">
+                <h3 className="text-sm font-medium text-white">Activités par Mois</h3>
+                <ChartDownloadButton chartId="activites-mensuel-chart" filename="Activites_Par_Mois" />
+              </div>
+              <AnimatedChart delay={150}>
+                <div id="activites-mensuel-chart" className="w-full h-[250px]">
+                  <Line
+                    data={{
+                      labels: (() => {
+                        const monthly: { [key: string]: number } = {}
+                        activitesData
+                          .filter(a => filterActiviteType === 'all' || a["Type d'activité"] === filterActiviteType || a.Type === filterActiviteType)
+                          .forEach(a => {
+                            monthly[a.Mois] = (monthly[a.Mois] || 0) + 1
+                          })
+                        const monthNames = ['Jan', 'Fév', 'Mar', 'Avr', 'Mai', 'Jun', 'Jul', 'Aoû', 'Sep', 'Oct', 'Nov', 'Déc']
+                        return Object.keys(monthly).sort().map(m => {
+                          const [year, month] = m.split('-')
+                          return `${monthNames[parseInt(month) - 1]} ${year}`
+                        })
+                      })(),
+                      datasets: [{
+                        label: 'Activités',
+                        data: (() => {
+                          const monthly: { [key: string]: number } = {}
+                          activitesData
+                            .filter(a => filterActiviteType === 'all' || a["Type d'activité"] === filterActiviteType || a.Type === filterActiviteType)
+                            .forEach(a => {
+                              monthly[a.Mois] = (monthly[a.Mois] || 0) + 1
+                            })
+                          return Object.keys(monthly).sort().map(m => monthly[m])
+                        })(),
+                        borderColor: '#4285F4',
+                        backgroundColor: 'rgba(66, 133, 244, 0.1)',
+                        fill: true,
+                        tension: 0.4,
+                        borderWidth: 2,
+                        pointBackgroundColor: '#0A0A0A',
+                        pointBorderColor: '#4285F4',
+                        pointBorderWidth: 2,
+                        pointRadius: 4,
+                        pointHoverRadius: 6,
                       }]
                     }}
                     options={{
@@ -951,87 +1137,128 @@ export default function DashboardPage() {
                         tooltip: { backgroundColor: '#0A0A0A', titleColor: '#ffffff', bodyColor: '#a1a1aa' }
                       },
                       scales: {
-                        x: { grid: { color: 'rgba(255, 255, 255, 0.03)' }, ticks: { color: '#71717a', font: { size: 9 } } },
-                        y: { grid: { color: 'rgba(255, 255, 255, 0.03)' }, ticks: { color: '#71717a', font: { size: 10 } } }
+                        x: { grid: { color: 'rgba(255, 255, 255, 0.03)' }, ticks: { color: '#71717a', font: { size: 10 } } },
+                        y: { grid: { color: 'rgba(255, 255, 255, 0.03)' }, ticks: { color: '#71717a', font: { size: 10 } }, beginAtZero: true }
                       }
                     }}
-                    />
-                  </div>
-                </AnimatedChart>
-              </div>
+                  />
+                </div>
+              </AnimatedChart>
             </div>
 
             {/* Évolution Temporelle - EN BAS */}
             <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
-              <h3 className="text-sm font-medium text-white mb-4">Évolution des Activités</h3>
-              <AnimatedChart delay={700}>
-                <div className="w-full h-[250px]">
+              <div className="flex items-center justify-between mb-4">
+                <h3 className="text-sm font-medium text-white">Évolution des Activités</h3>
+                <ChartDownloadButton chartId="activites-evolution-chart" filename="Evolution_Activites" />
+              </div>
+              <AnimatedChart delay={175}>
+                <div id="activites-evolution-chart" className="w-full h-[250px]">
                   <Line data={chartData} options={chartOptions} />
                 </div>
               </AnimatedChart>
             </div>
 
-            {/* Table de données */}
+            {/* Table de données - Interactif */}
             <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
               <div className="flex items-center justify-between mb-4">
                 <div>
-                  <h3 className="text-sm font-medium text-white">Activités Terrain</h3>
+                  <h3 className="text-sm font-medium text-white">Activités Terrain - Tableau Interactif</h3>
                   <div className="text-zinc-400 text-sm mt-1">
-                    Total: {activitesData
-                      .filter(a => filterMois === 'all' || a.Mois === filterMois)
-                      .filter(a => filterActiviteType === 'all' || a["Type d'activité"] === filterActiviteType || a.Type === filterActiviteType)
-                      .length} activités | Participants: {activitesData
-                        .filter(a => filterMois === 'all' || a.Mois === filterMois)
-                        .filter(a => filterActiviteType === 'all' || a["Type d'activité"] === filterActiviteType || a.Type === filterActiviteType)
-                        .reduce((sum, item) => {
-                          return sum + parseInt(item['Nombre hommes'] || 0) + parseInt(item['Nombre femmes'] || 0) + parseInt(item['Nombre enfants'] || 0)
-                        }, 0)}
-                  </div>
-                </div>
-                <AnimatedExportButton
-                  data={activitesData}
-                  filename="Activites_Terrain"
-                  title="Activités Terrain - Virunga"
-                />
-              </div>
-              <div className="mt-4 max-h-[500px] overflow-y-auto">
-                <table className="w-full text-xs">
-                  <thead className="bg-surfaceHighlight sticky top-0">
-                    <tr className="text-left text-zinc-500">
-                      <th className="p-2">Date</th>
-                      <th className="p-2">Type</th>
-                      <th className="p-2">Secteur</th>
-                      <th className="p-2">Organisateur</th>
-                      <th className="p-2">Participants</th>
-                    </tr>
-                  </thead>
-                  <tbody className="text-zinc-300">
                     {activitesData
                       .filter(a => filterMois === 'all' || a.Mois === filterMois)
                       .filter(a => filterActiviteType === 'all' || a["Type d'activité"] === filterActiviteType || a.Type === filterActiviteType)
-                      .slice(0, 50).map((item, i) => {
-                        const total = parseInt(item['Nombre hommes'] || 0) + parseInt(item['Nombre femmes'] || 0) + parseInt(item['Nombre enfants'] || 0)
-                        return (
-                          <tr key={i} className="border-t border-border hover:bg-surfaceHighlight/30">
-                            <td className="p-2">{item['Date'] || item['Mois']}</td>
-                            <td className="p-2">
-                              <span className={`px-2 py-0.5 rounded text-[10px] ${
-                                item["Type d'activité"] === 'Sensibilisation' || item.Type === 'Sensibilisation' ? 'bg-blue-500/20 text-blue-400' :
-                                item["Type d'activité"] === 'Patrouille' || item.Type === 'Patrouille' ? 'bg-green-500/20 text-green-400' :
-                                'bg-purple-500/20 text-purple-400'
-                              }`}>
-                                {item["Type d'activité"] || item.Type}
-                              </span>
-                            </td>
-                            <td className="p-2">{item['Secteur']}</td>
-                            <td className="p-2 text-[10px]">{item['Organisateur']}</td>
-                            <td className="p-2 font-mono">{total}</td>
-                          </tr>
-                        )
-                      })}
-                  </tbody>
-                </table>
+                      .length} activités affichées
+                  </div>
+                </div>
               </div>
+              <AdvancedTable
+                data={activitesData
+                  .filter(a => filterMois === 'all' || a.Mois === filterMois)
+                  .filter(a => filterActiviteType === 'all' || a["Type d'activité"] === filterActiviteType || a.Type === filterActiviteType)
+                  .map(a => ({
+                    id: `${a.Date || a.Mois}-${Math.random()}`,
+                    date: a.Date || a.Mois,
+                    type: a["Type d'activité"] || a.Type,
+                    secteur: a.Secteur,
+                    organisateur: a.Organisateur,
+                    participants: parseInt(a['Nombre hommes'] || 0) + parseInt(a['Nombre femmes'] || 0) + parseInt(a['Nombre enfants'] || 0),
+                    hommes: parseInt(a['Nombre hommes'] || 0),
+                    femmes: parseInt(a['Nombre femmes'] || 0),
+                    enfants: parseInt(a['Nombre enfants'] || 0),
+                    observations: a.Observations || ''
+                  }))}
+                columns={[
+                  {
+                    id: 'date',
+                    header: 'Date',
+                    type: 'text',
+                    sortable: true,
+                    filterable: true,
+                    width: 120
+                  },
+                  {
+                    id: 'type',
+                    header: 'Type',
+                    type: 'select',
+                    sortable: true,
+                    filterable: true,
+                    width: 140
+                  },
+                  {
+                    id: 'secteur',
+                    header: 'Secteur',
+                    type: 'select',
+                    sortable: true,
+                    filterable: true,
+                    width: 100
+                  },
+                  {
+                    id: 'organisateur',
+                    header: 'Organisateur',
+                    type: 'text',
+                    sortable: true,
+                    filterable: true,
+                    width: 130
+                  },
+                  {
+                    id: 'participants',
+                    header: 'Total Participants',
+                    type: 'number',
+                    sortable: true,
+                    filterable: true,
+                    width: 120
+                  },
+                  {
+                    id: 'hommes',
+                    header: 'Hommes',
+                    type: 'number',
+                    sortable: true,
+                    filterable: true,
+                    width: 80
+                  },
+                  {
+                    id: 'femmes',
+                    header: 'Femmes',
+                    type: 'number',
+                    sortable: true,
+                    filterable: true,
+                    width: 80
+                  },
+                  {
+                    id: 'enfants',
+                    header: 'Enfants',
+                    type: 'number',
+                    sortable: true,
+                    filterable: true,
+                    width: 80
+                  }
+                ]}
+                searchable={true}
+                exportable={true}
+                pagination={true}
+                pageSize={15}
+              />
             </div>
           </div>
         )}
@@ -1043,7 +1270,7 @@ export default function DashboardPage() {
             {userRole === 'owner' && (
               <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-6">
                 <div className="flex items-center justify-between mb-4">
-                  <h3 className="text-lg font-semibold text-white">Gestion des Abonnes</h3>
+                  <h3 className="text-lg font-semibold text-white">Gestion des Abonnés</h3>
                   <div className="flex gap-3">
                     <a
                       href="/newsletter/create"
@@ -1070,86 +1297,109 @@ export default function DashboardPage() {
 
                 <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-4">
                   <div className="bg-surface border border-border rounded-lg p-4">
-                    <div className="text-zinc-400 text-xs mb-1">Total Abonnes</div>
-                    <div className="text-2xl font-bold text-white">1,247</div>
+                    <div className="text-zinc-400 text-xs mb-1">Total Abonnés</div>
+                    <div className="text-2xl font-bold text-white font-mono"><CountUp end={1247} duration={1.5} /></div>
                     <div className="text-emerald-400 text-xs mt-1">+8% ce mois</div>
                   </div>
                   <div className="bg-surface border border-border rounded-lg p-4">
                     <div className="text-zinc-400 text-xs mb-1">Taux d'Ouverture Moyen</div>
-                    <div className="text-2xl font-bold text-white">68%</div>
+                    <div className="text-2xl font-bold text-white font-mono"><CountUp end={68} duration={1.5} />%</div>
                     <div className="text-emerald-400 text-xs mt-1">+12% ce mois</div>
                   </div>
                   <div className="bg-surface border border-border rounded-lg p-4">
                     <div className="text-zinc-400 text-xs mb-1">Taux de Clic Moyen</div>
-                    <div className="text-2xl font-bold text-white">24%</div>
+                    <div className="text-2xl font-bold text-white font-mono"><CountUp end={24} duration={1.5} />%</div>
                     <div className="text-yellow-400 text-xs mt-1">-2% ce mois</div>
                   </div>
                   <div className="bg-surface border border-border rounded-lg p-4">
-                    <div className="text-zinc-400 text-xs mb-1">Newsletters Envoyees</div>
-                    <div className="text-2xl font-bold text-white">{newsletterCampaigns.length}</div>
+                    <div className="text-zinc-400 text-xs mb-1">Newsletters Envoyées</div>
+                    <div className="text-2xl font-bold text-white font-mono"><CountUp end={newsletterCampaigns.length} duration={1.5} /></div>
                     <div className="text-zinc-400 text-xs mt-1">Total</div>
                   </div>
                 </div>
 
                 <div className="text-sm text-zinc-400">
                   <p>Lien public d'inscription: <code className="bg-surface px-2 py-1 rounded text-virunga-green">{typeof window !== 'undefined' ? window.location.origin : ''}/newsletter/subscribe</code></p>
-                  <p className="mt-2 text-xs">Partagez ce lien sur vos reseaux sociaux pour permettre aux gens de s'inscrire a votre newsletter.</p>
+                  <p className="mt-2 text-xs">Partagez ce lien sur vos réseaux sociaux pour permettre aux gens de s'inscrire à votre newsletter.</p>
                 </div>
               </div>
             )}
 
-            {/* Filtres */}
-            <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-6 shadow-lg hover:shadow-xl transition-all duration-300 hover:border-zinc-700">
-              <h3 className="text-sm font-semibold text-white mb-4 flex items-center gap-2">
-                <svg className="w-4 h-4 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
-                </svg>
-                Filtres
-              </h3>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <select
-                  value={filterMois}
-                  onChange={(e) => setFilterMois(e.target.value)}
-                  className="bg-background border-2 border-border rounded-lg px-4 py-2.5 text-sm text-white font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 hover:border-zinc-600 transition-all cursor-pointer shadow-sm"
-                >
-                  <option value="all">Tous les mois</option>
-                  {Array.from(new Set(newsletterCampaigns.map(c => c.mois))).sort().reverse().map(mois => (
-                    <option key={mois} value={mois}>{mois}</option>
-                  ))}
-                </select>
+            {/* Filtres - AU DESSUS DES KPI */}
+            <div className="flex gap-2 items-center">
+              <select
+                value={filterMois}
+                onChange={(e) => setFilterMois(e.target.value)}
+                className="bg-black border border-zinc-800 rounded px-3 py-1.5 text-xs text-white focus:outline-none focus:border-zinc-700 hover:border-zinc-700 transition-all"
+              >
+                <option value="all">Tous les mois</option>
+                {Array.from(new Set(newsletterCampaigns.map(c => c.mois))).sort().reverse().map(mois => (
+                  <option key={mois} value={mois}>{mois}</option>
+                ))}
+              </select>
 
-                <select
-                  value={filterNewsletterTheme}
-                  onChange={(e) => setFilterNewsletterTheme(e.target.value)}
-                  className="bg-background border-2 border-border rounded-lg px-4 py-2.5 text-sm text-white font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 hover:border-zinc-600 transition-all cursor-pointer shadow-sm"
-                >
-                  <option value="all">Tous les thèmes</option>
-                  {Array.from(new Set(newsletterCampaigns.map(c => c.theme))).sort().map(theme => (
-                    <option key={theme} value={theme}>{theme}</option>
-                  ))}
-                </select>
+              <select
+                value={filterNewsletterTheme}
+                onChange={(e) => setFilterNewsletterTheme(e.target.value)}
+                className="bg-black border border-zinc-800 rounded px-3 py-1.5 text-xs text-white focus:outline-none focus:border-zinc-700 hover:border-zinc-700 transition-all"
+              >
+                <option value="all">Tous les thèmes</option>
+                {Array.from(new Set(newsletterCampaigns.map(c => c.theme))).sort().map(theme => (
+                  <option key={theme} value={theme}>{theme}</option>
+                ))}
+              </select>
 
-                <select
-                  value={filterNewsletterSecteur}
-                  onChange={(e) => setFilterNewsletterSecteur(e.target.value)}
-                  className="bg-background border-2 border-border rounded-lg px-4 py-2.5 text-sm text-white font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 hover:border-zinc-600 transition-all cursor-pointer shadow-sm"
-                >
-                  <option value="all">Tous les secteurs</option>
-                  {Array.from(new Set(newsletterCampaigns.map(c => c.secteur))).sort().map(secteur => (
-                    <option key={secteur} value={secteur}>{secteur}</option>
-                  ))}
-                </select>
-              </div>
+              <select
+                value={filterNewsletterSecteur}
+                onChange={(e) => setFilterNewsletterSecteur(e.target.value)}
+                className="bg-black border border-zinc-800 rounded px-3 py-1.5 text-xs text-white focus:outline-none focus:border-zinc-700 hover:border-zinc-700 transition-all"
+              >
+                <option value="all">Tous les secteurs</option>
+                {Array.from(new Set(newsletterCampaigns.map(c => c.secteur))).sort().map(secteur => (
+                  <option key={secteur} value={secteur}>{secteur}</option>
+                ))}
+              </select>
             </div>
 
-            {/* Recent Activities Timeline */}
-            <RecentActivitiesTimeline
+            {/* KPI Cards */}
+            <TabKPI
+              metrics={[
+                {
+                  label: 'Campagnes Envoyées',
+                  value: newsletterCampaigns.filter(c => (filterMois === 'all' || c.mois === filterMois) && (filterNewsletterTheme === 'all' || c.theme === filterNewsletterTheme) && (filterNewsletterSecteur === 'all' || c.secteur === filterNewsletterSecteur)).length,
+                  trend: 'up',
+                  trendValue: '+8%'
+                },
+                {
+                  label: 'Thèmes Couverts',
+                  value: Array.from(new Set(newsletterCampaigns.filter(c => filterMois === 'all' || c.mois === filterMois).map(c => c.theme))).length,
+                  trend: 'stable',
+                  trendValue: '0%'
+                },
+                {
+                  label: 'Secteurs Touchés',
+                  value: Array.from(new Set(newsletterCampaigns.filter(c => filterMois === 'all' || c.mois === filterMois).map(c => c.secteur))).length,
+                  trend: 'up',
+                  trendValue: '+15%'
+                },
+                {
+                  label: 'Taux Ouverture Moyen',
+                  value: Math.round(newsletterCampaigns.filter(c => filterMois === 'all' || c.mois === filterMois).reduce((sum, c) => sum + (c.open_rate || 0), 0) / newsletterCampaigns.filter(c => filterMois === 'all' || c.mois === filterMois).length) + '%',
+                  trend: 'up',
+                  trendValue: '+12%'
+                }
+              ]}
+            />
+
+            {/* Ancien bloc filtres Newsletter - SUPPRIMÉ */}
+
+            {/* Recent Activities Horizontal */}
+            <HorizontalActivityCard
               activities={newsletterCampaigns.filter(c =>
                 (filterMois === 'all' || c.mois === filterMois) &&
                 (filterNewsletterTheme === 'all' || c.theme === filterNewsletterTheme) &&
                 (filterNewsletterSecteur === 'all' || c.secteur === filterNewsletterSecteur)
               )}
-              title="Newsletter"
               type="newsletter"
             />
 
@@ -1157,95 +1407,13 @@ export default function DashboardPage() {
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               {/* Répartition par Thème */}
               <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
-                <h3 className="text-sm font-medium text-white mb-4">Répartition par Thème</h3>
-                <AnimatedChart delay={100}>
-                  <div className="h-[200px]">
-                    <Doughnut
-                    data={{
-                      labels: (() => {
-                        const filtered = newsletterCampaigns.filter(c =>
-                          (filterMois === 'all' || c.mois === filterMois) &&
-                          (filterNewsletterSecteur === 'all' || c.secteur === filterNewsletterSecteur)
-                        )
-                        return [...new Set(filtered.map(c => c.theme))]
-                      })(),
-                      datasets: [{
-                        data: (() => {
-                          const filtered = newsletterCampaigns.filter(c =>
-                            (filterMois === 'all' || c.mois === filterMois) &&
-                            (filterNewsletterSecteur === 'all' || c.secteur === filterNewsletterSecteur)
-                          )
-                          return [...new Set(filtered.map(c => c.theme))].map(theme =>
-                            filtered.filter(c => c.theme === theme).length
-                          )
-                        })(),
-                        backgroundColor: ['#4285F4', '#34A853', '#FBBC04', '#EA4335', '#8B5CF6'],
-                        borderWidth: 0,
-                      }]
-                    }}
-                    options={{
-                      responsive: true,
-                      maintainAspectRatio: false,
-                      plugins: {
-                        legend: { display: true, position: 'bottom', labels: { color: '#a1a1aa', font: { size: 10 } } },
-                        tooltip: { backgroundColor: '#0A0A0A', titleColor: '#ffffff', bodyColor: '#a1a1aa' }
-                      }
-                    }}
-                    />
-                  </div>
-                </AnimatedChart>
-              </div>
-
-              {/* Répartition par Secteur */}
-              <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
-                <h3 className="text-sm font-medium text-white mb-4">Répartition par Secteur</h3>
-                <AnimatedChart delay={200}>
-                  <div className="h-[200px]">
-                    <Doughnut
-                    data={{
-                      labels: (() => {
-                        const filtered = newsletterCampaigns.filter(c =>
-                          (filterMois === 'all' || c.mois === filterMois) &&
-                          (filterNewsletterTheme === 'all' || c.theme === filterNewsletterTheme)
-                        )
-                        return [...new Set(filtered.map(c => c.secteur))]
-                      })(),
-                      datasets: [{
-                        data: (() => {
-                          const filtered = newsletterCampaigns.filter(c =>
-                            (filterMois === 'all' || c.mois === filterMois) &&
-                            (filterNewsletterTheme === 'all' || c.theme === filterNewsletterTheme)
-                          )
-                          return [...new Set(filtered.map(c => c.secteur))].map(secteur =>
-                            filtered.filter(c => c.secteur === secteur).length
-                          )
-                        })(),
-                        backgroundColor: ['#4285F4', '#34A853', '#FBBC04', '#EA4335', '#8B5CF6', '#EA4335'],
-                        borderWidth: 0,
-                      }]
-                    }}
-                    options={{
-                      responsive: true,
-                      maintainAspectRatio: false,
-                      plugins: {
-                        legend: { display: true, position: 'bottom', labels: { color: '#a1a1aa', font: { size: 9 } } },
-                        tooltip: { backgroundColor: '#0A0A0A', titleColor: '#ffffff', bodyColor: '#a1a1aa' }
-                      }
-                    }}
-                  />
+                <div className="flex items-center justify-between mb-4">
+                  <h3 className="text-sm font-medium text-white">Répartition par Thème</h3>
+                  <ChartDownloadButton chartId="newsletter-theme-chart" filename="Newsletter_Par_Theme" />
                 </div>
-              </AnimatedChart>
-              </div>
-
-              {/* Taux d'Ouverture par Thème (Owner only) */}
-              <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
-                <h3 className="text-sm font-medium text-white mb-4">
-                  {userRole === 'owner' ? 'Taux d\'Ouverture par Thème' : 'Campagnes par Thème'}
-                </h3>
-                <AnimatedChart delay={300}>
-                  <div className="h-[200px]">
-                  {userRole === 'owner' ? (
-                    <Bar
+                <AnimatedChart delay={25}>
+                  <div id="newsletter-theme-chart" className="h-[200px]">
+                    <Doughnut
                       data={{
                         labels: (() => {
                           const filtered = newsletterCampaigns.filter(c =>
@@ -1255,47 +1423,6 @@ export default function DashboardPage() {
                           return [...new Set(filtered.map(c => c.theme))]
                         })(),
                         datasets: [{
-                          label: 'Taux (%)',
-                          data: (() => {
-                            const filtered = newsletterCampaigns.filter(c =>
-                              (filterMois === 'all' || c.mois === filterMois) &&
-                              (filterNewsletterSecteur === 'all' || c.secteur === filterNewsletterSecteur)
-                            )
-                            return [...new Set(filtered.map(c => c.theme))].map(theme => {
-                              const campaigns = filtered.filter(c => c.theme === theme)
-                              const avgRate = campaigns.reduce((sum, c) => sum + (c.open_rate || 0), 0) / campaigns.length
-                              return Math.round(avgRate)
-                            })
-                          })(),
-                          backgroundColor: ['#4285F4', '#34A853', '#FBBC04', '#EA4335', '#8B5CF6'],
-                          borderWidth: 0,
-                        }]
-                      }}
-                      options={{
-                        responsive: true,
-                        maintainAspectRatio: false,
-                        plugins: {
-                          legend: { display: false },
-                          tooltip: { backgroundColor: '#0A0A0A', titleColor: '#ffffff', bodyColor: '#a1a1aa' }
-                        },
-                        scales: {
-                          x: { grid: { color: 'rgba(255, 255, 255, 0.03)' }, ticks: { color: '#71717a', font: { size: 10 } } },
-                          y: { grid: { color: 'rgba(255, 255, 255, 0.03)' }, ticks: { color: '#71717a', font: { size: 10 } } }
-                        }
-                      }}
-                    />
-                  ) : (
-                    <Bar
-                      data={{
-                        labels: (() => {
-                          const filtered = newsletterCampaigns.filter(c =>
-                            (filterMois === 'all' || c.mois === filterMois) &&
-                            (filterNewsletterSecteur === 'all' || c.secteur === filterNewsletterSecteur)
-                          )
-                          return [...new Set(filtered.map(c => c.theme))]
-                        })(),
-                        datasets: [{
-                          label: 'Nombre',
                           data: (() => {
                             const filtered = newsletterCampaigns.filter(c =>
                               (filterMois === 'all' || c.mois === filterMois) &&
@@ -1313,47 +1440,164 @@ export default function DashboardPage() {
                         responsive: true,
                         maintainAspectRatio: false,
                         plugins: {
-                          legend: { display: false },
+                          legend: { display: true, position: 'bottom', labels: { color: '#a1a1aa', font: { size: 10 } } },
                           tooltip: { backgroundColor: '#0A0A0A', titleColor: '#ffffff', bodyColor: '#a1a1aa' }
-                        },
-                        scales: {
-                          x: { grid: { color: 'rgba(255, 255, 255, 0.03)' }, ticks: { color: '#71717a', font: { size: 10 } } },
-                          y: { grid: { color: 'rgba(255, 255, 255, 0.03)' }, ticks: { color: '#71717a', font: { size: 10 } } }
                         }
                       }}
                     />
-                  )}
+                  </div>
+                </AnimatedChart>
+              </div>
+
+              {/* Répartition par Secteur */}
+              <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
+                <div className="flex items-center justify-between mb-4">
+                  <h3 className="text-sm font-medium text-white">Répartition par Secteur</h3>
+                  <ChartDownloadButton chartId="newsletter-secteur-chart" filename="Newsletter_Par_Secteur" />
                 </div>
-              </AnimatedChart>
+                <AnimatedChart delay={50}>
+                  <div id="newsletter-secteur-chart" className="h-[200px]">
+                    <Doughnut
+                      data={{
+                        labels: (() => {
+                          const filtered = newsletterCampaigns.filter(c =>
+                            (filterMois === 'all' || c.mois === filterMois) &&
+                            (filterNewsletterTheme === 'all' || c.theme === filterNewsletterTheme)
+                          )
+                          return [...new Set(filtered.map(c => c.secteur))]
+                        })(),
+                        datasets: [{
+                          data: (() => {
+                            const filtered = newsletterCampaigns.filter(c =>
+                              (filterMois === 'all' || c.mois === filterMois) &&
+                              (filterNewsletterTheme === 'all' || c.theme === filterNewsletterTheme)
+                            )
+                            return [...new Set(filtered.map(c => c.secteur))].map(secteur =>
+                              filtered.filter(c => c.secteur === secteur).length
+                            )
+                          })(),
+                          backgroundColor: ['#4285F4', '#34A853', '#FBBC04', '#EA4335', '#8B5CF6', '#EA4335'],
+                          borderWidth: 0,
+                        }]
+                      }}
+                      options={{
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                          legend: { display: true, position: 'bottom', labels: { color: '#a1a1aa', font: { size: 9 } } },
+                          tooltip: { backgroundColor: '#0A0A0A', titleColor: '#ffffff', bodyColor: '#a1a1aa' }
+                        }
+                      }}
+                    />
+                  </div>
+                </AnimatedChart>
+              </div>
+
+              {/* Taux d'Ouverture par Thème (Owner only) */}
+              <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
+                <div className="flex items-center justify-between mb-4">
+                  <h3 className="text-sm font-medium text-white">
+                    {userRole === 'owner' ? 'Taux d\'Ouverture par Thème' : 'Campagnes par Thème'}
+                  </h3>
+                  <ChartDownloadButton chartId="newsletter-taux-chart" filename="Newsletter_Taux_Ouverture" />
+                </div>
+                <AnimatedChart delay={75}>
+                  <div id="newsletter-taux-chart" className="h-[200px]">
+                    {userRole === 'owner' ? (
+                      <Bar
+                        data={{
+                          labels: (() => {
+                            const filtered = newsletterCampaigns.filter(c =>
+                              (filterMois === 'all' || c.mois === filterMois) &&
+                              (filterNewsletterSecteur === 'all' || c.secteur === filterNewsletterSecteur)
+                            )
+                            return [...new Set(filtered.map(c => c.theme))]
+                          })(),
+                          datasets: [{
+                            label: 'Taux (%)',
+                            data: (() => {
+                              const filtered = newsletterCampaigns.filter(c =>
+                                (filterMois === 'all' || c.mois === filterMois) &&
+                                (filterNewsletterSecteur === 'all' || c.secteur === filterNewsletterSecteur)
+                              )
+                              return [...new Set(filtered.map(c => c.theme))].map(theme => {
+                                const campaigns = filtered.filter(c => c.theme === theme)
+                                const avgRate = campaigns.reduce((sum, c) => sum + (c.open_rate || 0), 0) / campaigns.length
+                                return Math.round(avgRate)
+                              })
+                            })(),
+                            backgroundColor: ['#4285F4', '#34A853', '#FBBC04', '#EA4335', '#8B5CF6'],
+                            borderWidth: 0,
+                          }]
+                        }}
+                        options={{
+                          responsive: true,
+                          maintainAspectRatio: false,
+                          plugins: {
+                            legend: { display: false },
+                            tooltip: { backgroundColor: '#0A0A0A', titleColor: '#ffffff', bodyColor: '#a1a1aa' }
+                          },
+                          scales: {
+                            x: { grid: { color: 'rgba(255, 255, 255, 0.03)' }, ticks: { color: '#71717a', font: { size: 10 } } },
+                            y: { grid: { color: 'rgba(255, 255, 255, 0.03)' }, ticks: { color: '#71717a', font: { size: 10 } } }
+                          }
+                        }}
+                      />
+                    ) : (
+                      <Bar
+                        data={{
+                          labels: (() => {
+                            const filtered = newsletterCampaigns.filter(c =>
+                              (filterMois === 'all' || c.mois === filterMois) &&
+                              (filterNewsletterSecteur === 'all' || c.secteur === filterNewsletterSecteur)
+                            )
+                            return [...new Set(filtered.map(c => c.theme))]
+                          })(),
+                          datasets: [{
+                            label: 'Nombre',
+                            data: (() => {
+                              const filtered = newsletterCampaigns.filter(c =>
+                                (filterMois === 'all' || c.mois === filterMois) &&
+                                (filterNewsletterSecteur === 'all' || c.secteur === filterNewsletterSecteur)
+                              )
+                              return [...new Set(filtered.map(c => c.theme))].map(theme =>
+                                filtered.filter(c => c.theme === theme).length
+                              )
+                            })(),
+                            backgroundColor: ['#4285F4', '#34A853', '#FBBC04', '#EA4335', '#8B5CF6'],
+                            borderWidth: 0,
+                          }]
+                        }}
+                        options={{
+                          responsive: true,
+                          maintainAspectRatio: false,
+                          plugins: {
+                            legend: { display: false },
+                            tooltip: { backgroundColor: '#0A0A0A', titleColor: '#ffffff', bodyColor: '#a1a1aa' }
+                          },
+                          scales: {
+                            x: { grid: { color: 'rgba(255, 255, 255, 0.03)' }, ticks: { color: '#71717a', font: { size: 10 } } },
+                            y: { grid: { color: 'rgba(255, 255, 255, 0.03)' }, ticks: { color: '#71717a', font: { size: 10 } } }
+                          }
+                        }}
+                      />
+                    )}
+                  </div>
+                </AnimatedChart>
               </div>
             </div>
 
             {/* Évolution Temporelle - EN BAS */}
             <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
-              <h3 className="text-sm font-medium text-white mb-4">Newsletters Envoyées par Mois</h3>
+              <div className="flex items-center justify-between mb-4">
+                <h3 className="text-sm font-medium text-white">Newsletters Envoyées par Mois</h3>
+                <ChartDownloadButton chartId="newsletter-evolution-chart" filename="Evolution_Newsletters" />
+              </div>
               <AnimatedChart delay={100}>
-              <div className="w-full h-[250px]">
-                <Line
-                  data={{
-                    labels: (() => {
-                      const monthly: { [key: string]: number } = {}
-                      newsletterCampaigns
-                        .filter(c =>
-                          (filterNewsletterTheme === 'all' || c.theme === filterNewsletterTheme) &&
-                          (filterNewsletterSecteur === 'all' || c.secteur === filterNewsletterSecteur)
-                        )
-                        .forEach(c => {
-                          monthly[c.mois] = (monthly[c.mois] || 0) + 1
-                        })
-                      const monthNames = ['Jan', 'Fév', 'Mar', 'Avr', 'Mai', 'Jun', 'Jul', 'Aoû', 'Sep', 'Oct', 'Nov', 'Déc']
-                      return Object.keys(monthly).sort().map(m => {
-                        const [year, month] = m.split('-')
-                        return `${monthNames[parseInt(month) - 1]} ${year}`
-                      })
-                    })(),
-                    datasets: [{
-                      label: 'Newsletters Envoyées',
-                      data: (() => {
+                <div id="newsletter-evolution-chart" className="w-full h-[250px]">
+                  <Line
+                    data={{
+                      labels: (() => {
                         const monthly: { [key: string]: number } = {}
                         newsletterCampaigns
                           .filter(c =>
@@ -1363,23 +1607,41 @@ export default function DashboardPage() {
                           .forEach(c => {
                             monthly[c.mois] = (monthly[c.mois] || 0) + 1
                           })
-                        return Object.keys(monthly).sort().map(m => monthly[m])
+                        const monthNames = ['Jan', 'Fév', 'Mar', 'Avr', 'Mai', 'Jun', 'Jul', 'Aoû', 'Sep', 'Oct', 'Nov', 'Déc']
+                        return Object.keys(monthly).sort().map(m => {
+                          const [year, month] = m.split('-')
+                          return `${monthNames[parseInt(month) - 1]} ${year}`
+                        })
                       })(),
-                      borderColor: '#8B5CF6',
-                      backgroundColor: 'rgba(139, 92, 246, 0.1)',
-                      fill: true,
-                      tension: 0.4,
-                      borderWidth: 2,
-                      pointBackgroundColor: '#0A0A0A',
-                      pointBorderColor: '#8B5CF6',
-                      pointBorderWidth: 2,
-                      pointRadius: 4,
-                      pointHoverRadius: 6,
-                    }]
-                  }}
-                  options={chartOptions}
-                />
-              </div>
+                      datasets: [{
+                        label: 'Newsletters Envoyées',
+                        data: (() => {
+                          const monthly: { [key: string]: number } = {}
+                          newsletterCampaigns
+                            .filter(c =>
+                              (filterNewsletterTheme === 'all' || c.theme === filterNewsletterTheme) &&
+                              (filterNewsletterSecteur === 'all' || c.secteur === filterNewsletterSecteur)
+                            )
+                            .forEach(c => {
+                              monthly[c.mois] = (monthly[c.mois] || 0) + 1
+                            })
+                          return Object.keys(monthly).sort().map(m => monthly[m])
+                        })(),
+                        borderColor: '#8B5CF6',
+                        backgroundColor: 'rgba(139, 92, 246, 0.1)',
+                        fill: true,
+                        tension: 0.4,
+                        borderWidth: 2,
+                        pointBackgroundColor: '#0A0A0A',
+                        pointBorderColor: '#8B5CF6',
+                        pointBorderWidth: 2,
+                        pointRadius: 4,
+                        pointHoverRadius: 6,
+                      }]
+                    }}
+                    options={chartOptions}
+                  />
+                </div>
               </AnimatedChart>
             </div>
 
@@ -1396,11 +1658,24 @@ export default function DashboardPage() {
                       .length} campagnes
                   </div>
                 </div>
-                <AnimatedExportButton
-                  data={newsletterCampaigns}
-                  filename="Newsletter_Campagnes"
-                  title="Campagnes Newsletter - Virunga"
-                />
+                <div className="flex gap-2">
+                  <AnimatedExportButton
+                    data={newsletterCampaigns.map(c => ({
+                      'Date Envoi': c.sent_at,
+                      'Mois': c.mois,
+                      'Titre': c.titre,
+                      'Thème': c.theme,
+                      'Secteur': c.secteur,
+                      'Destinataires': c.total_recipients,
+                      'Ouvertures': c.opens,
+                      'Taux Ouverture': c.open_rate + '%',
+                      'Clics': c.clicks,
+                      'Taux Clic': c.click_rate + '%'
+                    }))}
+                    filename="Newsletters_Envoyees"
+                    title="Newsletters Envoyées - Virunga"
+                  />
+                </div>
               </div>
 
               {userRole === 'owner' ? (
@@ -1496,8 +1771,8 @@ export default function DashboardPage() {
                     oraMessages.map((msg, i) => (
                       <div key={i} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
                         <div className={`max-w-[80%] p-3 rounded-lg ${msg.role === 'user'
-                            ? 'bg-white text-black'
-                            : 'bg-surface border border-border text-zinc-300'
+                          ? 'bg-white text-black'
+                          : 'bg-surface border border-border text-zinc-300'
                           }`}>
                           {msg.content}
                         </div>
@@ -1542,78 +1817,92 @@ export default function DashboardPage() {
         {/* CONTENU MEDIA TAB */}
         {activeTab === 'contenu-media' && (
           <div className="space-y-4">
-            {/* Filtres */}
-            <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-6 shadow-lg hover:shadow-xl transition-all duration-300 hover:border-zinc-700">
-              <h3 className="text-sm font-semibold text-white mb-4 flex items-center gap-2">
-                <svg className="w-4 h-4 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
-                </svg>
-                Filtres
-              </h3>
-              <div className="grid grid-cols-4 gap-4">
-                <div>
-                  <label className="block text-xs text-zinc-400 mb-1">Mois</label>
-                  <select
-                    value={filterContenuMois}
-                    onChange={(e) => setFilterContenuMois(e.target.value)}
-                    className="w-full bg-surface border border-border text-white text-xs rounded px-2 py-1.5"
-                  >
-                    <option value="all">Tous les mois</option>
-                    {Array.from(new Set(contenuMediaData.map(c => c.Mois))).sort().reverse().map(mois => (
-                      <option key={mois} value={mois}>{mois}</option>
-                    ))}
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-xs text-zinc-400 mb-1">Type</label>
-                  <select
-                    value={filterContenuType}
-                    onChange={(e) => setFilterContenuType(e.target.value)}
-                    className="w-full bg-surface border border-border text-white text-xs rounded px-2 py-1.5"
-                  >
-                    <option value="all">Tous les types</option>
-                    {Array.from(new Set(contenuMediaData.map(c => c.Type))).map(type => (
-                      <option key={type} value={type}>{type}</option>
-                    ))}
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-xs text-zinc-400 mb-1">Secteur</label>
-                  <select
-                    value={filterContenuSecteur}
-                    onChange={(e) => setFilterContenuSecteur(e.target.value)}
-                    className="w-full bg-surface border border-border text-white text-xs rounded px-2 py-1.5"
-                  >
-                    <option value="all">Tous les secteurs</option>
-                    {Array.from(new Set(contenuMediaData.map(c => c.Secteur))).map(secteur => (
-                      <option key={secteur} value={secteur}>{secteur}</option>
-                    ))}
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-xs text-zinc-400 mb-1">Statut</label>
-                  <select
-                    value={filterContenuStatut}
-                    onChange={(e) => setFilterContenuStatut(e.target.value)}
-                    className="w-full bg-surface border border-border text-white text-xs rounded px-2 py-1.5"
-                  >
-                    <option value="all">Tous les statuts</option>
-                    <option value="Publié">Publié</option>
-                    <option value="Brouillon">Brouillon</option>
-                  </select>
-                </div>
-              </div>
+            {/* Filtres - AU DESSUS DES KPI */}
+            <div className="flex gap-2 items-center">
+              <select
+                value={filterContenuMois}
+                onChange={(e) => setFilterContenuMois(e.target.value)}
+                className="bg-black border border-zinc-800 rounded px-3 py-1.5 text-xs text-white focus:outline-none focus:border-zinc-700 hover:border-zinc-700 transition-all"
+              >
+                <option value="all">Tous les mois</option>
+                {Array.from(new Set(contenuMediaData.map(c => c.Mois))).sort().reverse().map(mois => (
+                  <option key={mois} value={mois}>{mois}</option>
+                ))}
+              </select>
+
+              <select
+                value={filterContenuType}
+                onChange={(e) => setFilterContenuType(e.target.value)}
+                className="bg-black border border-zinc-800 rounded px-3 py-1.5 text-xs text-white focus:outline-none focus:border-zinc-700 hover:border-zinc-700 transition-all"
+              >
+                <option value="all">Tous les types</option>
+                {Array.from(new Set(contenuMediaData.map(c => c.Type))).map(type => (
+                  <option key={type} value={type}>{type}</option>
+                ))}
+              </select>
+
+              <select
+                value={filterContenuSecteur}
+                onChange={(e) => setFilterContenuSecteur(e.target.value)}
+                className="bg-black border border-zinc-800 rounded px-3 py-1.5 text-xs text-white focus:outline-none focus:border-zinc-700 hover:border-zinc-700 transition-all"
+              >
+                <option value="all">Tous les secteurs</option>
+                {Array.from(new Set(contenuMediaData.map(c => c.Secteur))).map(secteur => (
+                  <option key={secteur} value={secteur}>{secteur}</option>
+                ))}
+              </select>
+
+              <select
+                value={filterContenuStatut}
+                onChange={(e) => setFilterContenuStatut(e.target.value)}
+                className="bg-black border border-zinc-800 rounded px-3 py-1.5 text-xs text-white focus:outline-none focus:border-zinc-700 hover:border-zinc-700 transition-all"
+              >
+                <option value="all">Tous les statuts</option>
+                <option value="Publié">Publié</option>
+                <option value="Brouillon">Brouillon</option>
+              </select>
             </div>
 
-            {/* Recent Activities Timeline */}
-            <RecentActivitiesTimeline
+            {/* KPI Cards */}
+            <TabKPI
+              metrics={[
+                {
+                  label: 'Contenus Créés',
+                  value: contenuMediaData.filter(c => (filterContenuMois === 'all' || c.Mois === filterContenuMois) && (filterContenuType === 'all' || c.Type === filterContenuType) && (filterContenuSecteur === 'all' || c.Secteur === filterContenuSecteur) && (filterContenuStatut === 'all' || c.Statut === filterContenuStatut)).length,
+                  trend: 'up',
+                  trendValue: '+22%'
+                },
+                {
+                  label: 'Contenus Publiés',
+                  value: contenuMediaData.filter(c => (filterContenuMois === 'all' || c.Mois === filterContenuMois) && c.Statut === 'Publié').length,
+                  trend: 'up',
+                  trendValue: '+18%'
+                },
+                {
+                  label: 'Vues Totales',
+                  value: contenuMediaData.filter(c => filterContenuMois === 'all' || c.Mois === filterContenuMois).reduce((sum, c) => sum + parseInt(c.Vues || 0), 0),
+                  trend: 'up',
+                  trendValue: '+35%'
+                },
+                {
+                  label: 'Secteurs Couverts',
+                  value: Array.from(new Set(contenuMediaData.filter(c => filterContenuMois === 'all' || c.Mois === filterContenuMois).map(c => c.Secteur))).length,
+                  trend: 'stable',
+                  trendValue: '0%'
+                }
+              ]}
+            />
+
+            {/* Ancien bloc filtres Contenu - SUPPRIMÉ */}
+
+            {/* Recent Activities Horizontal */}
+            <HorizontalActivityCard
               activities={contenuMediaData.filter(c =>
                 (filterContenuMois === 'all' || c.Mois === filterContenuMois) &&
                 (filterContenuType === 'all' || c.Type === filterContenuType) &&
                 (filterContenuSecteur === 'all' || c.Secteur === filterContenuSecteur) &&
                 (filterContenuStatut === 'all' || c.Statut === filterContenuStatut)
               )}
-              title="Contenu Média"
               type="contenu-media"
             />
 
@@ -1621,113 +1910,105 @@ export default function DashboardPage() {
             <div className="grid grid-cols-3 gap-4">
               {/* Répartition par Type */}
               <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
-                <h3 className="text-sm font-medium text-white mb-4">Répartition par Type</h3>
-                <AnimatedChart delay={200}>
-                <div className="w-full h-[200px] flex items-center justify-center">
-                  <Doughnut
-                    data={{
-                      labels: ['Video', 'Photo', 'Article'],
-                      datasets: [{
-                        data: [
-                          contenuMediaData.filter(c =>
-                            (filterContenuMois === 'all' || c.Mois === filterContenuMois) &&
-                            (filterContenuSecteur === 'all' || c.Secteur === filterContenuSecteur) &&
-                            (filterContenuStatut === 'all' || c.Statut === filterContenuStatut) &&
-                            c.Type === 'Video'
-                          ).length,
-                          contenuMediaData.filter(c =>
-                            (filterContenuMois === 'all' || c.Mois === filterContenuMois) &&
-                            (filterContenuSecteur === 'all' || c.Secteur === filterContenuSecteur) &&
-                            (filterContenuStatut === 'all' || c.Statut === filterContenuStatut) &&
-                            c.Type === 'Photo'
-                          ).length,
-                          contenuMediaData.filter(c =>
-                            (filterContenuMois === 'all' || c.Mois === filterContenuMois) &&
-                            (filterContenuSecteur === 'all' || c.Secteur === filterContenuSecteur) &&
-                            (filterContenuStatut === 'all' || c.Statut === filterContenuStatut) &&
-                            c.Type === 'Article'
-                          ).length,
-                        ],
-                        backgroundColor: ['#4285F4', '#8B5CF6', '#34A853'],
-                        borderWidth: 0,
-                      }]
-                    }}
-                    options={{
-                      ...chartOptions,
-                      plugins: {
-                        ...chartOptions.plugins,
-                        legend: { display: true, position: 'bottom', labels: { color: '#fff', font: { size: 10 } } }
-                      }
-                    }}
-                  />
+                <div className="flex items-center justify-between mb-4">
+                  <h3 className="text-sm font-medium text-white">Répartition par Type</h3>
+                  <ChartDownloadButton chartId="contenu-type-chart" filename="Contenu_Par_Type" />
                 </div>
+                <AnimatedChart delay={50}>
+                  <div id="contenu-type-chart" className="w-full h-[200px] flex items-center justify-center">
+                    <Doughnut
+                      data={{
+                        labels: ['Video', 'Photo', 'Article'],
+                        datasets: [{
+                          data: [
+                            contenuMediaData.filter(c =>
+                              (filterContenuMois === 'all' || c.Mois === filterContenuMois) &&
+                              (filterContenuSecteur === 'all' || c.Secteur === filterContenuSecteur) &&
+                              (filterContenuStatut === 'all' || c.Statut === filterContenuStatut) &&
+                              c.Type === 'Video'
+                            ).length,
+                            contenuMediaData.filter(c =>
+                              (filterContenuMois === 'all' || c.Mois === filterContenuMois) &&
+                              (filterContenuSecteur === 'all' || c.Secteur === filterContenuSecteur) &&
+                              (filterContenuStatut === 'all' || c.Statut === filterContenuStatut) &&
+                              c.Type === 'Photo'
+                            ).length,
+                            contenuMediaData.filter(c =>
+                              (filterContenuMois === 'all' || c.Mois === filterContenuMois) &&
+                              (filterContenuSecteur === 'all' || c.Secteur === filterContenuSecteur) &&
+                              (filterContenuStatut === 'all' || c.Statut === filterContenuStatut) &&
+                              c.Type === 'Article'
+                            ).length,
+                          ],
+                          backgroundColor: ['#4285F4', '#8B5CF6', '#34A853'],
+                          borderWidth: 0,
+                        }]
+                      }}
+                      options={{
+                        ...chartOptions,
+                        plugins: {
+                          ...chartOptions.plugins,
+                          legend: { display: true, position: 'bottom', labels: { color: '#fff', font: { size: 10 } } }
+                        }
+                      }}
+                    />
+                  </div>
                 </AnimatedChart>
               </div>
 
               {/* Répartition par Statut */}
               <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
-                <h3 className="text-sm font-medium text-white mb-4">Répartition par Statut</h3>
-                <AnimatedChart delay={300}>
-                <div className="w-full h-[200px] flex items-center justify-center">
-                  <Doughnut
-                    data={{
-                      labels: ['Publié', 'Brouillon'],
-                      datasets: [{
-                        data: [
-                          contenuMediaData.filter(c =>
-                            (filterContenuMois === 'all' || c.Mois === filterContenuMois) &&
-                            (filterContenuType === 'all' || c.Type === filterContenuType) &&
-                            (filterContenuSecteur === 'all' || c.Secteur === filterContenuSecteur) &&
-                            c.Statut === 'Publié'
-                          ).length,
-                          contenuMediaData.filter(c =>
-                            (filterContenuMois === 'all' || c.Mois === filterContenuMois) &&
-                            (filterContenuType === 'all' || c.Type === filterContenuType) &&
-                            (filterContenuSecteur === 'all' || c.Secteur === filterContenuSecteur) &&
-                            c.Statut === 'Brouillon'
-                          ).length,
-                        ],
-                        backgroundColor: ['#34A853', '#FBBC04'],
-                        borderWidth: 0,
-                      }]
-                    }}
-                    options={{
-                      ...chartOptions,
-                      plugins: {
-                        ...chartOptions.plugins,
-                        legend: { display: true, position: 'bottom', labels: { color: '#fff', font: { size: 10 } } }
-                      }
-                    }}
-                  />
+                <div className="flex items-center justify-between mb-4">
+                  <h3 className="text-sm font-medium text-white">Répartition par Statut</h3>
+                  <ChartDownloadButton chartId="contenu-statut-chart" filename="Contenu_Par_Statut" />
                 </div>
+                <AnimatedChart delay={75}>
+                  <div id="contenu-statut-chart" className="w-full h-[200px] flex items-center justify-center">
+                    <Doughnut
+                      data={{
+                        labels: ['Publié', 'Brouillon'],
+                        datasets: [{
+                          data: [
+                            contenuMediaData.filter(c =>
+                              (filterContenuMois === 'all' || c.Mois === filterContenuMois) &&
+                              (filterContenuType === 'all' || c.Type === filterContenuType) &&
+                              (filterContenuSecteur === 'all' || c.Secteur === filterContenuSecteur) &&
+                              c.Statut === 'Publié'
+                            ).length,
+                            contenuMediaData.filter(c =>
+                              (filterContenuMois === 'all' || c.Mois === filterContenuMois) &&
+                              (filterContenuType === 'all' || c.Type === filterContenuType) &&
+                              (filterContenuSecteur === 'all' || c.Secteur === filterContenuSecteur) &&
+                              c.Statut === 'Brouillon'
+                            ).length,
+                          ],
+                          backgroundColor: ['#34A853', '#FBBC04'],
+                          borderWidth: 0,
+                        }]
+                      }}
+                      options={{
+                        ...chartOptions,
+                        plugins: {
+                          ...chartOptions.plugins,
+                          legend: { display: true, position: 'bottom', labels: { color: '#fff', font: { size: 10 } } }
+                        }
+                      }}
+                    />
+                  </div>
                 </AnimatedChart>
               </div>
 
               {/* Contenus par Secteur */}
               <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
-                <h3 className="text-sm font-medium text-white mb-4">Contenus par Secteur</h3>
-                <AnimatedChart delay={400}>
-                <div className="w-full h-[200px]">
-                  <Bar
-                    data={{
-                      labels: (() => {
-                        const secteurs: { [key: string]: number } = {}
-                        contenuMediaData
-                          .filter(c =>
-                            (filterContenuMois === 'all' || c.Mois === filterContenuMois) &&
-                            (filterContenuType === 'all' || c.Type === filterContenuType) &&
-                            (filterContenuStatut === 'all' || c.Statut === filterContenuStatut)
-                          )
-                          .forEach(c => {
-                            secteurs[c.Secteur] = (secteurs[c.Secteur] || 0) + 1
-                          })
-                        return Object.entries(secteurs)
-                          .sort((a, b) => b[1] - a[1])
-                          .map(([secteur]) => secteur)
-                      })(),
-                      datasets: [{
-                        label: 'Contenus',
-                        data: (() => {
+                <div className="flex items-center justify-between mb-4">
+                  <h3 className="text-sm font-medium text-white">Contenus par Secteur</h3>
+                  <ChartDownloadButton chartId="contenu-secteur-chart" filename="Contenu_Par_Secteur" />
+                </div>
+                <AnimatedChart delay={100}>
+                  <div id="contenu-secteur-chart" className="w-full h-[200px]">
+                    <Bar
+                      data={{
+                        labels: (() => {
                           const secteurs: { [key: string]: number } = {}
                           contenuMediaData
                             .filter(c =>
@@ -1740,54 +2021,54 @@ export default function DashboardPage() {
                             })
                           return Object.entries(secteurs)
                             .sort((a, b) => b[1] - a[1])
-                            .map(([, count]) => count)
+                            .map(([secteur]) => secteur)
                         })(),
-                        backgroundColor: '#FBBC04',
-                        borderWidth: 0,
-                      }]
-                    }}
-                    options={{
-                      ...chartOptions,
-                      indexAxis: 'y' as const,
-                      plugins: {
-                        ...chartOptions.plugins,
-                        legend: { display: false }
-                      }
-                    }}
-                  />
-                </div>
+                        datasets: [{
+                          label: 'Contenus',
+                          data: (() => {
+                            const secteurs: { [key: string]: number } = {}
+                            contenuMediaData
+                              .filter(c =>
+                                (filterContenuMois === 'all' || c.Mois === filterContenuMois) &&
+                                (filterContenuType === 'all' || c.Type === filterContenuType) &&
+                                (filterContenuStatut === 'all' || c.Statut === filterContenuStatut)
+                              )
+                              .forEach(c => {
+                                secteurs[c.Secteur] = (secteurs[c.Secteur] || 0) + 1
+                              })
+                            return Object.entries(secteurs)
+                              .sort((a, b) => b[1] - a[1])
+                              .map(([, count]) => count)
+                          })(),
+                          backgroundColor: '#FBBC04',
+                          borderWidth: 0,
+                        }]
+                      }}
+                      options={{
+                        ...chartOptions,
+                        indexAxis: 'y' as const,
+                        plugins: {
+                          ...chartOptions.plugins,
+                          legend: { display: false }
+                        }
+                      }}
+                    />
+                  </div>
                 </AnimatedChart>
               </div>
             </div>
 
             {/* Évolution Temporelle - EN BAS */}
             <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
-              <h3 className="text-sm font-medium text-white mb-4">Évolution de la Production (6 mois)</h3>
+              <div className="flex items-center justify-between mb-4">
+                <h3 className="text-sm font-medium text-white">Évolution de la Production (6 mois)</h3>
+                <ChartDownloadButton chartId="contenu-evolution-chart" filename="Evolution_Production" />
+              </div>
               <AnimatedChart delay={500}>
-              <div className="w-full h-[250px]">
-                <Line
-                  data={{
-                    labels: (() => {
-                      const monthly: { [key: string]: number } = {}
-                      contenuMediaData
-                        .filter(c =>
-                          (filterContenuType === 'all' || c.Type === filterContenuType) &&
-                          (filterContenuSecteur === 'all' || c.Secteur === filterContenuSecteur) &&
-                          (filterContenuStatut === 'all' || c.Statut === filterContenuStatut)
-                        )
-                        .forEach((item: any) => {
-                          const month = item['Mois']
-                          if (month) monthly[month] = (monthly[month] || 0) + 1
-                        })
-                      return Object.keys(monthly).sort().slice(-6).map(m => {
-                        const [year, monthNum] = m.split('-')
-                        const monthNames = ['Jan', 'Fév', 'Mar', 'Avr', 'Mai', 'Jun', 'Jul', 'Aoû', 'Sep', 'Oct', 'Nov', 'Déc']
-                        return monthNames[parseInt(monthNum) - 1]
-                      })
-                    })(),
-                    datasets: [{
-                      label: 'Contenus Créés',
-                      data: (() => {
+                <div id="contenu-evolution-chart" className="w-full h-[250px]">
+                  <Line
+                    data={{
+                      labels: (() => {
                         const monthly: { [key: string]: number } = {}
                         contenuMediaData
                           .filter(c =>
@@ -1799,23 +2080,43 @@ export default function DashboardPage() {
                             const month = item['Mois']
                             if (month) monthly[month] = (monthly[month] || 0) + 1
                           })
-                        return Object.entries(monthly).sort().slice(-6).map(([, count]) => count)
+                        return Object.keys(monthly).sort().slice(-6).map(m => {
+                          const [year, monthNum] = m.split('-')
+                          const monthNames = ['Jan', 'Fév', 'Mar', 'Avr', 'Mai', 'Jun', 'Jul', 'Aoû', 'Sep', 'Oct', 'Nov', 'Déc']
+                          return monthNames[parseInt(monthNum) - 1]
+                        })
                       })(),
-                      borderColor: '#10b981',
-                      backgroundColor: 'rgba(16, 185, 129, 0.1)',
-                      fill: true,
-                      tension: 0.4,
-                      borderWidth: 2,
-                      pointBackgroundColor: '#0A0A0A',
-                      pointBorderColor: '#10b981',
-                      pointBorderWidth: 2,
-                      pointRadius: 4,
-                      pointHoverRadius: 6,
-                    }]
-                  }}
-                  options={chartOptions}
-                />
-              </div>
+                      datasets: [{
+                        label: 'Contenus Créés',
+                        data: (() => {
+                          const monthly: { [key: string]: number } = {}
+                          contenuMediaData
+                            .filter(c =>
+                              (filterContenuType === 'all' || c.Type === filterContenuType) &&
+                              (filterContenuSecteur === 'all' || c.Secteur === filterContenuSecteur) &&
+                              (filterContenuStatut === 'all' || c.Statut === filterContenuStatut)
+                            )
+                            .forEach((item: any) => {
+                              const month = item['Mois']
+                              if (month) monthly[month] = (monthly[month] || 0) + 1
+                            })
+                          return Object.entries(monthly).sort().slice(-6).map(([, count]) => count)
+                        })(),
+                        borderColor: '#10b981',
+                        backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                        fill: true,
+                        tension: 0.4,
+                        borderWidth: 2,
+                        pointBackgroundColor: '#0A0A0A',
+                        pointBorderColor: '#10b981',
+                        pointBorderWidth: 2,
+                        pointRadius: 4,
+                        pointHoverRadius: 6,
+                      }]
+                    }}
+                    options={chartOptions}
+                  />
+                </div>
               </AnimatedChart>
             </div>
 
@@ -1863,21 +2164,19 @@ export default function DashboardPage() {
                         <tr key={i} className="border-t border-border hover:bg-surfaceHighlight/30">
                           <td className="p-2">{item['Date']}</td>
                           <td className="p-2">
-                            <span className={`px-2 py-0.5 rounded text-[10px] ${
-                              item['Type'] === 'Video' ? 'bg-blue-500/20 text-blue-400' :
-                              item['Type'] === 'Photo' ? 'bg-purple-500/20 text-purple-400' :
-                              'bg-green-500/20 text-green-400'
-                            }`}>
+                            <span className={`px-2 py-0.5 rounded text-[10px] ${item['Type'] === 'Video' ? 'bg-blue-500/20 text-blue-400' :
+                                item['Type'] === 'Photo' ? 'bg-purple-500/20 text-purple-400' :
+                                  'bg-green-500/20 text-green-400'
+                              }`}>
                               {item['Type']}
                             </span>
                           </td>
                           <td className="p-2">{item['Titre']}</td>
                           <td className="p-2">{item['Secteur']}</td>
                           <td className="p-2">
-                            <span className={`px-2 py-0.5 rounded text-[10px] ${
-                              item['Statut'] === 'Publié' ? 'bg-emerald-500/20 text-emerald-400' :
-                              'bg-yellow-500/20 text-yellow-400'
-                            }`}>
+                            <span className={`px-2 py-0.5 rounded text-[10px] ${item['Statut'] === 'Publié' ? 'bg-emerald-500/20 text-emerald-400' :
+                                'bg-yellow-500/20 text-yellow-400'
+                              }`}>
                               {item['Statut']}
                             </span>
                           </td>
@@ -1894,129 +2193,133 @@ export default function DashboardPage() {
         {/* LIMITES TAB */}
         {activeTab === 'limites' && (
           <div className="space-y-4">
-            {/* Filtres */}
-            <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-6 shadow-lg hover:shadow-xl transition-all duration-300 hover:border-zinc-700">
-              <h3 className="text-sm font-semibold text-white mb-4 flex items-center gap-2">
-                <svg className="w-4 h-4 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
-                </svg>
-                Filtres
-              </h3>
-              <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
-                <select
-                  value={filterLimitesMois}
-                  onChange={(e) => setFilterLimitesMois(e.target.value)}
-                  className="bg-background border-2 border-border rounded-lg px-4 py-2.5 text-sm text-white font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 hover:border-zinc-600 transition-all cursor-pointer shadow-sm"
-                >
-                  <option value="all">Tous les mois</option>
-                  {Array.from(new Set(limitesData.map(b => b.Mois).filter(Boolean))).sort().map(month => (
-                    <option key={month} value={month}>{month}</option>
-                  ))}
-                </select>
+            {/* Filtres - AU DESSUS DES KPI */}
+            <div className="flex gap-2 items-center">
+              <select
+                value={filterLimitesMois}
+                onChange={(e) => setFilterLimitesMois(e.target.value)}
+                className="bg-black border border-zinc-800 rounded px-3 py-1.5 text-xs text-white focus:outline-none focus:border-zinc-700 hover:border-zinc-700 transition-all"
+              >
+                <option value="all">Tous les mois</option>
+                {Array.from(new Set(limitesData.map(b => b.Mois).filter(Boolean))).sort().map(month => (
+                  <option key={month} value={month}>{month}</option>
+                ))}
+              </select>
 
-                <select
-                  value={filterLimitesCategorie}
-                  onChange={(e) => setFilterLimitesCategorie(e.target.value)}
-                  className="bg-background border-2 border-border rounded-lg px-4 py-2.5 text-sm text-white font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 hover:border-zinc-600 transition-all cursor-pointer shadow-sm"
-                >
-                  <option value="all">Toutes les catégories</option>
-                  {Array.from(new Set(limitesData.map(b => b.Catégorie).filter(Boolean))).sort().map(cat => (
-                    <option key={cat} value={cat}>{cat}</option>
-                  ))}
-                </select>
+              <select
+                value={filterLimitesCategorie}
+                onChange={(e) => setFilterLimitesCategorie(e.target.value)}
+                className="bg-black border border-zinc-800 rounded px-3 py-1.5 text-xs text-white focus:outline-none focus:border-zinc-700 hover:border-zinc-700 transition-all"
+              >
+                <option value="all">Toutes les catégories</option>
+                {Array.from(new Set(limitesData.map(b => b.Catégorie).filter(Boolean))).sort().map(cat => (
+                  <option key={cat} value={cat}>{cat}</option>
+                ))}
+              </select>
 
-                <select
-                  value={filterLimitesSecteur}
-                  onChange={(e) => setFilterLimitesSecteur(e.target.value)}
-                  className="bg-background border-2 border-border rounded-lg px-4 py-2.5 text-sm text-white font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 hover:border-zinc-600 transition-all cursor-pointer shadow-sm"
-                >
-                  <option value="all">Tous les secteurs</option>
-                  {Array.from(new Set(limitesData.map(b => b.Secteur).filter(Boolean))).sort().map(secteur => (
-                    <option key={secteur} value={secteur}>{secteur}</option>
-                  ))}
-                </select>
-
-                <button
-                  onClick={() => {
-                    setFilterLimitesMois('all')
-                    setFilterLimitesCategorie('all')
-                    setFilterLimitesSecteur('all')
-                  }}
-                  className="bg-primary/10 hover:bg-primary/20 text-primary px-3 py-2 rounded text-sm font-medium transition-colors"
-                >
-                  Réinitialiser
-                </button>
-              </div>
+              <select
+                value={filterLimitesSecteur}
+                onChange={(e) => setFilterLimitesSecteur(e.target.value)}
+                className="bg-black border border-zinc-800 rounded px-3 py-1.5 text-xs text-white focus:outline-none focus:border-zinc-700 hover:border-zinc-700 transition-all"
+              >
+                <option value="all">Tous les secteurs</option>
+                {Array.from(new Set(limitesData.map(b => b.Secteur).filter(Boolean))).sort().map(secteur => (
+                  <option key={secteur} value={secteur}>{secteur}</option>
+                ))}
+              </select>
             </div>
+
+            {/* KPI Cards */}
+            <TabKPI
+              metrics={[
+                {
+                  label: 'Bornes GPS',
+                  value: limitesData.filter(b => (filterLimitesMois === 'all' || b.Mois === filterLimitesMois) && (filterLimitesCategorie === 'all' || b.Catégorie === filterLimitesCategorie) && (filterLimitesSecteur === 'all' || b.Secteur === filterLimitesSecteur)).length,
+                  trend: 'up',
+                  trendValue: '+5%'
+                },
+                {
+                  label: 'Bornes Primaires',
+                  value: limitesData.filter(b => (filterLimitesMois === 'all' || b.Mois === filterLimitesMois) && b.Catégorie === 'Borne Primaire').length,
+                  trend: 'stable',
+                  trendValue: '0%'
+                },
+                {
+                  label: 'Bornes Secondaires',
+                  value: limitesData.filter(b => (filterLimitesMois === 'all' || b.Mois === filterLimitesMois) && b.Catégorie === 'Borne Secondaire').length,
+                  trend: 'up',
+                  trendValue: '+8%'
+                },
+                {
+                  label: 'Secteurs Cartographiés',
+                  value: Array.from(new Set(limitesData.filter(b => filterLimitesMois === 'all' || b.Mois === filterLimitesMois).map(b => b.Secteur))).length,
+                  trend: 'stable',
+                  trendValue: '0%'
+                }
+              ]}
+            />
+
+            {/* Ancien bloc filtres Limites - SUPPRIMÉ */}
 
             {/* Graphiques KPI Style Google Forms - AU DESSUS DE LA CARTE */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               {/* Par Catégorie de Borne */}
               <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
-                <h3 className="text-sm font-medium text-white mb-4">Répartition par Catégorie</h3>
-                <AnimatedChart delay={600}>
-                <div className="h-[200px]">
-                  <Doughnut
-                    data={{
-                      labels: (() => {
-                        const filtered = limitesData.filter(b =>
-                          (filterLimitesMois === 'all' || b.Mois === filterLimitesMois) &&
-                          (filterLimitesCategorie === 'all' || b.Catégorie === filterLimitesCategorie) &&
-                          (filterLimitesSecteur === 'all' || b.Secteur === filterLimitesSecteur)
-                        )
-                        const categories = Array.from(new Set(filtered.map(b => b.Catégorie || 'Non spécifié')))
-                        return categories
-                      })(),
-                      datasets: [{
-                        data: (() => {
+                <div className="flex items-center justify-between mb-4">
+                  <h3 className="text-sm font-medium text-white">Répartition par Catégorie</h3>
+                  <ChartDownloadButton chartId="limites-categorie-chart" filename="Limites_Par_Categorie" />
+                </div>
+                <AnimatedChart delay={150}>
+                  <div id="limites-categorie-chart" className="h-[200px]">
+                    <Doughnut
+                      data={{
+                        labels: (() => {
                           const filtered = limitesData.filter(b =>
                             (filterLimitesMois === 'all' || b.Mois === filterLimitesMois) &&
                             (filterLimitesCategorie === 'all' || b.Catégorie === filterLimitesCategorie) &&
                             (filterLimitesSecteur === 'all' || b.Secteur === filterLimitesSecteur)
                           )
                           const categories = Array.from(new Set(filtered.map(b => b.Catégorie || 'Non spécifié')))
-                          return categories.map(cat => filtered.filter(b => b.Catégorie === cat).length)
+                          return categories
                         })(),
-                        backgroundColor: ['#4285F4', '#34A853', '#FBBC04', '#EA4335', '#8B5CF6'],
-                        borderWidth: 0,
-                      }]
-                    }}
-                    options={{
-                      responsive: true,
-                      maintainAspectRatio: false,
-                      plugins: {
-                        legend: { display: true, position: 'bottom', labels: { color: '#a1a1aa', font: { size: 10 } } },
-                        tooltip: { backgroundColor: '#0A0A0A', titleColor: '#ffffff', bodyColor: '#a1a1aa' }
-                      }
-                    }}
-                  />
-                </div>
+                        datasets: [{
+                          data: (() => {
+                            const filtered = limitesData.filter(b =>
+                              (filterLimitesMois === 'all' || b.Mois === filterLimitesMois) &&
+                              (filterLimitesCategorie === 'all' || b.Catégorie === filterLimitesCategorie) &&
+                              (filterLimitesSecteur === 'all' || b.Secteur === filterLimitesSecteur)
+                            )
+                            const categories = Array.from(new Set(filtered.map(b => b.Catégorie || 'Non spécifié')))
+                            return categories.map(cat => filtered.filter(b => b.Catégorie === cat).length)
+                          })(),
+                          backgroundColor: ['#4285F4', '#34A853', '#FBBC04', '#EA4335', '#8B5CF6'],
+                          borderWidth: 0,
+                        }]
+                      }}
+                      options={{
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                          legend: { display: true, position: 'bottom', labels: { color: '#a1a1aa', font: { size: 10 } } },
+                          tooltip: { backgroundColor: '#0A0A0A', titleColor: '#ffffff', bodyColor: '#a1a1aa' }
+                        }
+                      }}
+                    />
+                  </div>
                 </AnimatedChart>
               </div>
 
               {/* Par Secteur */}
               <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
-                <h3 className="text-sm font-medium text-white mb-4">Bornes par Secteur</h3>
-                <AnimatedChart delay={700}>
-                <div className="h-[200px]">
-                  <Bar
-                    data={{
-                      labels: (() => {
-                        const filtered = limitesData.filter(b =>
-                          (filterLimitesMois === 'all' || b.Mois === filterLimitesMois) &&
-                          (filterLimitesCategorie === 'all' || b.Catégorie === filterLimitesCategorie) &&
-                          (filterLimitesSecteur === 'all' || b.Secteur === filterLimitesSecteur)
-                        )
-                        const secteurs: { [key: string]: number } = {}
-                        filtered.forEach(b => {
-                          const secteur = b.Secteur || 'Non spécifié'
-                          secteurs[secteur] = (secteurs[secteur] || 0) + 1
-                        })
-                        return Object.keys(secteurs).sort((a, b) => secteurs[b] - secteurs[a])
-                      })(),
-                      datasets: [{
-                        label: 'Bornes',
-                        data: (() => {
+                <div className="flex items-center justify-between mb-4">
+                  <h3 className="text-sm font-medium text-white">Bornes par Secteur</h3>
+                  <ChartDownloadButton chartId="limites-secteur-chart" filename="Limites_Par_Secteur" />
+                </div>
+                <AnimatedChart delay={175}>
+                  <div id="limites-secteur-chart" className="h-[200px]">
+                    <Bar
+                      data={{
+                        labels: (() => {
                           const filtered = limitesData.filter(b =>
                             (filterLimitesMois === 'all' || b.Mois === filterLimitesMois) &&
                             (filterLimitesCategorie === 'all' || b.Catégorie === filterLimitesCategorie) &&
@@ -2027,52 +2330,55 @@ export default function DashboardPage() {
                             const secteur = b.Secteur || 'Non spécifié'
                             secteurs[secteur] = (secteurs[secteur] || 0) + 1
                           })
-                          return Object.keys(secteurs).sort((a, b) => secteurs[b] - secteurs[a]).map(s => secteurs[s])
+                          return Object.keys(secteurs).sort((a, b) => secteurs[b] - secteurs[a])
                         })(),
-                        backgroundColor: ['#4285F4', '#34A853', '#FBBC04', '#EA4335', '#8B5CF6'],
-                        borderWidth: 0,
-                      }]
-                    }}
-                    options={{
-                      responsive: true,
-                      maintainAspectRatio: false,
-                      plugins: {
-                        legend: { display: false },
-                        tooltip: { backgroundColor: '#0A0A0A', titleColor: '#ffffff', bodyColor: '#a1a1aa' }
-                      },
-                      scales: {
-                        x: { grid: { color: 'rgba(255, 255, 255, 0.03)' }, ticks: { color: '#71717a', font: { size: 10 } } },
-                        y: { grid: { color: 'rgba(255, 255, 255, 0.03)' }, ticks: { color: '#71717a', font: { size: 10 } } }
-                      }
-                    }}
-                  />
-                </div>
+                        datasets: [{
+                          label: 'Bornes',
+                          data: (() => {
+                            const filtered = limitesData.filter(b =>
+                              (filterLimitesMois === 'all' || b.Mois === filterLimitesMois) &&
+                              (filterLimitesCategorie === 'all' || b.Catégorie === filterLimitesCategorie) &&
+                              (filterLimitesSecteur === 'all' || b.Secteur === filterLimitesSecteur)
+                            )
+                            const secteurs: { [key: string]: number } = {}
+                            filtered.forEach(b => {
+                              const secteur = b.Secteur || 'Non spécifié'
+                              secteurs[secteur] = (secteurs[secteur] || 0) + 1
+                            })
+                            return Object.keys(secteurs).sort((a, b) => secteurs[b] - secteurs[a]).map(s => secteurs[s])
+                          })(),
+                          backgroundColor: ['#4285F4', '#34A853', '#FBBC04', '#EA4335', '#8B5CF6'],
+                          borderWidth: 0,
+                        }]
+                      }}
+                      options={{
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                          legend: { display: false },
+                          tooltip: { backgroundColor: '#0A0A0A', titleColor: '#ffffff', bodyColor: '#a1a1aa' }
+                        },
+                        scales: {
+                          x: { grid: { color: 'rgba(255, 255, 255, 0.03)' }, ticks: { color: '#71717a', font: { size: 10 } } },
+                          y: { grid: { color: 'rgba(255, 255, 255, 0.03)' }, ticks: { color: '#71717a', font: { size: 10 } } }
+                        }
+                      }}
+                    />
+                  </div>
                 </AnimatedChart>
               </div>
 
               {/* Par Site */}
               <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
-                <h3 className="text-sm font-medium text-white mb-4">Bornes par Site</h3>
-                <AnimatedChart delay={800}>
-                <div className="h-[200px]">
-                  <Bar
-                    data={{
-                      labels: (() => {
-                        const filtered = limitesData.filter(b =>
-                          (filterLimitesMois === 'all' || b.Mois === filterLimitesMois) &&
-                          (filterLimitesCategorie === 'all' || b.Catégorie === filterLimitesCategorie) &&
-                          (filterLimitesSecteur === 'all' || b.Secteur === filterLimitesSecteur)
-                        )
-                        const sites: { [key: string]: number } = {}
-                        filtered.forEach(b => {
-                          const site = b.Site || 'Non spécifié'
-                          sites[site] = (sites[site] || 0) + 1
-                        })
-                        return Object.keys(sites).sort((a, b) => sites[b] - sites[a])
-                      })(),
-                      datasets: [{
-                        label: 'Bornes',
-                        data: (() => {
+                <div className="flex items-center justify-between mb-4">
+                  <h3 className="text-sm font-medium text-white">Bornes par Site</h3>
+                  <ChartDownloadButton chartId="limites-site-chart" filename="Limites_Par_Site" />
+                </div>
+                <AnimatedChart delay={200}>
+                  <div id="limites-site-chart" className="h-[200px]">
+                    <Bar
+                      data={{
+                        labels: (() => {
                           const filtered = limitesData.filter(b =>
                             (filterLimitesMois === 'all' || b.Mois === filterLimitesMois) &&
                             (filterLimitesCategorie === 'all' || b.Catégorie === filterLimitesCategorie) &&
@@ -2083,14 +2389,99 @@ export default function DashboardPage() {
                             const site = b.Site || 'Non spécifié'
                             sites[site] = (sites[site] || 0) + 1
                           })
-                          return Object.keys(sites).sort((a, b) => sites[b] - sites[a]).map(s => sites[s])
+                          return Object.keys(sites).sort((a, b) => sites[b] - sites[a])
                         })(),
-                        backgroundColor: ['#4285F4', '#34A853', '#FBBC04', '#EA4335', '#8B5CF6'],
-                        borderWidth: 0,
+                        datasets: [{
+                          label: 'Bornes',
+                          data: (() => {
+                            const filtered = limitesData.filter(b =>
+                              (filterLimitesMois === 'all' || b.Mois === filterLimitesMois) &&
+                              (filterLimitesCategorie === 'all' || b.Catégorie === filterLimitesCategorie) &&
+                              (filterLimitesSecteur === 'all' || b.Secteur === filterLimitesSecteur)
+                            )
+                            const sites: { [key: string]: number } = {}
+                            filtered.forEach(b => {
+                              const site = b.Site || 'Non spécifié'
+                              sites[site] = (sites[site] || 0) + 1
+                            })
+                            return Object.keys(sites).sort((a, b) => sites[b] - sites[a]).map(s => sites[s])
+                          })(),
+                          backgroundColor: ['#4285F4', '#34A853', '#FBBC04', '#EA4335', '#8B5CF6'],
+                          borderWidth: 0,
+                        }]
+                      }}
+                      options={{
+                        indexAxis: 'y',
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                          legend: { display: false },
+                          tooltip: { backgroundColor: '#0A0A0A', titleColor: '#ffffff', bodyColor: '#a1a1aa' }
+                        },
+                        scales: {
+                          x: { grid: { color: 'rgba(255, 255, 255, 0.03)' }, ticks: { color: '#71717a', font: { size: 10 } } },
+                          y: { grid: { color: 'rgba(255, 255, 255, 0.03)' }, ticks: { color: '#71717a', font: { size: 10 } } }
+                        }
+                      }}
+                    />
+                  </div>
+                </AnimatedChart>
+              </div>
+            </div>
+
+            {/* Graphique Mensuel - Bornes par Mois */}
+            <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
+              <div className="flex items-center justify-between mb-4">
+                <h3 className="text-sm font-medium text-white">Bornes Posées par Mois</h3>
+                <ChartDownloadButton chartId="limites-mensuel-chart" filename="Bornes_Par_Mois" />
+              </div>
+              <AnimatedChart delay={100}>
+                <div id="limites-mensuel-chart" className="w-full h-[250px]">
+                  <Line
+                    data={{
+                      labels: (() => {
+                        const monthly: { [key: string]: number } = {}
+                        limitesData
+                          .filter(b =>
+                            (filterLimitesCategorie === 'all' || b.Catégorie === filterLimitesCategorie) &&
+                            (filterLimitesSecteur === 'all' || b.Secteur === filterLimitesSecteur)
+                          )
+                          .forEach(b => {
+                            monthly[b.Mois] = (monthly[b.Mois] || 0) + 1
+                          })
+                        const monthNames = ['Jan', 'Fév', 'Mar', 'Avr', 'Mai', 'Jun', 'Jul', 'Aoû', 'Sep', 'Oct', 'Nov', 'Déc']
+                        return Object.keys(monthly).sort().map(m => {
+                          const [year, month] = m.split('-')
+                          return `${monthNames[parseInt(month) - 1]} ${year}`
+                        })
+                      })(),
+                      datasets: [{
+                        label: 'Bornes',
+                        data: (() => {
+                          const monthly: { [key: string]: number } = {}
+                          limitesData
+                            .filter(b =>
+                              (filterLimitesCategorie === 'all' || b.Catégorie === filterLimitesCategorie) &&
+                              (filterLimitesSecteur === 'all' || b.Secteur === filterLimitesSecteur)
+                            )
+                            .forEach(b => {
+                              monthly[b.Mois] = (monthly[b.Mois] || 0) + 1
+                            })
+                          return Object.keys(monthly).sort().map(m => monthly[m])
+                        })(),
+                        borderColor: '#EA4335',
+                        backgroundColor: 'rgba(234, 67, 53, 0.1)',
+                        fill: true,
+                        tension: 0.4,
+                        borderWidth: 2,
+                        pointBackgroundColor: '#0A0A0A',
+                        pointBorderColor: '#EA4335',
+                        pointBorderWidth: 2,
+                        pointRadius: 4,
+                        pointHoverRadius: 6,
                       }]
                     }}
                     options={{
-                      indexAxis: 'y',
                       responsive: true,
                       maintainAspectRatio: false,
                       plugins: {
@@ -2099,25 +2490,174 @@ export default function DashboardPage() {
                       },
                       scales: {
                         x: { grid: { color: 'rgba(255, 255, 255, 0.03)' }, ticks: { color: '#71717a', font: { size: 10 } } },
-                        y: { grid: { color: 'rgba(255, 255, 255, 0.03)' }, ticks: { color: '#71717a', font: { size: 10 } } }
+                        y: { grid: { color: 'rgba(255, 255, 255, 0.03)' }, ticks: { color: '#71717a', font: { size: 10 } }, beginAtZero: true }
                       }
                     }}
                   />
                 </div>
-                </AnimatedChart>
-              </div>
+              </AnimatedChart>
             </div>
 
-            {/* Carte - EN BAS */}
+            {/* Carte Interactive Avancée */}
             <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
-              <h3 className="text-sm font-medium text-white mb-4">Limites du Parc National des Virunga</h3>
-              <div className="h-[600px] rounded-lg overflow-hidden">
-                <MapLimites data={limitesData.filter(b =>
-                  (filterLimitesMois === 'all' || b.Mois === filterLimitesMois) &&
-                  (filterLimitesCategorie === 'all' || b.Catégorie === filterLimitesCategorie) &&
-                  (filterLimitesSecteur === 'all' || b.Secteur === filterLimitesSecteur)
-                )} />
+              <h3 className="text-sm font-medium text-white mb-4">Limites du Parc National des Virunga - Carte Interactive</h3>
+              <AdvancedMap
+                points={limitesData
+                  .filter(b =>
+                    (filterLimitesMois === 'all' || b.Mois === filterLimitesMois) &&
+                    (filterLimitesCategorie === 'all' || b.Catégorie === filterLimitesCategorie) &&
+                    (filterLimitesSecteur === 'all' || b.Secteur === filterLimitesSecteur)
+                  )
+                  .map(b => ({
+                    id: `borne-${b.Wpt_Id}`,
+                    lat: parseFloat(b.Latitude),
+                    lng: parseFloat(b.Longitude),
+                    type: 'limit' as const,
+                    title: `Borne ${b.Wpt_Id} - ${b.Site}`,
+                    description: `${b.Catégorie} - Secteur ${b.Secteur}`,
+                    date: b.Date,
+                    status: 'Actif',
+                    sector: b.Secteur,
+                    metadata: {
+                      categorie: b.Catégorie,
+                      site: b.Site,
+                      wptId: b.Wpt_Id
+                    }
+                  }))}
+                center={[-1.4, 29.6]} // Centre du Parc National des Virunga
+                zoom={12}
+                height="600px"
+                enableClustering={true}
+                enableLayers={true}
+                enableExport={true}
+                enableGeolocation={true}
+              />
+            </div>
+
+            {/* Table de données - Interactif */}
+            <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
+              <div className="flex items-center justify-between mb-4">
+                <div>
+                  <h3 className="text-sm font-medium text-white">Bornes GPS - Tableau Interactif</h3>
+                  <div className="text-zinc-400 text-sm mt-1">
+                    {limitesData
+                      .filter(b =>
+                        (filterLimitesMois === 'all' || b.Mois === filterLimitesMois) &&
+                        (filterLimitesCategorie === 'all' || b.Catégorie === filterLimitesCategorie) &&
+                        (filterLimitesSecteur === 'all' || b.Secteur === filterLimitesSecteur)
+                      )
+                      .length} bornes affichées
+                  </div>
+                </div>
               </div>
+              <AdvancedTable
+                data={limitesData
+                  .filter(b =>
+                    (filterLimitesMois === 'all' || b.Mois === filterLimitesMois) &&
+                    (filterLimitesCategorie === 'all' || b.Catégorie === filterLimitesCategorie) &&
+                    (filterLimitesSecteur === 'all' || b.Secteur === filterLimitesSecteur)
+                  )
+                  .map(b => ({
+                    id: `borne-${b.Wpt_Id}`,
+                    wptId: b.Wpt_Id,
+                    site: b.Site,
+                    secteur: b.Secteur,
+                    categorie: b.Catégorie,
+                    latitude: parseFloat(b.Latitude),
+                    longitude: parseFloat(b.Longitude),
+                    date: b.Date,
+                    precision: b.Précision || '',
+                    altitude: b.Altitude || ''
+                  }))}
+                columns={[
+                  {
+                    id: 'wptId',
+                    header: 'ID Borne',
+                    type: 'text',
+                    sortable: true,
+                    filterable: true,
+                    width: 100
+                  },
+                  {
+                    id: 'site',
+                    header: 'Site',
+                    type: 'text',
+                    sortable: true,
+                    filterable: true,
+                    width: 140
+                  },
+                  {
+                    id: 'secteur',
+                    header: 'Secteur',
+                    type: 'select',
+                    sortable: true,
+                    filterable: true,
+                    width: 100
+                  },
+                  {
+                    id: 'categorie',
+                    header: 'Catégorie',
+                    type: 'select',
+                    sortable: true,
+                    filterable: true,
+                    width: 120,
+                    cell: (value) => (
+                      <span className={`px-2 py-1 rounded text-xs ${
+                        value === 'Borne Primaire' ? 'bg-blue-900/20 text-blue-300' :
+                        'bg-green-900/20 text-green-300'
+                      }`}>
+                        {value}
+                      </span>
+                    )
+                  },
+                  {
+                    id: 'latitude',
+                    header: 'Latitude',
+                    type: 'number',
+                    sortable: true,
+                    filterable: true,
+                    width: 120,
+                    cell: (value) => value.toFixed(6)
+                  },
+                  {
+                    id: 'longitude',
+                    header: 'Longitude',
+                    type: 'number',
+                    sortable: true,
+                    filterable: true,
+                    width: 120,
+                    cell: (value) => value.toFixed(6)
+                  },
+                  {
+                    id: 'altitude',
+                    header: 'Altitude',
+                    type: 'text',
+                    sortable: true,
+                    filterable: true,
+                    width: 100
+                  },
+                  {
+                    id: 'precision',
+                    header: 'Précision',
+                    type: 'text',
+                    sortable: true,
+                    filterable: true,
+                    width: 100
+                  },
+                  {
+                    id: 'date',
+                    header: 'Date',
+                    type: 'text',
+                    sortable: true,
+                    filterable: true,
+                    width: 110
+                  }
+                ]}
+                searchable={true}
+                exportable={true}
+                pagination={true}
+                pageSize={15}
+              />
             </div>
           </div>
         )}
@@ -2125,69 +2665,90 @@ export default function DashboardPage() {
         {/* VISITES TAB */}
         {activeTab === 'visites' && (
           <div className="space-y-4">
-            {/* Filtres */}
-            <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-6 shadow-lg hover:shadow-xl transition-all duration-300 hover:border-zinc-700">
-              <h3 className="text-sm font-semibold text-white mb-4 flex items-center gap-2">
-                <svg className="w-4 h-4 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
-                </svg>
-                Filtres
-              </h3>
-              <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
-                <select
-                  value={filterMois}
-                  onChange={(e) => setFilterMois(e.target.value)}
-                  className="bg-background border-2 border-border rounded-lg px-4 py-2.5 text-sm text-white font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 hover:border-zinc-600 transition-all cursor-pointer shadow-sm"
-                >
-                  <option value="all">Tous les mois</option>
-                  {Array.from(new Set(visitesData.map(v => v.Mois))).sort().reverse().map(mois => (
-                    <option key={mois} value={mois}>{mois}</option>
-                  ))}
-                </select>
+            {/* Filtres - AU DESSUS DES KPI */}
+            <div className="flex gap-2 items-center">
+              <select
+                value={filterMois}
+                onChange={(e) => setFilterMois(e.target.value)}
+                className="bg-black border border-zinc-800 rounded px-3 py-1.5 text-xs text-white focus:outline-none focus:border-zinc-700 hover:border-zinc-700 transition-all"
+              >
+                <option value="all">Tous les mois</option>
+                {Array.from(new Set(visitesData.map(v => v.Mois))).sort().reverse().map(mois => (
+                  <option key={mois} value={mois}>{mois}</option>
+                ))}
+              </select>
 
-                <select
-                  value={filterVisiteType}
-                  onChange={(e) => setFilterVisiteType(e.target.value)}
-                  className="bg-background border-2 border-border rounded-lg px-4 py-2.5 text-sm text-white font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 hover:border-zinc-600 transition-all cursor-pointer shadow-sm"
-                >
-                  <option value="all">Tous les types</option>
-                  <option value="Touristes">Touristes</option>
-                  <option value="Stagiaires">Stagiaires</option>
-                </select>
+              <select
+                value={filterVisiteType}
+                onChange={(e) => setFilterVisiteType(e.target.value)}
+                className="bg-black border border-zinc-800 rounded px-3 py-1.5 text-xs text-white focus:outline-none focus:border-zinc-700 hover:border-zinc-700 transition-all"
+              >
+                <option value="all">Tous les types</option>
+                <option value="Touristes">Touristes</option>
+                <option value="Stagiaires">Stagiaires</option>
+              </select>
 
-                <select
-                  onChange={(e) => {
-                    // Filtre groupe si nécessaire
-                  }}
-                  className="bg-background border-2 border-border rounded-lg px-4 py-2.5 text-sm text-white font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 hover:border-zinc-600 transition-all cursor-pointer shadow-sm"
-                >
-                  <option value="all">Tous les groupes</option>
-                  {Array.from(new Set(visitesData.map(v => v.Groupe))).sort().map(groupe => (
-                    <option key={groupe} value={groupe}>{groupe}</option>
-                  ))}
-                </select>
+              <select
+                onChange={(e) => { }}
+                className="bg-black border border-zinc-800 rounded px-3 py-1.5 text-xs text-white focus:outline-none focus:border-zinc-700 hover:border-zinc-700 transition-all"
+              >
+                <option value="all">Tous les groupes</option>
+                {Array.from(new Set(visitesData.map(v => v.Groupe))).sort().map(groupe => (
+                  <option key={groupe} value={groupe}>{groupe}</option>
+                ))}
+              </select>
 
-                <select
-                  value={filterVisiteOrganisation}
-                  onChange={(e) => setFilterVisiteOrganisation(e.target.value)}
-                  className="bg-background border-2 border-border rounded-lg px-4 py-2.5 text-sm text-white font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 hover:border-zinc-600 transition-all cursor-pointer shadow-sm"
-                >
-                  <option value="all">Toutes les organisations</option>
-                  {Array.from(new Set(visitesData.map(v => v.Organisation || 'Non spécifié'))).sort().map(org => (
-                    <option key={org} value={org}>{org}</option>
-                  ))}
-                </select>
-              </div>
+              <select
+                value={filterVisiteOrganisation}
+                onChange={(e) => setFilterVisiteOrganisation(e.target.value)}
+                className="bg-black border border-zinc-800 rounded px-3 py-1.5 text-xs text-white focus:outline-none focus:border-zinc-700 hover:border-zinc-700 transition-all"
+              >
+                <option value="all">Toutes les organisations</option>
+                {Array.from(new Set(visitesData.map(v => v.Organisation || 'Non spécifié'))).sort().map(org => (
+                  <option key={org} value={org}>{org}</option>
+                ))}
+              </select>
             </div>
 
-            {/* Recent Activities Timeline */}
-            <RecentActivitiesTimeline
+            {/* KPI Cards */}
+            <TabKPI
+              metrics={[
+                {
+                  label: 'Total Visiteurs',
+                  value: visitesData.filter(v => (filterMois === 'all' || v.Mois === filterMois) && (filterVisiteType === 'all' || v.Type === filterVisiteType) && (filterVisiteOrganisation === 'all' || (v.Organisation || 'Non spécifié') === filterVisiteOrganisation)).reduce((sum, v) => sum + parseInt(v['Nombre'] || 0), 0),
+                  trend: 'up',
+                  trendValue: '+15%'
+                },
+                {
+                  label: 'Touristes',
+                  value: visitesData.filter(v => (filterMois === 'all' || v.Mois === filterMois) && v.Type === 'Touristes').reduce((sum, v) => sum + parseInt(v['Nombre'] || 0), 0),
+                  trend: 'up',
+                  trendValue: '+20%'
+                },
+                {
+                  label: 'Stagiaires',
+                  value: visitesData.filter(v => (filterMois === 'all' || v.Mois === filterMois) && v.Type === 'Stagiaires').reduce((sum, v) => sum + parseInt(v['Nombre'] || 0), 0),
+                  trend: 'up',
+                  trendValue: '+8%'
+                },
+                {
+                  label: 'Groupes Reçus',
+                  value: visitesData.filter(v => (filterMois === 'all' || v.Mois === filterMois) && (filterVisiteType === 'all' || v.Type === filterVisiteType)).length,
+                  trend: 'up',
+                  trendValue: '+12%'
+                }
+              ]}
+            />
+
+            {/* Ancien bloc filtres Visites - SUPPRIMÉ */}
+
+            {/* Recent Activities Horizontal */}
+            <HorizontalActivityCard
               activities={visitesData.filter(v =>
                 (filterMois === 'all' || v.Mois === filterMois) &&
                 (filterVisiteType === 'all' || v["Type de visite"] === filterVisiteType) &&
                 (filterVisiteOrganisation === 'all' || v.Organisation === filterVisiteOrganisation)
               )}
-              title="Visites"
               type="visites"
             />
 
@@ -2195,121 +2756,116 @@ export default function DashboardPage() {
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               {/* Par Type */}
               <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
-                <h3 className="text-sm font-medium text-white mb-4">Répartition par Type</h3>
-                <AnimatedChart delay={900}>
-                <div className="h-[200px]">
-                  <Doughnut
-                    data={{
-                      labels: ['Touristes', 'Stagiaires'],
-                      datasets: [{
-                        data: [
-                          visitesData
-                            .filter(v => filterMois === 'all' || v.Mois === filterMois)
-                            .filter(v => filterVisiteOrganisation === 'all' || (v.Organisation || 'Non spécifié') === filterVisiteOrganisation)
-                            .filter(v => v['Type'] === 'Touristes')
-                            .reduce((sum, v) => sum + parseInt(v['Nombre'] || 0), 0),
-                          visitesData
-                            .filter(v => filterMois === 'all' || v.Mois === filterMois)
-                            .filter(v => filterVisiteOrganisation === 'all' || (v.Organisation || 'Non spécifié') === filterVisiteOrganisation)
-                            .filter(v => v['Type'] === 'Stagiaires')
-                            .reduce((sum, v) => sum + parseInt(v['Nombre'] || 0), 0)
-                        ],
-                        backgroundColor: ['#4285F4', '#FBBC04'],
-                        borderWidth: 0,
-                      }]
-                    }}
-                    options={{
-                      responsive: true,
-                      maintainAspectRatio: false,
-                      plugins: {
-                        legend: { display: true, position: 'bottom', labels: { color: '#a1a1aa', font: { size: 10 } } },
-                        tooltip: { backgroundColor: '#0A0A0A', titleColor: '#ffffff', bodyColor: '#a1a1aa' }
-                      }
-                    }}
-                  />
+                <div className="flex items-center justify-between mb-4">
+                  <h3 className="text-sm font-medium text-white">Répartition par Type</h3>
+                  <ChartDownloadButton chartId="visites-type-chart" filename="Visites_Par_Type" />
                 </div>
+                <AnimatedChart delay={225}>
+                  <div id="visites-type-chart" className="h-[200px]">
+                    <Doughnut
+                      data={{
+                        labels: ['Touristes', 'Stagiaires'],
+                        datasets: [{
+                          data: [
+                            visitesData
+                              .filter(v => filterMois === 'all' || v.Mois === filterMois)
+                              .filter(v => filterVisiteOrganisation === 'all' || (v.Organisation || 'Non spécifié') === filterVisiteOrganisation)
+                              .filter(v => v['Type'] === 'Touristes')
+                              .reduce((sum, v) => sum + parseInt(v['Nombre'] || 0), 0),
+                            visitesData
+                              .filter(v => filterMois === 'all' || v.Mois === filterMois)
+                              .filter(v => filterVisiteOrganisation === 'all' || (v.Organisation || 'Non spécifié') === filterVisiteOrganisation)
+                              .filter(v => v['Type'] === 'Stagiaires')
+                              .reduce((sum, v) => sum + parseInt(v['Nombre'] || 0), 0)
+                          ],
+                          backgroundColor: ['#4285F4', '#FBBC04'],
+                          borderWidth: 0,
+                        }]
+                      }}
+                      options={{
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                          legend: { display: true, position: 'bottom', labels: { color: '#a1a1aa', font: { size: 10 } } },
+                          tooltip: { backgroundColor: '#0A0A0A', titleColor: '#ffffff', bodyColor: '#a1a1aa' }
+                        }
+                      }}
+                    />
+                  </div>
                 </AnimatedChart>
               </div>
 
               {/* Par Groupe */}
               <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
-                <h3 className="text-sm font-medium text-white mb-4">Répartition par Groupe</h3>
-                <AnimatedChart delay={1000}>
-                <div className="h-[200px]">
-                  <Bar
-                    data={{
-                      labels: ['International', 'National', 'Universitaires', 'Chercheurs'],
-                      datasets: [{
-                        label: 'Visiteurs',
-                        data: [
-                          visitesData
-                            .filter(v => filterMois === 'all' || v.Mois === filterMois)
-                            .filter(v => filterVisiteType === 'all' || v.Type === filterVisiteType)
-                            .filter(v => filterVisiteOrganisation === 'all' || (v.Organisation || 'Non spécifié') === filterVisiteOrganisation)
-                            .filter(v => v['Groupe'] === 'International')
-                            .reduce((sum, v) => sum + parseInt(v['Nombre'] || 0), 0),
-                          visitesData
-                            .filter(v => filterMois === 'all' || v.Mois === filterMois)
-                            .filter(v => filterVisiteType === 'all' || v.Type === filterVisiteType)
-                            .filter(v => filterVisiteOrganisation === 'all' || (v.Organisation || 'Non spécifié') === filterVisiteOrganisation)
-                            .filter(v => v['Groupe'] === 'National')
-                            .reduce((sum, v) => sum + parseInt(v['Nombre'] || 0), 0),
-                          visitesData
-                            .filter(v => filterMois === 'all' || v.Mois === filterMois)
-                            .filter(v => filterVisiteType === 'all' || v.Type === filterVisiteType)
-                            .filter(v => filterVisiteOrganisation === 'all' || (v.Organisation || 'Non spécifié') === filterVisiteOrganisation)
-                            .filter(v => v['Groupe'] === 'Universitaires')
-                            .reduce((sum, v) => sum + parseInt(v['Nombre'] || 0), 0),
-                          visitesData
-                            .filter(v => filterMois === 'all' || v.Mois === filterMois)
-                            .filter(v => filterVisiteType === 'all' || v.Type === filterVisiteType)
-                            .filter(v => filterVisiteOrganisation === 'all' || (v.Organisation || 'Non spécifié') === filterVisiteOrganisation)
-                            .filter(v => v['Groupe'] === 'Chercheurs')
-                            .reduce((sum, v) => sum + parseInt(v['Nombre'] || 0), 0)
-                        ],
-                        backgroundColor: ['#4285F4', '#34A853', '#FBBC04', '#EA4335'],
-                        borderWidth: 0,
-                      }]
-                    }}
-                    options={{
-                      responsive: true,
-                      maintainAspectRatio: false,
-                      plugins: {
-                        legend: { display: false },
-                        tooltip: { backgroundColor: '#0A0A0A', titleColor: '#ffffff', bodyColor: '#a1a1aa' }
-                      },
-                      scales: {
-                        x: { grid: { color: 'rgba(255, 255, 255, 0.03)' }, ticks: { color: '#71717a', font: { size: 10 } } },
-                        y: { grid: { color: 'rgba(255, 255, 255, 0.03)' }, ticks: { color: '#71717a', font: { size: 10 } } }
-                      }
-                    }}
-                  />
+                <div className="flex items-center justify-between mb-4">
+                  <h3 className="text-sm font-medium text-white">Répartition par Groupe</h3>
+                  <ChartDownloadButton chartId="visites-groupe-chart" filename="Visites_Par_Groupe" />
                 </div>
+                <AnimatedChart delay={250}>
+                  <div id="visites-groupe-chart" className="h-[200px]">
+                    <Bar
+                      data={{
+                        labels: ['International', 'National', 'Universitaires', 'Chercheurs'],
+                        datasets: [{
+                          label: 'Visiteurs',
+                          data: [
+                            visitesData
+                              .filter(v => filterMois === 'all' || v.Mois === filterMois)
+                              .filter(v => filterVisiteType === 'all' || v.Type === filterVisiteType)
+                              .filter(v => filterVisiteOrganisation === 'all' || (v.Organisation || 'Non spécifié') === filterVisiteOrganisation)
+                              .filter(v => v['Groupe'] === 'International')
+                              .reduce((sum, v) => sum + parseInt(v['Nombre'] || 0), 0),
+                            visitesData
+                              .filter(v => filterMois === 'all' || v.Mois === filterMois)
+                              .filter(v => filterVisiteType === 'all' || v.Type === filterVisiteType)
+                              .filter(v => filterVisiteOrganisation === 'all' || (v.Organisation || 'Non spécifié') === filterVisiteOrganisation)
+                              .filter(v => v['Groupe'] === 'National')
+                              .reduce((sum, v) => sum + parseInt(v['Nombre'] || 0), 0),
+                            visitesData
+                              .filter(v => filterMois === 'all' || v.Mois === filterMois)
+                              .filter(v => filterVisiteType === 'all' || v.Type === filterVisiteType)
+                              .filter(v => filterVisiteOrganisation === 'all' || (v.Organisation || 'Non spécifié') === filterVisiteOrganisation)
+                              .filter(v => v['Groupe'] === 'Universitaires')
+                              .reduce((sum, v) => sum + parseInt(v['Nombre'] || 0), 0),
+                            visitesData
+                              .filter(v => filterMois === 'all' || v.Mois === filterMois)
+                              .filter(v => filterVisiteType === 'all' || v.Type === filterVisiteType)
+                              .filter(v => filterVisiteOrganisation === 'all' || (v.Organisation || 'Non spécifié') === filterVisiteOrganisation)
+                              .filter(v => v['Groupe'] === 'Chercheurs')
+                              .reduce((sum, v) => sum + parseInt(v['Nombre'] || 0), 0)
+                          ],
+                          backgroundColor: ['#4285F4', '#34A853', '#FBBC04', '#EA4335'],
+                          borderWidth: 0,
+                        }]
+                      }}
+                      options={{
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                          legend: { display: false },
+                          tooltip: { backgroundColor: '#0A0A0A', titleColor: '#ffffff', bodyColor: '#a1a1aa' }
+                        },
+                        scales: {
+                          x: { grid: { color: 'rgba(255, 255, 255, 0.03)' }, ticks: { color: '#71717a', font: { size: 10 } } },
+                          y: { grid: { color: 'rgba(255, 255, 255, 0.03)' }, ticks: { color: '#71717a', font: { size: 10 } } }
+                        }
+                      }}
+                    />
+                  </div>
                 </AnimatedChart>
               </div>
 
               {/* Par Organisation */}
               <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
-                <h3 className="text-sm font-medium text-white mb-4">Visiteurs par Organisation</h3>
-                <AnimatedChart delay={1100}>
-                <div className="h-[200px]">
-                  <Bar
-                    data={{
-                      labels: (() => {
-                        const filtered = visitesData
-                          .filter(v => filterMois === 'all' || v.Mois === filterMois)
-                          .filter(v => filterVisiteType === 'all' || v.Type === filterVisiteType)
-                        const organisations: { [key: string]: number } = {}
-                        filtered.forEach(v => {
-                          const org = v.Organisation || 'Non spécifié'
-                          const nombre = parseInt(v['Nombre'] || 0)
-                          organisations[org] = (organisations[org] || 0) + nombre
-                        })
-                        return Object.keys(organisations).sort((a, b) => organisations[b] - organisations[a])
-                      })(),
-                      datasets: [{
-                        label: 'Visiteurs',
-                        data: (() => {
+                <div className="flex items-center justify-between mb-4">
+                  <h3 className="text-sm font-medium text-white">Visiteurs par Organisation</h3>
+                  <ChartDownloadButton chartId="visites-organisation-chart" filename="Visites_Par_Organisation" />
+                </div>
+                <AnimatedChart delay={275}>
+                  <div id="visites-organisation-chart" className="h-[200px]">
+                    <Bar
+                      data={{
+                        labels: (() => {
                           const filtered = visitesData
                             .filter(v => filterMois === 'all' || v.Mois === filterMois)
                             .filter(v => filterVisiteType === 'all' || v.Type === filterVisiteType)
@@ -2319,59 +2875,56 @@ export default function DashboardPage() {
                             const nombre = parseInt(v['Nombre'] || 0)
                             organisations[org] = (organisations[org] || 0) + nombre
                           })
-                          return Object.keys(organisations).sort((a, b) => organisations[b] - organisations[a]).map(o => organisations[o])
+                          return Object.keys(organisations).sort((a, b) => organisations[b] - organisations[a])
                         })(),
-                        backgroundColor: '#8B5CF6',
-                        borderWidth: 0,
-                      }]
-                    }}
-                    options={{
-                      indexAxis: 'y',
-                      responsive: true,
-                      maintainAspectRatio: false,
-                      plugins: {
-                        legend: { display: false },
-                        tooltip: { backgroundColor: '#0A0A0A', titleColor: '#ffffff', bodyColor: '#a1a1aa' }
-                      },
-                      scales: {
-                        x: { grid: { color: 'rgba(255, 255, 255, 0.03)' }, ticks: { color: '#71717a', font: { size: 10 } } },
-                        y: { grid: { color: 'rgba(255, 255, 255, 0.03)' }, ticks: { color: '#71717a', font: { size: 9 } } }
-                      }
-                    }}
-                  />
-                </div>
+                        datasets: [{
+                          label: 'Visiteurs',
+                          data: (() => {
+                            const filtered = visitesData
+                              .filter(v => filterMois === 'all' || v.Mois === filterMois)
+                              .filter(v => filterVisiteType === 'all' || v.Type === filterVisiteType)
+                            const organisations: { [key: string]: number } = {}
+                            filtered.forEach(v => {
+                              const org = v.Organisation || 'Non spécifié'
+                              const nombre = parseInt(v['Nombre'] || 0)
+                              organisations[org] = (organisations[org] || 0) + nombre
+                            })
+                            return Object.keys(organisations).sort((a, b) => organisations[b] - organisations[a]).map(o => organisations[o])
+                          })(),
+                          backgroundColor: '#8B5CF6',
+                          borderWidth: 0,
+                        }]
+                      }}
+                      options={{
+                        indexAxis: 'y',
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                          legend: { display: false },
+                          tooltip: { backgroundColor: '#0A0A0A', titleColor: '#ffffff', bodyColor: '#a1a1aa' }
+                        },
+                        scales: {
+                          x: { grid: { color: 'rgba(255, 255, 255, 0.03)' }, ticks: { color: '#71717a', font: { size: 10 } } },
+                          y: { grid: { color: 'rgba(255, 255, 255, 0.03)' }, ticks: { color: '#71717a', font: { size: 9 } } }
+                        }
+                      }}
+                    />
+                  </div>
                 </AnimatedChart>
               </div>
             </div>
 
             {/* Évolution Temporelle - EN BAS */}
             <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
-              <h3 className="text-sm font-medium text-white mb-4">Évolution des Visites</h3>
-              <AnimatedChart delay={1200}>
-              <div className="w-full h-[250px]">
-                <Line
-                  data={{
-                    labels: (() => {
-                      const monthly: { [key: string]: number } = {}
-                      visitesData
-                        .filter(v => filterVisiteType === 'all' || v.Type === filterVisiteType)
-                        .filter(v => filterVisiteOrganisation === 'all' || (v.Organisation || 'Non spécifié') === filterVisiteOrganisation)
-                        .forEach((item: any) => {
-                          const month = item['Mois']
-                          if (month) {
-                            const nombre = parseInt(item['Nombre'] || 0)
-                            monthly[month] = (monthly[month] || 0) + nombre
-                          }
-                        })
-                      const monthNames = ['Jan', 'Fév', 'Mar', 'Avr', 'Mai', 'Jun', 'Jul', 'Aoû', 'Sep', 'Oct', 'Nov', 'Déc']
-                      return Object.keys(monthly).sort().map(m => {
-                        const [year, monthNum] = m.split('-')
-                        return `${monthNames[parseInt(monthNum) - 1]} ${year}`
-                      })
-                    })(),
-                    datasets: [{
-                      label: 'Visiteurs',
-                      data: (() => {
+              <div className="flex items-center justify-between mb-4">
+                <h3 className="text-sm font-medium text-white">Évolution des Visites</h3>
+                <ChartDownloadButton chartId="visites-evolution-chart" filename="Evolution_Visites" />
+              </div>
+              <AnimatedChart delay={300}>
+                <div id="visites-evolution-chart" className="w-full h-[250px]">
+                  <Line
+                    data={{
+                      labels: (() => {
                         const monthly: { [key: string]: number } = {}
                         visitesData
                           .filter(v => filterVisiteType === 'all' || v.Type === filterVisiteType)
@@ -2383,79 +2936,148 @@ export default function DashboardPage() {
                               monthly[month] = (monthly[month] || 0) + nombre
                             }
                           })
-                        return Object.entries(monthly).sort().map(([, count]) => count)
+                        const monthNames = ['Jan', 'Fév', 'Mar', 'Avr', 'Mai', 'Jun', 'Jul', 'Aoû', 'Sep', 'Oct', 'Nov', 'Déc']
+                        return Object.keys(monthly).sort().map(m => {
+                          const [year, monthNum] = m.split('-')
+                          return `${monthNames[parseInt(monthNum) - 1]} ${year}`
+                        })
                       })(),
-                      borderColor: '#8B5CF6',
-                      backgroundColor: 'rgba(139, 92, 246, 0.1)',
-                      fill: true,
-                      tension: 0.4,
-                      borderWidth: 2,
-                      pointBackgroundColor: '#0A0A0A',
-                      pointBorderColor: '#8B5CF6',
-                      pointBorderWidth: 2,
-                      pointRadius: 4,
-                      pointHoverRadius: 6,
-                    }]
-                  }}
-                  options={chartOptions}
-                />
-              </div>
+                      datasets: [{
+                        label: 'Visiteurs',
+                        data: (() => {
+                          const monthly: { [key: string]: number } = {}
+                          visitesData
+                            .filter(v => filterVisiteType === 'all' || v.Type === filterVisiteType)
+                            .filter(v => filterVisiteOrganisation === 'all' || (v.Organisation || 'Non spécifié') === filterVisiteOrganisation)
+                            .forEach((item: any) => {
+                              const month = item['Mois']
+                              if (month) {
+                                const nombre = parseInt(item['Nombre'] || 0)
+                                monthly[month] = (monthly[month] || 0) + nombre
+                              }
+                            })
+                          return Object.entries(monthly).sort().map(([, count]) => count)
+                        })(),
+                        borderColor: '#8B5CF6',
+                        backgroundColor: 'rgba(139, 92, 246, 0.1)',
+                        fill: true,
+                        tension: 0.4,
+                        borderWidth: 2,
+                        pointBackgroundColor: '#0A0A0A',
+                        pointBorderColor: '#8B5CF6',
+                        pointBorderWidth: 2,
+                        pointRadius: 4,
+                        pointHoverRadius: 6,
+                      }]
+                    }}
+                    options={chartOptions}
+                  />
+                </div>
               </AnimatedChart>
             </div>
 
-            {/* Table */}
+            {/* Table de données - Interactif */}
             <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
               <div className="flex items-center justify-between mb-4">
                 <div>
-                  <h3 className="text-sm font-medium text-white">Visites & Stages</h3>
+                  <h3 className="text-sm font-medium text-white">Visites & Stages - Tableau Interactif</h3>
                   <div className="text-zinc-400 text-sm mt-1">
-                    Total: {visitesData
-                      .filter(v => filterMois === 'all' || v.Mois === filterMois)
-                      .filter(v => filterVisiteType === 'all' || v.Type === filterVisiteType)
-                      .filter(v => filterVisiteOrganisation === 'all' || (v.Organisation || 'Non spécifié') === filterVisiteOrganisation)
-                      .reduce((sum, v) => sum + parseInt(v['Nombre'] || 0), 0)} visiteurs
-                  </div>
-                </div>
-                <AnimatedExportButton data={visitesData} filename="Visites_Stages" title="Visites & Stages - Virunga" />
-              </div>
-              <div className="mt-4 max-h-[400px] overflow-y-auto">
-                <table className="w-full text-xs">
-                  <thead className="bg-surfaceHighlight sticky top-0">
-                    <tr className="text-left text-zinc-500">
-                      <th className="p-2">Date</th>
-                      <th className="p-2">Type</th>
-                      <th className="p-2">Groupe</th>
-                      <th className="p-2">Organisation</th>
-                      <th className="p-2">Nombre</th>
-                      <th className="p-2">Durée</th>
-                      <th className="p-2">Secteur</th>
-                    </tr>
-                  </thead>
-                  <tbody className="text-zinc-300">
                     {visitesData
                       .filter(v => filterMois === 'all' || v.Mois === filterMois)
                       .filter(v => filterVisiteType === 'all' || v.Type === filterVisiteType)
                       .filter(v => filterVisiteOrganisation === 'all' || (v.Organisation || 'Non spécifié') === filterVisiteOrganisation)
-                      .map((item, i) => (
-                        <tr key={i} className="border-t border-border hover:bg-surfaceHighlight/30">
-                          <td className="p-2">{item['Date']}</td>
-                          <td className="p-2">
-                            <span className={`px-2 py-0.5 rounded text-[10px] ${
-                              item['Type'] === 'Touristes' ? 'bg-blue-500/20 text-blue-400' : 'bg-yellow-500/20 text-yellow-400'
-                            }`}>
-                              {item['Type']}
-                            </span>
-                          </td>
-                          <td className="p-2">{item['Groupe']}</td>
-                          <td className="p-2">{item['Organisation'] || 'Non spécifié'}</td>
-                          <td className="p-2 font-mono">{item['Nombre']}</td>
-                          <td className="p-2">{item['Durée']}</td>
-                          <td className="p-2">{item['Secteur']}</td>
-                        </tr>
-                      ))}
-                  </tbody>
-                </table>
+                      .length} visites affichées
+                  </div>
+                </div>
               </div>
+              <AdvancedTable
+                data={visitesData
+                  .filter(v => filterMois === 'all' || v.Mois === filterMois)
+                  .filter(v => filterVisiteType === 'all' || v.Type === filterVisiteType)
+                  .filter(v => filterVisiteOrganisation === 'all' || (v.Organisation || 'Non spécifié') === filterVisiteOrganisation)
+                  .map(v => ({
+                    id: `${v.Date}-${Math.random()}`,
+                    date: v.Date,
+                    type: v.Type,
+                    groupe: v.Groupe,
+                    organisation: v.Organisation || 'Non spécifié',
+                    nombre: parseInt(v.Nombre || 0),
+                    duree: v.Durée,
+                    secteur: v.Secteur,
+                    guide: v.Guide || '',
+                    observations: v.Observations || ''
+                  }))}
+                columns={[
+                  {
+                    id: 'date',
+                    header: 'Date',
+                    type: 'text',
+                    sortable: true,
+                    filterable: true,
+                    width: 120
+                  },
+                  {
+                    id: 'type',
+                    header: 'Type',
+                    type: 'select',
+                    sortable: true,
+                    filterable: true,
+                    width: 120
+                  },
+                  {
+                    id: 'groupe',
+                    header: 'Groupe',
+                    type: 'select',
+                    sortable: true,
+                    filterable: true,
+                    width: 120
+                  },
+                  {
+                    id: 'organisation',
+                    header: 'Organisation',
+                    type: 'text',
+                    sortable: true,
+                    filterable: true,
+                    width: 140
+                  },
+                  {
+                    id: 'nombre',
+                    header: 'Nombre',
+                    type: 'number',
+                    sortable: true,
+                    filterable: true,
+                    width: 100
+                  },
+                  {
+                    id: 'duree',
+                    header: 'Durée',
+                    type: 'text',
+                    sortable: true,
+                    filterable: true,
+                    width: 100
+                  },
+                  {
+                    id: 'secteur',
+                    header: 'Secteur',
+                    type: 'select',
+                    sortable: true,
+                    filterable: true,
+                    width: 100
+                  },
+                  {
+                    id: 'guide',
+                    header: 'Guide',
+                    type: 'text',
+                    sortable: true,
+                    filterable: true,
+                    width: 120
+                  }
+                ]}
+                searchable={true}
+                exportable={true}
+                pagination={true}
+                pageSize={15}
+              />
             </div>
           </div>
         )}
@@ -2463,70 +3085,93 @@ export default function DashboardPage() {
         {/* PRESSE TAB */}
         {activeTab === 'presse' && (
           <div className="space-y-4">
-            {/* Filtres */}
-            <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-6 shadow-lg hover:shadow-xl transition-all duration-300 hover:border-zinc-700">
-              <h3 className="text-sm font-semibold text-white mb-4 flex items-center gap-2">
-                <svg className="w-4 h-4 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
-                </svg>
-                Filtres
-              </h3>
-              <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
-                <select
-                  value={filterMois}
-                  onChange={(e) => setFilterMois(e.target.value)}
-                  className="bg-background border-2 border-border rounded-lg px-4 py-2.5 text-sm text-white font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 hover:border-zinc-600 transition-all cursor-pointer shadow-sm"
-                >
-                  <option value="all">Tous les mois</option>
-                  {Array.from(new Set(presseData.map(p => p.Mois))).sort().reverse().map(mois => (
-                    <option key={mois} value={mois}>{mois}</option>
-                  ))}
-                </select>
+            {/* Filtres - AU DESSUS DES KPI */}
+            <div className="flex gap-2 items-center">
+              <select
+                value={filterMois}
+                onChange={(e) => setFilterMois(e.target.value)}
+                className="bg-black border border-zinc-800 rounded px-3 py-1.5 text-xs text-white focus:outline-none focus:border-zinc-700 hover:border-zinc-700 transition-all"
+              >
+                <option value="all">Tous les mois</option>
+                {Array.from(new Set(presseData.map(p => p.Mois))).sort().reverse().map(mois => (
+                  <option key={mois} value={mois}>{mois}</option>
+                ))}
+              </select>
 
-                <select
-                  value={filterPresseTon}
-                  onChange={(e) => setFilterPresseTon(e.target.value)}
-                  className="bg-background border-2 border-border rounded-lg px-4 py-2.5 text-sm text-white font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 hover:border-zinc-600 transition-all cursor-pointer shadow-sm"
-                >
-                  <option value="all">Tous les tons</option>
-                  <option value="Positif">Positif</option>
-                  <option value="Neutre">Neutre</option>
-                  <option value="Négatif">Négatif</option>
-                </select>
+              <select
+                value={filterPresseTon}
+                onChange={(e) => setFilterPresseTon(e.target.value)}
+                className="bg-black border border-zinc-800 rounded px-3 py-1.5 text-xs text-white focus:outline-none focus:border-zinc-700 hover:border-zinc-700 transition-all"
+              >
+                <option value="all">Tous les tons</option>
+                <option value="Positif">Positif</option>
+                <option value="Neutre">Neutre</option>
+                <option value="Négatif">Négatif</option>
+              </select>
 
-                <select
-                  value={filterPresseTheme}
-                  onChange={(e) => setFilterPresseTheme(e.target.value)}
-                  className="bg-background border-2 border-border rounded-lg px-4 py-2.5 text-sm text-white font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 hover:border-zinc-600 transition-all cursor-pointer shadow-sm"
-                >
-                  <option value="all">Tous les thèmes</option>
-                  {Array.from(new Set(presseData.map(p => p.Thematique))).sort().map(theme => (
-                    <option key={theme} value={theme}>{theme}</option>
-                  ))}
-                </select>
+              <select
+                value={filterPresseTheme}
+                onChange={(e) => setFilterPresseTheme(e.target.value)}
+                className="bg-black border border-zinc-800 rounded px-3 py-1.5 text-xs text-white focus:outline-none focus:border-zinc-700 hover:border-zinc-700 transition-all"
+              >
+                <option value="all">Tous les thèmes</option>
+                {Array.from(new Set(presseData.map(p => p.Thematique))).sort().map(theme => (
+                  <option key={theme} value={theme}>{theme}</option>
+                ))}
+              </select>
 
-                <select
-                  value={filterPresseMedia}
-                  onChange={(e) => setFilterPresseMedia(e.target.value)}
-                  className="bg-background border-2 border-border rounded-lg px-4 py-2.5 text-sm text-white font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 hover:border-zinc-600 transition-all cursor-pointer shadow-sm"
-                >
-                  <option value="all">Tous les médias</option>
-                  {Array.from(new Set(presseData.map(p => p.Media))).sort().map(media => (
-                    <option key={media} value={media}>{media}</option>
-                  ))}
-                </select>
-              </div>
+              <select
+                value={filterPresseMedia}
+                onChange={(e) => setFilterPresseMedia(e.target.value)}
+                className="bg-black border border-zinc-800 rounded px-3 py-1.5 text-xs text-white focus:outline-none focus:border-zinc-700 hover:border-zinc-700 transition-all"
+              >
+                <option value="all">Tous les médias</option>
+                {Array.from(new Set(presseData.map(p => p.Media))).sort().map(media => (
+                  <option key={media} value={media}>{media}</option>
+                ))}
+              </select>
             </div>
 
-            {/* Recent Activities Timeline */}
-            <RecentActivitiesTimeline
+            {/* KPI Cards */}
+            <TabKPI
+              metrics={[
+                {
+                  label: 'Articles Presse',
+                  value: presseData.filter(p => (filterMois === 'all' || p.Mois === filterMois) && (filterPresseTon === 'all' || p.Ton === filterPresseTon) && (filterPresseTheme === 'all' || p.Thematique === filterPresseTheme) && (filterPresseMedia === 'all' || p.Media === filterPresseMedia)).length,
+                  trend: 'up',
+                  trendValue: '+25%'
+                },
+                {
+                  label: 'Articles Positifs',
+                  value: presseData.filter(p => (filterMois === 'all' || p.Mois === filterMois) && p.Ton === 'Positif').length,
+                  trend: 'up',
+                  trendValue: '+30%'
+                },
+                {
+                  label: 'Médias Couverts',
+                  value: Array.from(new Set(presseData.filter(p => filterMois === 'all' || p.Mois === filterMois).map(p => p.Media))).length,
+                  trend: 'up',
+                  trendValue: '+10%'
+                },
+                {
+                  label: 'Thématiques',
+                  value: Array.from(new Set(presseData.filter(p => filterMois === 'all' || p.Mois === filterMois).map(p => p.Thematique))).length,
+                  trend: 'stable',
+                  trendValue: '0%'
+                }
+              ]}
+            />
+
+            {/* Ancien bloc filtres Presse - SUPPRIMÉ */}
+
+            {/* Recent Activities Horizontal */}
+            <HorizontalActivityCard
               activities={presseData.filter(p =>
                 (filterMois === 'all' || p.Mois === filterMois) &&
                 (filterPresseTon === 'all' || p.Ton === filterPresseTon) &&
                 (filterPresseTheme === 'all' || p.Thematique === filterPresseTheme) &&
                 (filterPresseMedia === 'all' || p.Media === filterPresseMedia)
               )}
-              title="Presse"
               type="presse"
             />
 
@@ -2534,158 +3179,152 @@ export default function DashboardPage() {
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               {/* Par Ton */}
               <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
-                <h3 className="text-sm font-medium text-white mb-4">Répartition par Ton</h3>
-                <AnimatedChart delay={1300}>
-                <div className="h-[200px]">
-                  <Doughnut
-                    data={{
-                      labels: ['Positif', 'Neutre', 'Négatif'],
-                      datasets: [{
-                        data: [
-                          presseData.filter(p => (filterMois === 'all' || p.Mois === filterMois) && p.Ton === 'Positif').length,
-                          presseData.filter(p => (filterMois === 'all' || p.Mois === filterMois) && p.Ton === 'Neutre').length,
-                          presseData.filter(p => (filterMois === 'all' || p.Mois === filterMois) && p.Ton === 'Négatif').length
-                        ],
-                        backgroundColor: ['#34A853', '#FBBC04', '#EA4335'],
-                        borderWidth: 0,
-                      }]
-                    }}
-                    options={{
-                      responsive: true,
-                      maintainAspectRatio: false,
-                      plugins: {
-                        legend: { display: true, position: 'bottom', labels: { color: '#a1a1aa', font: { size: 10 } } },
-                        tooltip: { backgroundColor: '#0A0A0A', titleColor: '#ffffff', bodyColor: '#a1a1aa' }
-                      }
-                    }}
-                  />
+                <div className="flex items-center justify-between mb-4">
+                  <h3 className="text-sm font-medium text-white">Répartition par Ton</h3>
+                  <ChartDownloadButton chartId="presse-ton-chart" filename="Presse_Par_Ton" />
                 </div>
+                <AnimatedChart delay={25}>
+                  <div id="presse-ton-chart" className="h-[200px]">
+                    <Doughnut
+                      data={{
+                        labels: ['Positif', 'Neutre', 'Négatif'],
+                        datasets: [{
+                          data: [
+                            presseData.filter(p => (filterMois === 'all' || p.Mois === filterMois) && p.Ton === 'Positif').length,
+                            presseData.filter(p => (filterMois === 'all' || p.Mois === filterMois) && p.Ton === 'Neutre').length,
+                            presseData.filter(p => (filterMois === 'all' || p.Mois === filterMois) && p.Ton === 'Négatif').length
+                          ],
+                          backgroundColor: ['#34A853', '#FBBC04', '#EA4335'],
+                          borderWidth: 0,
+                        }]
+                      }}
+                      options={{
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                          legend: { display: true, position: 'bottom', labels: { color: '#a1a1aa', font: { size: 10 } } },
+                          tooltip: { backgroundColor: '#0A0A0A', titleColor: '#ffffff', bodyColor: '#a1a1aa' }
+                        }
+                      }}
+                    />
+                  </div>
                 </AnimatedChart>
               </div>
 
               {/* Par Thématique */}
               <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
-                <h3 className="text-sm font-medium text-white mb-4">Articles par Thématique</h3>
-                <AnimatedChart delay={1400}>
-                <div className="h-[200px]">
-                  <Bar
-                    data={{
-                      labels: (() => {
-                        const themes: { [key: string]: number } = {}
-                        presseData
-                          .filter(p => filterMois === 'all' || p.Mois === filterMois)
-                          .forEach(p => {
-                            themes[p.Thematique] = (themes[p.Thematique] || 0) + 1
-                          })
-                        return Object.entries(themes).sort((a, b) => b[1] - a[1]).map(([theme]) => theme)
-                      })(),
-                      datasets: [{
-                        label: 'Articles',
-                        data: (() => {
+                <div className="flex items-center justify-between mb-4">
+                  <h3 className="text-sm font-medium text-white">Articles par Thématique</h3>
+                  <ChartDownloadButton chartId="presse-thematique-chart" filename="Presse_Par_Thematique" />
+                </div>
+                <AnimatedChart delay={50}>
+                  <div id="presse-thematique-chart" className="h-[200px]">
+                    <Bar
+                      data={{
+                        labels: (() => {
                           const themes: { [key: string]: number } = {}
                           presseData
                             .filter(p => filterMois === 'all' || p.Mois === filterMois)
                             .forEach(p => {
                               themes[p.Thematique] = (themes[p.Thematique] || 0) + 1
                             })
-                          return Object.entries(themes).sort((a, b) => b[1] - a[1]).map(([, count]) => count)
+                          return Object.entries(themes).sort((a, b) => b[1] - a[1]).map(([theme]) => theme)
                         })(),
-                        backgroundColor: '#EA4335',
-                        borderWidth: 0,
-                      }]
-                    }}
-                    options={{
-                      responsive: true,
-                      maintainAspectRatio: false,
-                      plugins: {
-                        legend: { display: false },
-                        tooltip: { backgroundColor: '#0A0A0A', titleColor: '#ffffff', bodyColor: '#a1a1aa' }
-                      },
-                      scales: {
-                        x: { grid: { color: 'rgba(255, 255, 255, 0.03)' }, ticks: { color: '#71717a', font: { size: 9 } } },
-                        y: { grid: { color: 'rgba(255, 255, 255, 0.03)' }, ticks: { color: '#71717a', font: { size: 10 } } }
-                      }
-                    }}
-                  />
-                </div>
+                        datasets: [{
+                          label: 'Articles',
+                          data: (() => {
+                            const themes: { [key: string]: number } = {}
+                            presseData
+                              .filter(p => filterMois === 'all' || p.Mois === filterMois)
+                              .forEach(p => {
+                                themes[p.Thematique] = (themes[p.Thematique] || 0) + 1
+                              })
+                            return Object.entries(themes).sort((a, b) => b[1] - a[1]).map(([, count]) => count)
+                          })(),
+                          backgroundColor: '#EA4335',
+                          borderWidth: 0,
+                        }]
+                      }}
+                      options={{
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                          legend: { display: false },
+                          tooltip: { backgroundColor: '#0A0A0A', titleColor: '#ffffff', bodyColor: '#a1a1aa' }
+                        },
+                        scales: {
+                          x: { grid: { color: 'rgba(255, 255, 255, 0.03)' }, ticks: { color: '#71717a', font: { size: 9 } } },
+                          y: { grid: { color: 'rgba(255, 255, 255, 0.03)' }, ticks: { color: '#71717a', font: { size: 10 } } }
+                        }
+                      }}
+                    />
+                  </div>
                 </AnimatedChart>
               </div>
 
               {/* Par Média */}
               <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
-                <h3 className="text-sm font-medium text-white mb-4">Articles par Média</h3>
-                <AnimatedChart delay={1500}>
-                <div className="h-[200px]">
-                  <Bar
-                    data={{
-                      labels: (() => {
-                        const medias: { [key: string]: number } = {}
-                        presseData
-                          .filter(p => filterMois === 'all' || p.Mois === filterMois)
-                          .forEach(p => {
-                            medias[p.Media] = (medias[p.Media] || 0) + 1
-                          })
-                        return Object.entries(medias).sort((a, b) => b[1] - a[1]).map(([media]) => media.split('.')[0])
-                      })(),
-                      datasets: [{
-                        label: 'Articles',
-                        data: (() => {
+                <div className="flex items-center justify-between mb-4">
+                  <h3 className="text-sm font-medium text-white">Articles par Média</h3>
+                  <ChartDownloadButton chartId="presse-media-chart" filename="Presse_Par_Media" />
+                </div>
+                <AnimatedChart delay={75}>
+                  <div id="presse-media-chart" className="h-[200px]">
+                    <Bar
+                      data={{
+                        labels: (() => {
                           const medias: { [key: string]: number } = {}
                           presseData
                             .filter(p => filterMois === 'all' || p.Mois === filterMois)
                             .forEach(p => {
                               medias[p.Media] = (medias[p.Media] || 0) + 1
                             })
-                          return Object.entries(medias).sort((a, b) => b[1] - a[1]).map(([, count]) => count)
+                          return Object.entries(medias).sort((a, b) => b[1] - a[1]).map(([media]) => media.split('.')[0])
                         })(),
-                        backgroundColor: '#FBBC04',
-                        borderWidth: 0,
-                      }]
-                    }}
-                    options={{
-                      responsive: true,
-                      maintainAspectRatio: false,
-                      plugins: {
-                        legend: { display: false },
-                        tooltip: { backgroundColor: '#0A0A0A', titleColor: '#ffffff', bodyColor: '#a1a1aa' }
-                      },
-                      scales: {
-                        x: { grid: { color: 'rgba(255, 255, 255, 0.03)' }, ticks: { color: '#71717a', font: { size: 9 } } },
-                        y: { grid: { color: 'rgba(255, 255, 255, 0.03)' }, ticks: { color: '#71717a', font: { size: 10 } } }
-                      }
-                    }}
-                  />
-                </div>
+                        datasets: [{
+                          label: 'Articles',
+                          data: (() => {
+                            const medias: { [key: string]: number } = {}
+                            presseData
+                              .filter(p => filterMois === 'all' || p.Mois === filterMois)
+                              .forEach(p => {
+                                medias[p.Media] = (medias[p.Media] || 0) + 1
+                              })
+                            return Object.entries(medias).sort((a, b) => b[1] - a[1]).map(([, count]) => count)
+                          })(),
+                          backgroundColor: '#FBBC04',
+                          borderWidth: 0,
+                        }]
+                      }}
+                      options={{
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                          legend: { display: false },
+                          tooltip: { backgroundColor: '#0A0A0A', titleColor: '#ffffff', bodyColor: '#a1a1aa' }
+                        },
+                        scales: {
+                          x: { grid: { color: 'rgba(255, 255, 255, 0.03)' }, ticks: { color: '#71717a', font: { size: 9 } } },
+                          y: { grid: { color: 'rgba(255, 255, 255, 0.03)' }, ticks: { color: '#71717a', font: { size: 10 } } }
+                        }
+                      }}
+                    />
+                  </div>
                 </AnimatedChart>
               </div>
             </div>
 
             {/* Évolution Temporelle - EN BAS */}
             <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
-              <h3 className="text-sm font-medium text-white mb-4">Évolution de la Couverture Presse</h3>
-              <AnimatedChart delay={1600}>
-              <div className="w-full h-[250px]">
-                <Line
-                  data={{
-                    labels: (() => {
-                      const monthly: { [key: string]: number } = {}
-                      presseData
-                        .filter(p => filterPresseTon === 'all' || p.Ton === filterPresseTon)
-                        .filter(p => filterPresseTheme === 'all' || p.Thematique === filterPresseTheme)
-                        .filter(p => filterPresseMedia === 'all' || p.Media === filterPresseMedia)
-                        .forEach((item: any) => {
-                          const month = item.Mois
-                          if (month) monthly[month] = (monthly[month] || 0) + 1
-                        })
-                      const monthNames = ['Jan', 'Fév', 'Mar', 'Avr', 'Mai', 'Jun', 'Jul', 'Aoû', 'Sep', 'Oct', 'Nov', 'Déc']
-                      return Object.keys(monthly).sort().map(m => {
-                        const [year, monthNum] = m.split('-')
-                        return `${monthNames[parseInt(monthNum) - 1]} ${year}`
-                      })
-                    })(),
-                    datasets: [{
-                      label: 'Articles',
-                      data: (() => {
+              <div className="flex items-center justify-between mb-4">
+                <h3 className="text-sm font-medium text-white">Évolution de la Couverture Presse</h3>
+                <ChartDownloadButton chartId="presse-evolution-chart" filename="Evolution_Presse" />
+              </div>
+              <AnimatedChart delay={400}>
+                <div id="presse-evolution-chart" className="w-full h-[250px]">
+                  <Line
+                    data={{
+                      labels: (() => {
                         const monthly: { [key: string]: number } = {}
                         presseData
                           .filter(p => filterPresseTon === 'all' || p.Ton === filterPresseTon)
@@ -2695,95 +3334,172 @@ export default function DashboardPage() {
                             const month = item.Mois
                             if (month) monthly[month] = (monthly[month] || 0) + 1
                           })
-                        return Object.entries(monthly).sort().map(([, count]) => count)
+                        const monthNames = ['Jan', 'Fév', 'Mar', 'Avr', 'Mai', 'Jun', 'Jul', 'Aoû', 'Sep', 'Oct', 'Nov', 'Déc']
+                        return Object.keys(monthly).sort().map(m => {
+                          const [year, monthNum] = m.split('-')
+                          return `${monthNames[parseInt(monthNum) - 1]} ${year}`
+                        })
                       })(),
-                      borderColor: '#EA4335',
-                      backgroundColor: 'rgba(234, 67, 53, 0.1)',
-                      fill: true,
-                      tension: 0.4,
-                      borderWidth: 2,
-                      pointBackgroundColor: '#0A0A0A',
-                      pointBorderColor: '#EA4335',
-                      pointBorderWidth: 2,
-                      pointRadius: 4,
-                      pointHoverRadius: 6,
-                    }]
-                  }}
-                  options={chartOptions}
-                />
-              </div>
+                      datasets: [{
+                        label: 'Articles',
+                        data: (() => {
+                          const monthly: { [key: string]: number } = {}
+                          presseData
+                            .filter(p => filterPresseTon === 'all' || p.Ton === filterPresseTon)
+                            .filter(p => filterPresseTheme === 'all' || p.Thematique === filterPresseTheme)
+                            .filter(p => filterPresseMedia === 'all' || p.Media === filterPresseMedia)
+                            .forEach((item: any) => {
+                              const month = item.Mois
+                              if (month) monthly[month] = (monthly[month] || 0) + 1
+                            })
+                          return Object.entries(monthly).sort().map(([, count]) => count)
+                        })(),
+                        borderColor: '#EA4335',
+                        backgroundColor: 'rgba(234, 67, 53, 0.1)',
+                        fill: true,
+                        tension: 0.4,
+                        borderWidth: 2,
+                        pointBackgroundColor: '#0A0A0A',
+                        pointBorderColor: '#EA4335',
+                        pointBorderWidth: 2,
+                        pointRadius: 4,
+                        pointHoverRadius: 6,
+                      }]
+                    }}
+                    options={chartOptions}
+                  />
+                </div>
               </AnimatedChart>
             </div>
 
-            {/* Table */}
+            {/* Table de données - Interactif */}
             <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
               <div className="flex items-center justify-between mb-4">
                 <div>
-                  <h3 className="text-sm font-medium text-white">Revue de Presse</h3>
+                  <h3 className="text-sm font-medium text-white">Revue de Presse - Tableau Interactif</h3>
                   <div className="text-zinc-400 text-sm mt-1">
-                    Total: {presseData
-                      .filter(p => filterMois === 'all' || p.Mois === filterMois)
-                      .filter(p => filterPresseTon === 'all' || p.Ton === filterPresseTon)
-                      .filter(p => filterPresseTheme === 'all' || p.Thematique === filterPresseTheme)
-                      .filter(p => filterPresseMedia === 'all' || p.Media === filterPresseMedia)
-                      .length} articles
-                  </div>
-                </div>
-                <AnimatedExportButton data={presseData} filename="Revue_Presse" title="Revue de Presse - Virunga" />
-              </div>
-              <div className="mt-4 max-h-[400px] overflow-y-auto">
-                <table className="w-full text-xs">
-                  <thead className="bg-surfaceHighlight sticky top-0">
-                    <tr className="text-left text-zinc-500">
-                      <th className="p-2">Date</th>
-                      <th className="p-2">Sujet</th>
-                      <th className="p-2">Média</th>
-                      <th className="p-2">Zone</th>
-                      <th className="p-2">Thématique</th>
-                      <th className="p-2">Ton</th>
-                      <th className="p-2">Lien</th>
-                    </tr>
-                  </thead>
-                  <tbody className="text-zinc-300">
                     {presseData
                       .filter(p => filterMois === 'all' || p.Mois === filterMois)
                       .filter(p => filterPresseTon === 'all' || p.Ton === filterPresseTon)
                       .filter(p => filterPresseTheme === 'all' || p.Thematique === filterPresseTheme)
                       .filter(p => filterPresseMedia === 'all' || p.Media === filterPresseMedia)
-                      .map((item, i) => (
-                        <tr key={i} className="border-t border-border hover:bg-surfaceHighlight/30">
-                          <td className="p-2">{item.Date}</td>
-                          <td className="p-2 max-w-xs truncate" title={item.Sujet}>{item.Sujet}</td>
-                          <td className="p-2 text-[10px]">{item.Media.split('/')[2] || item.Media}</td>
-                          <td className="p-2">{item.Zone}</td>
-                          <td className="p-2">
-                            <span className={`px-2 py-0.5 rounded text-[10px] ${
-                              item.Thematique === 'Conservation' ? 'bg-green-500/20 text-green-400' :
-                              item.Thematique === 'Relations communautaires' ? 'bg-blue-500/20 text-blue-400' :
-                              'bg-purple-500/20 text-purple-400'
-                            }`}>
-                              {item.Thematique}
-                            </span>
-                          </td>
-                          <td className="p-2">
-                            <span className={`px-2 py-0.5 rounded text-[10px] ${
-                              item.Ton === 'Positif' ? 'bg-green-500/20 text-green-400' :
-                              item.Ton === 'Neutre' ? 'bg-yellow-500/20 text-yellow-400' :
-                              'bg-red-500/20 text-red-400'
-                            }`}>
-                              {item.Ton}
-                            </span>
-                          </td>
-                          <td className="p-2">
-                            <a href={item.Lien} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline text-[10px]">
-                              Voir
-                            </a>
-                          </td>
-                        </tr>
-                      ))}
-                  </tbody>
-                </table>
+                      .length} articles affichés
+                  </div>
+                </div>
               </div>
+              <AdvancedTable
+                data={presseData
+                  .filter(p => filterMois === 'all' || p.Mois === filterMois)
+                  .filter(p => filterPresseTon === 'all' || p.Ton === filterPresseTon)
+                  .filter(p => filterPresseTheme === 'all' || p.Thematique === filterPresseTheme)
+                  .filter(p => filterPresseMedia === 'all' || p.Media === filterPresseMedia)
+                  .map(p => ({
+                    id: `${p.Date}-${p.Sujet?.slice(0, 10)}-${Math.random()}`,
+                    date: p.Date,
+                    sujet: p.Sujet,
+                    media: p.Media.split('/')[2] || p.Media,
+                    zone: p.Zone,
+                    thematique: p.Thematique,
+                    ton: p.Ton,
+                    lien: p.Lien,
+                    auteur: p.Auteur || '',
+                    impact: p.Impact || ''
+                  }))}
+                columns={[
+                  {
+                    id: 'date',
+                    header: 'Date',
+                    type: 'text',
+                    sortable: true,
+                    filterable: true,
+                    width: 120
+                  },
+                  {
+                    id: 'sujet',
+                    header: 'Sujet',
+                    type: 'text',
+                    sortable: true,
+                    filterable: true,
+                    width: 200,
+                    cell: (value) => (
+                      <span className="truncate block max-w-full" title={value}>
+                        {value}
+                      </span>
+                    )
+                  },
+                  {
+                    id: 'media',
+                    header: 'Média',
+                    type: 'text',
+                    sortable: true,
+                    filterable: true,
+                    width: 120
+                  },
+                  {
+                    id: 'zone',
+                    header: 'Zone',
+                    type: 'select',
+                    sortable: true,
+                    filterable: true,
+                    width: 100
+                  },
+                  {
+                    id: 'thematique',
+                    header: 'Thématique',
+                    type: 'select',
+                    sortable: true,
+                    filterable: true,
+                    width: 140
+                  },
+                  {
+                    id: 'ton',
+                    header: 'Ton',
+                    type: 'select',
+                    sortable: true,
+                    filterable: true,
+                    width: 100,
+                    cell: (value) => (
+                      <span className={`px-2 py-1 rounded text-xs ${
+                        value === 'Positif' ? 'bg-green-900/20 text-green-300' :
+                        value === 'Neutre' ? 'bg-yellow-900/20 text-yellow-300' :
+                        'bg-red-900/20 text-red-300'
+                      }`}>
+                        {value}
+                      </span>
+                    )
+                  },
+                  {
+                    id: 'auteur',
+                    header: 'Auteur',
+                    type: 'text',
+                    sortable: true,
+                    filterable: true,
+                    width: 120
+                  },
+                  {
+                    id: 'lien',
+                    header: 'Lien',
+                    type: 'text',
+                    sortable: false,
+                    filterable: false,
+                    width: 80,
+                    cell: (value) => value ? (
+                      <a
+                        href={value}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-emerald-400 hover:text-emerald-300 underline text-xs"
+                      >
+                        Voir
+                      </a>
+                    ) : null
+                  }
+                ]}
+                searchable={true}
+                exportable={true}
+                pagination={true}
+                pageSize={15}
+              />
             </div>
           </div>
         )}
@@ -2791,130 +3507,137 @@ export default function DashboardPage() {
         {/* TERRAINS TAB */}
         {activeTab === 'terrains' && (
           <div className="space-y-4">
-            {/* Filtres */}
-            <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-6 shadow-lg hover:shadow-xl transition-all duration-300 hover:border-zinc-700">
-              <h3 className="text-sm font-semibold text-white mb-4 flex items-center gap-2">
-                <svg className="w-4 h-4 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
-                </svg>
-                Filtres
-              </h3>
-              <div className="grid grid-cols-3 gap-4">
-                <div>
-                  <label className="block text-xs text-zinc-400 mb-1">Entité</label>
-                  <select
-                    value={filterTerrainType}
-                    onChange={(e) => setFilterTerrainType(e.target.value)}
-                    className="w-full bg-surface border border-border text-white text-xs rounded px-2 py-1.5"
-                  >
-                    <option value="all">Toutes les entités</option>
-                    {Array.from(new Set(terrainsData.map(t => t.entite))).sort().map(entite => (
-                      <option key={entite} value={entite}>{entite}</option>
-                    ))}
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-xs text-zinc-400 mb-1">Usage</label>
-                  <select
-                    value={filterTerrainTheme}
-                    onChange={(e) => setFilterTerrainTheme(e.target.value)}
-                    className="w-full bg-surface border border-border text-white text-xs rounded px-2 py-1.5"
-                  >
-                    <option value="all">Tous les usages</option>
-                    {Array.from(new Set(terrainsData.map(t => t.usage))).sort().map(usage => (
-                      <option key={usage} value={usage}>{usage}</option>
-                    ))}
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-xs text-zinc-400 mb-1">Statut</label>
-                  <select
-                    value={filterTerrainSecteur}
-                    onChange={(e) => setFilterTerrainSecteur(e.target.value)}
-                    className="w-full bg-surface border border-border text-white text-xs rounded px-2 py-1.5"
-                  >
-                    <option value="all">Tous les statuts</option>
-                    {Array.from(new Set(terrainsData.map(t => t.statut))).sort().map(statut => (
-                      <option key={statut} value={statut}>{statut}</option>
-                    ))}
-                  </select>
-                </div>
-              </div>
+            {/* Filtres - AU DESSUS DES KPI */}
+            <div className="flex gap-2 items-center">
+              <select
+                value={filterTerrainType}
+                onChange={(e) => setFilterTerrainType(e.target.value)}
+                className="bg-black border border-zinc-800 rounded px-3 py-1.5 text-xs text-white focus:outline-none focus:border-zinc-700 hover:border-zinc-700 transition-all"
+              >
+                <option value="all">Toutes les entités</option>
+                {Array.from(new Set(terrainsData.map(t => t.entite))).sort().map(entite => (
+                  <option key={entite} value={entite}>{entite}</option>
+                ))}
+              </select>
+
+              <select
+                value={filterTerrainTheme}
+                onChange={(e) => setFilterTerrainTheme(e.target.value)}
+                className="bg-black border border-zinc-800 rounded px-3 py-1.5 text-xs text-white focus:outline-none focus:border-zinc-700 hover:border-zinc-700 transition-all"
+              >
+                <option value="all">Tous les usages</option>
+                {Array.from(new Set(terrainsData.map(t => t.usage))).sort().map(usage => (
+                  <option key={usage} value={usage}>{usage}</option>
+                ))}
+              </select>
+
+              <select
+                value={filterTerrainSecteur}
+                onChange={(e) => setFilterTerrainSecteur(e.target.value)}
+                className="bg-black border border-zinc-800 rounded px-3 py-1.5 text-xs text-white focus:outline-none focus:border-zinc-700 hover:border-zinc-700 transition-all"
+              >
+                <option value="all">Tous les statuts</option>
+                {Array.from(new Set(terrainsData.map(t => t.statut))).sort().map(statut => (
+                  <option key={statut} value={statut}>{statut}</option>
+                ))}
+              </select>
             </div>
+
+            {/* KPI Cards */}
+            <TabKPI
+              metrics={[
+                {
+                  label: 'Propriétés Foncières',
+                  value: terrainsData.filter(t => (filterTerrainType === 'all' || t.entite === filterTerrainType) && (filterTerrainTheme === 'all' || t.usage === filterTerrainTheme) && (filterTerrainSecteur === 'all' || t.statut === filterTerrainSecteur)).length,
+                  trend: 'up',
+                  trendValue: '+3%'
+                },
+                {
+                  label: 'Statut Actif',
+                  value: terrainsData.filter(t => (filterTerrainType === 'all' || t.entite === filterTerrainType) && t.statut === 'Actif').length,
+                  trend: 'stable',
+                  trendValue: '0%'
+                },
+                {
+                  label: 'Entités',
+                  value: Array.from(new Set(terrainsData.filter(t => (filterTerrainTheme === 'all' || t.usage === filterTerrainTheme) && (filterTerrainSecteur === 'all' || t.statut === filterTerrainSecteur)).map(t => t.entite))).length,
+                  trend: 'stable',
+                  trendValue: '0%'
+                },
+                {
+                  label: 'Usages Différents',
+                  value: Array.from(new Set(terrainsData.filter(t => (filterTerrainType === 'all' || t.entite === filterTerrainType) && (filterTerrainSecteur === 'all' || t.statut === filterTerrainSecteur)).map(t => t.usage))).length,
+                  trend: 'up',
+                  trendValue: '+5%'
+                }
+              ]}
+            />
+
+            {/* Ancien bloc filtres Terrains - SUPPRIMÉ */}
 
             {/* Graphiques Google Forms - EN HAUT */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               {/* Par Entité */}
               <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
-                <h3 className="text-sm font-medium text-white mb-4">Répartition par Entité</h3>
-                <AnimatedChart delay={1700}>
-                <div className="h-[200px]">
-                  <Doughnut
-                    data={{
-                      labels: (() => {
-                        const entites = Array.from(new Set(terrainsData
-                          .filter(t =>
-                            (filterTerrainTheme === 'all' || t.usage === filterTerrainTheme) &&
-                            (filterTerrainSecteur === 'all' || t.statut === filterTerrainSecteur)
-                          )
-                          .map(t => t.entite)))
-                        return entites
-                      })(),
-                      datasets: [{
-                        data: (() => {
+                <div className="flex items-center justify-between mb-4">
+                  <h3 className="text-sm font-medium text-white">Répartition par Entité</h3>
+                  <ChartDownloadButton chartId="terrains-entite-chart" filename="Terrains_Par_Entite" />
+                </div>
+                <AnimatedChart delay={400}>
+                  <div id="terrains-entite-chart" className="h-[200px]">
+                    <Doughnut
+                      data={{
+                        labels: (() => {
                           const entites = Array.from(new Set(terrainsData
                             .filter(t =>
                               (filterTerrainTheme === 'all' || t.usage === filterTerrainTheme) &&
                               (filterTerrainSecteur === 'all' || t.statut === filterTerrainSecteur)
                             )
                             .map(t => t.entite)))
-                          return entites.map(entite => terrainsData.filter(t =>
-                            (filterTerrainTheme === 'all' || t.usage === filterTerrainTheme) &&
-                            (filterTerrainSecteur === 'all' || t.statut === filterTerrainSecteur) &&
-                            t.entite === entite
-                          ).length)
+                          return entites
                         })(),
-                        backgroundColor: ['#4285F4', '#34A853', '#FBBC04', '#EA4335', '#8B5CF6', '#10b981'],
-                        borderWidth: 0,
-                      }]
-                    }}
-                    options={{
-                      responsive: true,
-                      maintainAspectRatio: false,
-                      plugins: {
-                        legend: { display: true, position: 'bottom', labels: { color: '#a1a1aa', font: { size: 9 } } },
-                        tooltip: { backgroundColor: '#0A0A0A', titleColor: '#ffffff', bodyColor: '#a1a1aa' }
-                      }
-                    }}
-                  />
-                </div>
+                        datasets: [{
+                          data: (() => {
+                            const entites = Array.from(new Set(terrainsData
+                              .filter(t =>
+                                (filterTerrainTheme === 'all' || t.usage === filterTerrainTheme) &&
+                                (filterTerrainSecteur === 'all' || t.statut === filterTerrainSecteur)
+                              )
+                              .map(t => t.entite)))
+                            return entites.map(entite => terrainsData.filter(t =>
+                              (filterTerrainTheme === 'all' || t.usage === filterTerrainTheme) &&
+                              (filterTerrainSecteur === 'all' || t.statut === filterTerrainSecteur) &&
+                              t.entite === entite
+                            ).length)
+                          })(),
+                          backgroundColor: ['#4285F4', '#34A853', '#FBBC04', '#EA4335', '#8B5CF6', '#10b981'],
+                          borderWidth: 0,
+                        }]
+                      }}
+                      options={{
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                          legend: { display: true, position: 'bottom', labels: { color: '#a1a1aa', font: { size: 9 } } },
+                          tooltip: { backgroundColor: '#0A0A0A', titleColor: '#ffffff', bodyColor: '#a1a1aa' }
+                        }
+                      }}
+                    />
+                  </div>
                 </AnimatedChart>
               </div>
 
               {/* Par Usage */}
               <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
-                <h3 className="text-sm font-medium text-white mb-4">Propriétés par Usage</h3>
-                <AnimatedChart delay={1800}>
-                <div className="h-[200px]">
-                  <Bar
-                    data={{
-                      labels: (() => {
-                        const usages: { [key: string]: number } = {}
-                        terrainsData
-                          .filter(t =>
-                            (filterTerrainType === 'all' || t.entite === filterTerrainType) &&
-                            (filterTerrainSecteur === 'all' || t.statut === filterTerrainSecteur)
-                          )
-                          .forEach(t => {
-                            usages[t.usage] = (usages[t.usage] || 0) + 1
-                          })
-                        return Object.entries(usages)
-                          .sort((a, b) => b[1] - a[1])
-                          .map(([usage]) => usage.length > 15 ? usage.substring(0, 15) + '...' : usage)
-                      })(),
-                      datasets: [{
-                        label: 'Propriétés',
-                        data: (() => {
+                <div className="flex items-center justify-between mb-4">
+                  <h3 className="text-sm font-medium text-white">Propriétés par Usage</h3>
+                  <ChartDownloadButton chartId="terrains-usage-chart" filename="Terrains_Par_Usage" />
+                </div>
+                <AnimatedChart delay={450}>
+                  <div id="terrains-usage-chart" className="h-[200px]">
+                    <Bar
+                      data={{
+                        labels: (() => {
                           const usages: { [key: string]: number } = {}
                           terrainsData
                             .filter(t =>
@@ -2926,74 +3649,93 @@ export default function DashboardPage() {
                             })
                           return Object.entries(usages)
                             .sort((a, b) => b[1] - a[1])
-                            .map(([, count]) => count)
+                            .map(([usage]) => usage.length > 15 ? usage.substring(0, 15) + '...' : usage)
                         })(),
-                        backgroundColor: '#34A853',
-                        borderWidth: 0,
-                      }]
-                    }}
-                    options={{
-                      responsive: true,
-                      maintainAspectRatio: false,
-                      indexAxis: 'y' as const,
-                      plugins: {
-                        legend: { display: false },
-                        tooltip: { backgroundColor: '#0A0A0A', titleColor: '#ffffff', bodyColor: '#a1a1aa' }
-                      },
-                      scales: {
-                        x: { grid: { color: 'rgba(255, 255, 255, 0.03)' }, ticks: { color: '#71717a', font: { size: 10 } } },
-                        y: { grid: { color: 'rgba(255, 255, 255, 0.03)' }, ticks: { color: '#71717a', font: { size: 9 } } }
-                      }
-                    }}
-                  />
-                </div>
+                        datasets: [{
+                          label: 'Propriétés',
+                          data: (() => {
+                            const usages: { [key: string]: number } = {}
+                            terrainsData
+                              .filter(t =>
+                                (filterTerrainType === 'all' || t.entite === filterTerrainType) &&
+                                (filterTerrainSecteur === 'all' || t.statut === filterTerrainSecteur)
+                              )
+                              .forEach(t => {
+                                usages[t.usage] = (usages[t.usage] || 0) + 1
+                              })
+                            return Object.entries(usages)
+                              .sort((a, b) => b[1] - a[1])
+                              .map(([, count]) => count)
+                          })(),
+                          backgroundColor: '#34A853',
+                          borderWidth: 0,
+                        }]
+                      }}
+                      options={{
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        indexAxis: 'y' as const,
+                        plugins: {
+                          legend: { display: false },
+                          tooltip: { backgroundColor: '#0A0A0A', titleColor: '#ffffff', bodyColor: '#a1a1aa' }
+                        },
+                        scales: {
+                          x: { grid: { color: 'rgba(255, 255, 255, 0.03)' }, ticks: { color: '#71717a', font: { size: 10 } } },
+                          y: { grid: { color: 'rgba(255, 255, 255, 0.03)' }, ticks: { color: '#71717a', font: { size: 9 } } }
+                        }
+                      }}
+                    />
+                  </div>
                 </AnimatedChart>
               </div>
 
               {/* Par Statut */}
               <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
-                <h3 className="text-sm font-medium text-white mb-4">Répartition par Statut</h3>
-                <AnimatedChart delay={1900}>
-                <div className="h-[200px]">
-                  <Doughnut
-                    data={{
-                      labels: (() => {
-                        const statuts = Array.from(new Set(terrainsData
-                          .filter(t =>
-                            (filterTerrainType === 'all' || t.entite === filterTerrainType) &&
-                            (filterTerrainTheme === 'all' || t.usage === filterTerrainTheme)
-                          )
-                          .map(t => t.statut)))
-                        return statuts
-                      })(),
-                      datasets: [{
-                        data: (() => {
+                <div className="flex items-center justify-between mb-4">
+                  <h3 className="text-sm font-medium text-white">Répartition par Statut</h3>
+                  <ChartDownloadButton chartId="terrains-statut-chart" filename="Terrains_Par_Statut" />
+                </div>
+                <AnimatedChart delay={475}>
+                  <div id="terrains-statut-chart" className="h-[200px]">
+                    <Doughnut
+                      data={{
+                        labels: (() => {
                           const statuts = Array.from(new Set(terrainsData
                             .filter(t =>
                               (filterTerrainType === 'all' || t.entite === filterTerrainType) &&
                               (filterTerrainTheme === 'all' || t.usage === filterTerrainTheme)
                             )
                             .map(t => t.statut)))
-                          return statuts.map(statut => terrainsData.filter(t =>
-                            (filterTerrainType === 'all' || t.entite === filterTerrainType) &&
-                            (filterTerrainTheme === 'all' || t.usage === filterTerrainTheme) &&
-                            t.statut === statut
-                          ).length)
+                          return statuts
                         })(),
-                        backgroundColor: ['#34A853', '#4285F4', '#FBBC04', '#EA4335'],
-                        borderWidth: 0,
-                      }]
-                    }}
-                    options={{
-                      responsive: true,
-                      maintainAspectRatio: false,
-                      plugins: {
-                        legend: { display: true, position: 'bottom', labels: { color: '#a1a1aa', font: { size: 10 } } },
-                        tooltip: { backgroundColor: '#0A0A0A', titleColor: '#ffffff', bodyColor: '#a1a1aa' }
-                      }
-                    }}
-                  />
-                </div>
+                        datasets: [{
+                          data: (() => {
+                            const statuts = Array.from(new Set(terrainsData
+                              .filter(t =>
+                                (filterTerrainType === 'all' || t.entite === filterTerrainType) &&
+                                (filterTerrainTheme === 'all' || t.usage === filterTerrainTheme)
+                              )
+                              .map(t => t.statut)))
+                            return statuts.map(statut => terrainsData.filter(t =>
+                              (filterTerrainType === 'all' || t.entite === filterTerrainType) &&
+                              (filterTerrainTheme === 'all' || t.usage === filterTerrainTheme) &&
+                              t.statut === statut
+                            ).length)
+                          })(),
+                          backgroundColor: ['#34A853', '#4285F4', '#FBBC04', '#EA4335'],
+                          borderWidth: 0,
+                        }]
+                      }}
+                      options={{
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                          legend: { display: true, position: 'bottom', labels: { color: '#a1a1aa', font: { size: 10 } } },
+                          tooltip: { backgroundColor: '#0A0A0A', titleColor: '#ffffff', bodyColor: '#a1a1aa' }
+                        }
+                      }}
+                    />
+                  </div>
                 </AnimatedChart>
               </div>
             </div>
@@ -3002,23 +3744,15 @@ export default function DashboardPage() {
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               {/* Par Durée */}
               <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
-                <h3 className="text-sm font-medium text-white mb-4">Répartition par Durée</h3>
-                <AnimatedChart delay={2000}>
-                <div className="h-[200px]">
-                  <Doughnut
-                    data={{
-                      labels: (() => {
-                        const durees = Array.from(new Set(terrainsData
-                          .filter(t =>
-                            (filterTerrainType === 'all' || t.entite === filterTerrainType) &&
-                            (filterTerrainTheme === 'all' || t.usage === filterTerrainTheme) &&
-                            (filterTerrainSecteur === 'all' || t.statut === filterTerrainSecteur)
-                          )
-                          .map(t => t.duree)))
-                        return durees
-                      })(),
-                      datasets: [{
-                        data: (() => {
+                <div className="flex items-center justify-between mb-4">
+                  <h3 className="text-sm font-medium text-white">Répartition par Durée</h3>
+                  <ChartDownloadButton chartId="terrains-duree-chart" filename="Terrains_Par_Duree" />
+                </div>
+                <AnimatedChart delay={500}>
+                  <div id="terrains-duree-chart" className="h-[200px]">
+                    <Doughnut
+                      data={{
+                        labels: (() => {
                           const durees = Array.from(new Set(terrainsData
                             .filter(t =>
                               (filterTerrainType === 'all' || t.entite === filterTerrainType) &&
@@ -3026,60 +3760,52 @@ export default function DashboardPage() {
                               (filterTerrainSecteur === 'all' || t.statut === filterTerrainSecteur)
                             )
                             .map(t => t.duree)))
-                          return durees.map(duree => terrainsData.filter(t =>
-                            (filterTerrainType === 'all' || t.entite === filterTerrainType) &&
-                            (filterTerrainTheme === 'all' || t.usage === filterTerrainTheme) &&
-                            (filterTerrainSecteur === 'all' || t.statut === filterTerrainSecteur) &&
-                            t.duree === duree
-                          ).length)
+                          return durees
                         })(),
-                        backgroundColor: ['#4285F4', '#34A853', '#FBBC04', '#EA4335', '#8B5CF6'],
-                        borderWidth: 0,
-                      }]
-                    }}
-                    options={{
-                      responsive: true,
-                      maintainAspectRatio: false,
-                      plugins: {
-                        legend: { display: true, position: 'bottom', labels: { color: '#a1a1aa', font: { size: 10 } } },
-                        tooltip: { backgroundColor: '#0A0A0A', titleColor: '#ffffff', bodyColor: '#a1a1aa' }
-                      }
-                    }}
-                  />
-                </div>
+                        datasets: [{
+                          data: (() => {
+                            const durees = Array.from(new Set(terrainsData
+                              .filter(t =>
+                                (filterTerrainType === 'all' || t.entite === filterTerrainType) &&
+                                (filterTerrainTheme === 'all' || t.usage === filterTerrainTheme) &&
+                                (filterTerrainSecteur === 'all' || t.statut === filterTerrainSecteur)
+                              )
+                              .map(t => t.duree)))
+                            return durees.map(duree => terrainsData.filter(t =>
+                              (filterTerrainType === 'all' || t.entite === filterTerrainType) &&
+                              (filterTerrainTheme === 'all' || t.usage === filterTerrainTheme) &&
+                              (filterTerrainSecteur === 'all' || t.statut === filterTerrainSecteur) &&
+                              t.duree === duree
+                            ).length)
+                          })(),
+                          backgroundColor: ['#4285F4', '#34A853', '#FBBC04', '#EA4335', '#8B5CF6'],
+                          borderWidth: 0,
+                        }]
+                      }}
+                      options={{
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                          legend: { display: true, position: 'bottom', labels: { color: '#a1a1aa', font: { size: 10 } } },
+                          tooltip: { backgroundColor: '#0A0A0A', titleColor: '#ffffff', bodyColor: '#a1a1aa' }
+                        }
+                      }}
+                    />
+                  </div>
                 </AnimatedChart>
               </div>
 
               {/* Documents Manquants */}
               <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
-                <h3 className="text-sm font-medium text-white mb-4">Top Documents Manquants</h3>
-                <AnimatedChart delay={2100}>
-                <div className="h-[200px]">
-                  <Bar
-                    data={{
-                      labels: (() => {
-                        const docs: { [key: string]: number } = {}
-                        terrainsData
-                          .filter(t =>
-                            (filterTerrainType === 'all' || t.entite === filterTerrainType) &&
-                            (filterTerrainTheme === 'all' || t.usage === filterTerrainTheme) &&
-                            (filterTerrainSecteur === 'all' || t.statut === filterTerrainSecteur) &&
-                            t.documentManquants && t.documentManquants.trim() !== ''
-                          )
-                          .forEach(t => {
-                            const doc = t.documentManquants.length > 20
-                              ? t.documentManquants.substring(0, 20) + '...'
-                              : t.documentManquants
-                            docs[doc] = (docs[doc] || 0) + 1
-                          })
-                        return Object.entries(docs)
-                          .sort((a, b) => b[1] - a[1])
-                          .slice(0, 5)
-                          .map(([doc]) => doc)
-                      })(),
-                      datasets: [{
-                        label: 'Propriétés',
-                        data: (() => {
+                <div className="flex items-center justify-between mb-4">
+                  <h3 className="text-sm font-medium text-white">Top Documents Manquants</h3>
+                  <ChartDownloadButton chartId="terrains-documents-chart" filename="Terrains_Documents_Manquants" />
+                </div>
+                <AnimatedChart delay={525}>
+                  <div id="terrains-documents-chart" className="h-[200px]">
+                    <Bar
+                      data={{
+                        labels: (() => {
                           const docs: { [key: string]: number } = {}
                           terrainsData
                             .filter(t =>
@@ -3097,56 +3823,63 @@ export default function DashboardPage() {
                           return Object.entries(docs)
                             .sort((a, b) => b[1] - a[1])
                             .slice(0, 5)
-                            .map(([, count]) => count)
+                            .map(([doc]) => doc)
                         })(),
-                        backgroundColor: ['#EA4335', '#FBBC04', '#4285F4', '#34A853', '#8B5CF6'],
-                        borderWidth: 0,
-                      }]
-                    }}
-                    options={{
-                      responsive: true,
-                      maintainAspectRatio: false,
-                      indexAxis: 'y' as const,
-                      plugins: {
-                        legend: { display: false },
-                        tooltip: { backgroundColor: '#0A0A0A', titleColor: '#ffffff', bodyColor: '#a1a1aa' }
-                      },
-                      scales: {
-                        x: { grid: { color: 'rgba(255, 255, 255, 0.03)' }, ticks: { color: '#71717a', font: { size: 10 } } },
-                        y: { grid: { color: 'rgba(255, 255, 255, 0.03)' }, ticks: { color: '#71717a', font: { size: 8 } } }
-                      }
-                    }}
-                  />
-                </div>
+                        datasets: [{
+                          label: 'Propriétés',
+                          data: (() => {
+                            const docs: { [key: string]: number } = {}
+                            terrainsData
+                              .filter(t =>
+                                (filterTerrainType === 'all' || t.entite === filterTerrainType) &&
+                                (filterTerrainTheme === 'all' || t.usage === filterTerrainTheme) &&
+                                (filterTerrainSecteur === 'all' || t.statut === filterTerrainSecteur) &&
+                                t.documentManquants && t.documentManquants.trim() !== ''
+                              )
+                              .forEach(t => {
+                                const doc = t.documentManquants.length > 20
+                                  ? t.documentManquants.substring(0, 20) + '...'
+                                  : t.documentManquants
+                                docs[doc] = (docs[doc] || 0) + 1
+                              })
+                            return Object.entries(docs)
+                              .sort((a, b) => b[1] - a[1])
+                              .slice(0, 5)
+                              .map(([, count]) => count)
+                          })(),
+                          backgroundColor: ['#EA4335', '#FBBC04', '#4285F4', '#34A853', '#8B5CF6'],
+                          borderWidth: 0,
+                        }]
+                      }}
+                      options={{
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        indexAxis: 'y' as const,
+                        plugins: {
+                          legend: { display: false },
+                          tooltip: { backgroundColor: '#0A0A0A', titleColor: '#ffffff', bodyColor: '#a1a1aa' }
+                        },
+                        scales: {
+                          x: { grid: { color: 'rgba(255, 255, 255, 0.03)' }, ticks: { color: '#71717a', font: { size: 10 } } },
+                          y: { grid: { color: 'rgba(255, 255, 255, 0.03)' }, ticks: { color: '#71717a', font: { size: 8 } } }
+                        }
+                      }}
+                    />
+                  </div>
                 </AnimatedChart>
               </div>
 
               {/* Par Année d'Émission */}
               <div className="bg-surfaceHighlight/50 border border-border rounded-lg p-4">
-                <h3 className="text-sm font-medium text-white mb-4">Titres par Année d'Émission</h3>
-                <AnimatedChart delay={2200}>
-                <div className="h-[200px]">
-                  <Bar
-                    data={{
-                      labels: (() => {
-                        const annees: { [key: string]: number } = {}
-                        terrainsData
-                          .filter(t =>
-                            (filterTerrainType === 'all' || t.entite === filterTerrainType) &&
-                            (filterTerrainTheme === 'all' || t.usage === filterTerrainTheme) &&
-                            (filterTerrainSecteur === 'all' || t.statut === filterTerrainSecteur)
-                          )
-                          .forEach(t => {
-                            if (t.dateEmission) {
-                              const annee = t.dateEmission.substring(0, 4)
-                              annees[annee] = (annees[annee] || 0) + 1
-                            }
-                          })
-                        return Object.keys(annees).sort()
-                      })(),
-                      datasets: [{
-                        label: 'Titres émis',
-                        data: (() => {
+                <div className="flex items-center justify-between mb-4">
+                  <h3 className="text-sm font-medium text-white">Titres par Année d'Émission</h3>
+                  <ChartDownloadButton chartId="terrains-annee-chart" filename="Terrains_Par_Annee" />
+                </div>
+                <AnimatedChart delay={550}>
+                  <div id="terrains-annee-chart" className="h-[200px]">
+                    <Bar
+                      data={{
+                        labels: (() => {
                           const annees: { [key: string]: number } = {}
                           terrainsData
                             .filter(t =>
@@ -3160,26 +3893,44 @@ export default function DashboardPage() {
                                 annees[annee] = (annees[annee] || 0) + 1
                               }
                             })
-                          return Object.keys(annees).sort().map(a => annees[a])
+                          return Object.keys(annees).sort()
                         })(),
-                        backgroundColor: '#8B5CF6',
-                        borderWidth: 0,
-                      }]
-                    }}
-                    options={{
-                      responsive: true,
-                      maintainAspectRatio: false,
-                      plugins: {
-                        legend: { display: false },
-                        tooltip: { backgroundColor: '#0A0A0A', titleColor: '#ffffff', bodyColor: '#a1a1aa' }
-                      },
-                      scales: {
-                        x: { grid: { color: 'rgba(255, 255, 255, 0.03)' }, ticks: { color: '#71717a', font: { size: 10 } } },
-                        y: { grid: { color: 'rgba(255, 255, 255, 0.03)' }, ticks: { color: '#71717a', font: { size: 10 } } }
-                      }
-                    }}
-                  />
-                </div>
+                        datasets: [{
+                          label: 'Titres émis',
+                          data: (() => {
+                            const annees: { [key: string]: number } = {}
+                            terrainsData
+                              .filter(t =>
+                                (filterTerrainType === 'all' || t.entite === filterTerrainType) &&
+                                (filterTerrainTheme === 'all' || t.usage === filterTerrainTheme) &&
+                                (filterTerrainSecteur === 'all' || t.statut === filterTerrainSecteur)
+                              )
+                              .forEach(t => {
+                                if (t.dateEmission) {
+                                  const annee = t.dateEmission.substring(0, 4)
+                                  annees[annee] = (annees[annee] || 0) + 1
+                                }
+                              })
+                            return Object.keys(annees).sort().map(a => annees[a])
+                          })(),
+                          backgroundColor: '#8B5CF6',
+                          borderWidth: 0,
+                        }]
+                      }}
+                      options={{
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                          legend: { display: false },
+                          tooltip: { backgroundColor: '#0A0A0A', titleColor: '#ffffff', bodyColor: '#a1a1aa' }
+                        },
+                        scales: {
+                          x: { grid: { color: 'rgba(255, 255, 255, 0.03)' }, ticks: { color: '#71717a', font: { size: 10 } } },
+                          y: { grid: { color: 'rgba(255, 255, 255, 0.03)' }, ticks: { color: '#71717a', font: { size: 10 } } }
+                        }
+                      }}
+                    />
+                  </div>
                 </AnimatedChart>
               </div>
             </div>
@@ -3225,25 +3976,23 @@ export default function DashboardPage() {
                           <td className="p-2 font-mono text-zinc-500">{item.numero}</td>
                           <td className="p-2">{item.nom}</td>
                           <td className="p-2">
-                            <span className={`px-2 py-0.5 rounded text-[10px] ${
-                              item.entite.includes('SPRL') ? 'bg-blue-500/20 text-blue-400' :
-                              item.entite.includes('Developpement') ? 'bg-green-500/20 text-green-400' :
-                              item.entite.includes('Energie') ? 'bg-yellow-500/20 text-yellow-400' :
-                              item.entite.includes('Fondation') ? 'bg-purple-500/20 text-purple-400' :
-                              'bg-red-500/20 text-red-400'
-                            }`}>
+                            <span className={`px-2 py-0.5 rounded text-[10px] ${item.entite.includes('SPRL') ? 'bg-blue-500/20 text-blue-400' :
+                                item.entite.includes('Developpement') ? 'bg-green-500/20 text-green-400' :
+                                  item.entite.includes('Energie') ? 'bg-yellow-500/20 text-yellow-400' :
+                                    item.entite.includes('Fondation') ? 'bg-purple-500/20 text-purple-400' :
+                                      'bg-red-500/20 text-red-400'
+                              }`}>
                               {item.entite}
                             </span>
                           </td>
                           <td className="p-2 text-xs">{item.usage}</td>
                           <td className="p-2 font-mono">{item.superficie}</td>
                           <td className="p-2">
-                            <span className={`px-2 py-0.5 rounded text-[10px] ${
-                              item.statut === 'Actif' ? 'bg-emerald-500/20 text-emerald-400' :
-                              item.statut === 'Paye' ? 'bg-blue-500/20 text-blue-400' :
-                              item.statut === 'En cours' ? 'bg-yellow-500/20 text-yellow-400' :
-                              'bg-purple-500/20 text-purple-400'
-                            }`}>
+                            <span className={`px-2 py-0.5 rounded text-[10px] ${item.statut === 'Actif' ? 'bg-emerald-500/20 text-emerald-400' :
+                                item.statut === 'Paye' ? 'bg-blue-500/20 text-blue-400' :
+                                  item.statut === 'En cours' ? 'bg-yellow-500/20 text-yellow-400' :
+                                    'bg-purple-500/20 text-purple-400'
+                              }`}>
                               {item.statut}
                             </span>
                           </td>

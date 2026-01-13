@@ -15,7 +15,9 @@ import {
   Newspaper,
   Mountain,
   CalendarDays,
-  MessageSquare
+  MessageSquare,
+  FileBarChart,
+  Calendar
 } from 'lucide-react'
 
 interface NavItem {
@@ -39,6 +41,8 @@ export default function Sidebar({ activeTab, onTabChange, userName = 'Utilisateu
 
   const allNavItems: NavItem[] = [
     { id: 'dashboard', label: 'Vue Générale', icon: LayoutGrid, group: 'workspace' },
+    { id: 'reports', label: 'Rapports', icon: FileBarChart, group: 'workspace' },
+    { id: 'scheduled-reports', label: 'Rapports Programmés', icon: Calendar, group: 'workspace' },
     { id: 'activites', label: 'Activités Terrain', icon: Radar, group: 'data' },
     { id: 'contenu-media', label: 'Contenu Multimédia', icon: CalendarDays, group: 'data' },
     { id: 'visites', label: 'Visites & Stages', icon: Users, group: 'data' },
@@ -49,10 +53,12 @@ export default function Sidebar({ activeTab, onTabChange, userName = 'Utilisateu
     { id: 'ora', label: 'Assistant IA', icon: MessageSquare, badge: true, group: 'data' },
   ]
 
-  // Filter navItems based on userRole - only show Ora tab for owner
-  const navItems = userRole === 'owner'
-    ? allNavItems
-    : allNavItems.filter(item => item.id !== 'ora')
+  // Filter navItems based on userRole - show reports for owner/admin, Ora only for owner
+  const navItems = allNavItems.filter(item => {
+    if (item.id === 'ora' && userRole !== 'owner') return false
+    if ((item.id === 'reports' || item.id === 'scheduled-reports') && !['owner', 'admin'].includes(userRole)) return false
+    return true
+  })
 
   const groupedItems = {
     workspace: navItems.filter(item => item.group === 'workspace'),
@@ -61,6 +67,10 @@ export default function Sidebar({ activeTab, onTabChange, userName = 'Utilisateu
   }
 
   const handleNavClick = (id: string) => {
+    if (id === 'reports') {
+      router.push('/reports')
+      return
+    }
     if (onTabChange) {
       onTabChange(id)
     }
@@ -180,7 +190,27 @@ export default function Sidebar({ activeTab, onTabChange, userName = 'Utilisateu
           ))}
         </div>
 
-        {/* Group 3: Settings */}
+        {/* Group 3: Reports (Owner/Admin only) */}
+        {(userRole === 'owner' || userRole === 'admin') && (
+          <div className="space-y-0.5 px-2">
+            <div className="px-2 pb-1.5">
+              <span className="text-[10px] font-medium text-zinc-600 uppercase tracking-widest">Rapports</span>
+            </div>
+            <button
+              onClick={() => handleNavClick('reports')}
+              className={`flex items-center gap-2.5 px-2 py-1.5 rounded-md transition-colors w-full group ${
+                pathname === '/reports'
+                  ? 'bg-surfaceHighlight border border-border text-white'
+                  : 'text-zinc-500 hover:text-zinc-300 hover:bg-white/[0.02]'
+              }`}
+            >
+              <FileBarChart className="w-4 h-4 opacity-70 group-hover:opacity-100" />
+              <span className="text-[13px]">Génération Rapports</span>
+            </button>
+          </div>
+        )}
+
+        {/* Group 4: Settings */}
         <div className="space-y-0.5 px-2">
           <div className="px-2 pb-1.5">
             <span className="text-[10px] font-medium text-zinc-600 uppercase tracking-widest">Système</span>

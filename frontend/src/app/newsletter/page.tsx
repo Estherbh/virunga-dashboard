@@ -66,7 +66,7 @@ export default function NewsletterPage() {
       {/* Hero Section */}
       <section className="max-w-4xl mx-auto px-6 py-16 text-center">
         <h2 className="text-4xl font-bold mb-4 bg-gradient-to-r from-white to-zinc-400 bg-clip-text text-transparent">
-          Restez informé des actualités du parc
+          Bienvenue sur le newsletter du Parc national de Virunga
         </h2>
         <p className="text-zinc-400 text-lg mb-8 max-w-2xl mx-auto">
           Recevez nos dernières nouvelles sur la conservation, les activités communautaires, 
@@ -185,7 +185,6 @@ export default function NewsletterPage() {
       {/* Footer */}
       <footer className="border-t border-[#1F1F1F] mt-16">
         <div className="max-w-6xl mx-auto px-6 py-8 text-center text-zinc-600 text-sm">
-          <p>© 2025 Eureka.Px - All Rights Reserved</p>
           <p className="mt-2 text-xs text-zinc-700">
             Parc National des Virunga - République Démocratique du Congo
           </p>

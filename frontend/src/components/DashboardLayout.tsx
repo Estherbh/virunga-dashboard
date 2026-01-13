@@ -1,9 +1,11 @@
 'use client'
 
-import { ReactNode } from 'react'
+import { ReactNode, useState } from 'react'
 import Sidebar from './Sidebar'
 import { Search, Bell } from 'lucide-react'
 import { PresentationButton } from './PresentationMode'
+import NotificationsPanel from './NotificationsPanel'
+import GlobalSearch from './GlobalSearch'
 
 interface DashboardLayoutProps {
   children: ReactNode
@@ -24,6 +26,9 @@ export default function DashboardLayout({
   title = 'Vue Générale',
   subtitle = 'Tableau de Bord'
 }: DashboardLayoutProps) {
+  const [showNotifications, setShowNotifications] = useState(false)
+  const [showSearch, setShowSearch] = useState(false)
+
   return (
     <div className="h-screen w-full flex bg-bg p-3 gap-3">
       <div className="absolute inset-0 bg-noise pointer-events-none z-0"></div>
@@ -48,12 +53,31 @@ export default function DashboardLayout({
             </div>
             <div className="h-4 w-[1px] bg-border mx-1"></div>
             <PresentationButton />
-            <button className="text-zinc-500 hover:text-white hover:scale-110 transition-all duration-200">
-              <Search className="w-4 h-4" />
-            </button>
-            <button className="text-zinc-500 hover:text-white hover:scale-110 transition-all duration-200">
-              <Bell className="w-4 h-4" />
-            </button>
+            <div className="relative">
+              <button
+                onClick={() => setShowSearch(!showSearch)}
+                className="text-zinc-500 hover:text-white hover:scale-110 transition-all duration-200"
+              >
+                <Search className="w-4 h-4" />
+              </button>
+              {showSearch && (
+                <GlobalSearch onClose={() => setShowSearch(false)} />
+              )}
+            </div>
+            <div className="relative">
+              <button
+                onClick={() => setShowNotifications(!showNotifications)}
+                className="text-zinc-500 hover:text-white hover:scale-110 transition-all duration-200 relative"
+              >
+                <Bell className="w-4 h-4" />
+              </button>
+              {showNotifications && (
+                <NotificationsPanel
+                  userRole={userRole}
+                  onClose={() => setShowNotifications(false)}
+                />
+              )}
+            </div>
           </div>
         </header>
 

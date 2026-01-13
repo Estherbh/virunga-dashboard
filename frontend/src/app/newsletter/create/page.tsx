@@ -2,10 +2,22 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
+import { Upload, X, File, Image as ImageIcon } from 'lucide-react'
+
+interface Attachment {
+  id: string
+  file: File
+  url?: string
+  name: string
+  size: number
+  type: string
+}
 
 export default function CreateNewsletter() {
   const router = useRouter()
   const [loading, setLoading] = useState(false)
+  const [uploading, setUploading] = useState(false)
+  const [attachments, setAttachments] = useState<Attachment[]>([])
   const [formData, setFormData] = useState({
     titre: '',
     sujet: '',
@@ -22,6 +34,69 @@ export default function CreateNewsletter() {
     'Énergie',
     'Général'
   ]
+
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = e.target.files
+    if (!files || files.length === 0) return
+
+    setUploading(true)
+    try {
+      for (const file of Array.from(files)) {
+        // Vérifier le type
+        const allowedTypes = ['application/pdf', 'image/jpeg', 'image/jpg', 'image/png', 'image/gif']
+        if (!allowedTypes.includes(file.type)) {
+          alert(`Type de fichier non autorisé: ${file.name}. Autorisés: PDF, JPG, PNG, GIF`)
+          continue
+        }
+
+        // Vérifier la taille (max 10MB)
+        if (file.size > 10 * 1024 * 1024) {
+          alert(`Fichier trop volumineux: ${file.name}. Maximum: 10MB`)
+          continue
+        }
+
+        // Upload vers backend
+        const formData = new FormData()
+        formData.append('file', file)
+
+        const response = await fetch('/api/v1/newsletter/upload-attachment', {
+          method: 'POST',
+          body: formData
+        })
+
+        if (response.ok) {
+          const data = await response.json()
+          setAttachments(prev => [...prev, {
+            id: data.url.split('/').pop()?.split('.')[0] || Date.now().toString(),
+            file,
+            url: data.url,
+            name: data.filename,
+            size: data.size,
+            type: data.type
+          }])
+        } else {
+          alert(`Erreur upload: ${file.name}`)
+        }
+      }
+    } catch (error) {
+      console.error(error)
+      alert('Erreur lors de l\'upload des fichiers')
+    } finally {
+      setUploading(false)
+      // Reset input
+      e.target.value = ''
+    }
+  }
+
+  const removeAttachment = (id: string) => {
+    setAttachments(prev => prev.filter(a => a.id !== id))
+  }
+
+  const formatFileSize = (bytes: number) => {
+    if (bytes < 1024) return bytes + ' B'
+    if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB'
+    return (bytes / (1024 * 1024)).toFixed(1) + ' MB'
+  }
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -117,6 +192,66 @@ export default function CreateNewsletter() {
                 <option key={theme} value={theme}>{theme}</option>
               ))}
             </select>
+          </div>
+
+          {/* Upload Fichiers */}
+          <div>
+            <label className="block text-sm font-medium text-white mb-2">
+              Pièces jointes (PDF, Images)
+            </label>
+            <div className="border-2 border-dashed border-zinc-700 rounded-lg p-6 text-center hover:border-emerald-500 transition-colors">
+              <input
+                type="file"
+                id="file-upload"
+                accept=".pdf,.jpg,.jpeg,.png,.gif"
+                multiple
+                onChange={handleFileUpload}
+                className="hidden"
+                disabled={uploading}
+              />
+              <label
+                htmlFor="file-upload"
+                className={`cursor-pointer flex flex-col items-center gap-2 ${uploading ? 'opacity-50 cursor-not-allowed' : ''}`}
+              >
+                <Upload className="w-8 h-8 text-zinc-500" />
+                <div>
+                  <span className="text-emerald-500 hover:text-emerald-400">Cliquez pour uploader</span>
+                  <span className="text-zinc-500"> ou glissez-déposez</span>
+                </div>
+                <p className="text-xs text-zinc-500">PDF, JPG, PNG, GIF (max 10MB par fichier)</p>
+              </label>
+            </div>
+
+            {/* Liste des fichiers uploadés */}
+            {attachments.length > 0 && (
+              <div className="mt-4 space-y-2">
+                {attachments.map(att => (
+                  <div
+                    key={att.id}
+                    className="flex items-center justify-between bg-zinc-900 border border-zinc-700 rounded-lg p-3"
+                  >
+                    <div className="flex items-center gap-3">
+                      {att.type.startsWith('image/') ? (
+                        <ImageIcon className="w-5 h-5 text-emerald-500" />
+                      ) : (
+                        <File className="w-5 h-5 text-blue-500" />
+                      )}
+                      <div>
+                        <div className="text-sm text-white">{att.name}</div>
+                        <div className="text-xs text-zinc-500">{formatFileSize(att.size)}</div>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => removeAttachment(att.id)}
+                      className="text-red-400 hover:text-red-300 p-1"
+                    >
+                      <X className="w-4 h-4" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
 
           {/* Contenu */}

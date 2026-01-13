@@ -57,12 +57,12 @@ export default function NewsletterSubscribe() {
       <div className="absolute inset-0 bg-[url('/noise.png')] opacity-[0.02] pointer-events-none"></div>
 
       {/* Hero Section */}
-      <div className="relative z-10 container mx-auto px-4 pt-16 pb-8">
+      <div className="relative z-10 container mx-auto px-4 py-8 md:pt-16 md:pb-8">
         <div className="max-w-6xl mx-auto">
           {/* Navigation Link */}
           <Link
             href="/dashboard"
-            className="inline-flex items-center gap-2 text-zinc-400 hover:text-white transition-colors mb-8 group"
+            className="inline-flex items-center gap-2 text-zinc-400 hover:text-white transition-colors mb-6 md:mb-8 group"
           >
             <svg className="w-4 h-4 group-hover:-translate-x-1 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
@@ -71,38 +71,37 @@ export default function NewsletterSubscribe() {
           </Link>
 
           {/* Hero Content */}
-          <div className="grid lg:grid-cols-2 gap-12 items-center mb-16">
+          <div className="grid lg:grid-cols-2 gap-8 md:gap-12 items-center mb-12 md:mb-16">
             {/* Left Column - Text */}
-            <div className="text-white space-y-6">
+            <div className="text-white space-y-4 md:space-y-6">
               {/* Logo Virunga */}
-              <div className="mb-8">
+              <div className="mb-4 md:mb-6">
                 <Image
-                  src="/assets/logo/logo-virunga.png"
+                  src="/logo-virunga-2.png"
                   alt="Logo Parc National des Virunga"
                   width={120}
                   height={120}
-                  className="object-contain"
+                  className="object-contain w-24 h-24 md:w-32 md:h-32 lg:w-40 lg:h-40"
                   onError={(e) => {
-                    // Fallback if logo not found
-                    e.currentTarget.style.display = 'none'
+                    e.currentTarget.src = '/assets/logo/logo-virunga.png'
                   }}
                 />
               </div>
 
-              <h1 className="text-5xl lg:text-6xl font-bold leading-tight">
-                Restez Connecté au
+              <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold leading-tight">
+                Bienvenue sur la Newsletter du
                 <span className="block text-transparent bg-clip-text bg-gradient-to-r from-orange-400 to-orange-300">
-                  PNVi
+                  Parc National des Virunga
                 </span>
               </h1>
 
-              <p className="text-xl text-zinc-300 leading-relaxed">
+              <p className="text-base md:text-lg lg:text-xl text-zinc-300 leading-relaxed">
                 Recevez en exclusivité les dernières nouvelles sur la conservation,
                 le développement communautaire et les initiatives du Parc National des Virunga.
               </p>
 
               {/* Social Media Icons */}
-              <div className="flex gap-4 pt-4">
+              <div className="flex gap-3 md:gap-4 pt-2 md:pt-4">
                 <a
                   href="https://instagram.com/virunga"
                   target="_blank"
@@ -131,7 +130,7 @@ export default function NewsletterSubscribe() {
             </div>
 
             {/* Right Column - Form */}
-            <div className="bg-zinc-900 border border-zinc-800 rounded-2xl shadow-2xl overflow-hidden hover:scale-105 transition-transform duration-300">
+            <div className="bg-zinc-900 border border-zinc-800 rounded-2xl shadow-2xl overflow-hidden hover:scale-105 transition-transform duration-300 w-full">
               {/* Form Header */}
               <div className="bg-gradient-to-r from-orange-600 to-orange-500 p-6">
                 <div className="flex items-center gap-3 mb-2">
@@ -228,12 +227,12 @@ export default function NewsletterSubscribe() {
                     className="w-full px-4 py-2.5 bg-zinc-800 border border-zinc-700 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent transition-all text-white"
                   >
                     <option value="">Sélectionnez un secteur</option>
-                    <option value="Mikeno">🏔️ Mikeno</option>
-                    <option value="Nyiragongo">🌋 Nyiragongo</option>
-                    <option value="Rutshuru">🌿 Rutshuru</option>
-                    <option value="Ishango">🏞️ Ishango</option>
-                    <option value="Mutsora">🌾 Mutsora</option>
-                    <option value="Tous">🌍 Tous les secteurs</option>
+                    <option value="Mikeno">Mikeno</option>
+                    <option value="Nyiragongo">Nyiragongo</option>
+                    <option value="Rutshuru">Rutshuru</option>
+                    <option value="Ishango">Ishango</option>
+                    <option value="Mutsora">Mutsora</option>
+                    <option value="Tous">Tous les secteurs</option>
                   </select>
                 </div>
 
@@ -276,7 +275,7 @@ export default function NewsletterSubscribe() {
 
                 {/* Privacy Note */}
                 <p className="text-xs text-zinc-500 text-center leading-relaxed">
-                  🔒 En vous inscrivant, vous acceptez de recevoir nos newsletters.
+                  En vous inscrivant, vous acceptez de recevoir nos newsletters.
                   Désinscription possible à tout moment. Vos données sont protégées.
                 </p>
               </form>
@@ -285,28 +284,28 @@ export default function NewsletterSubscribe() {
 
           {/* Hero Images Gallery - Carousel */}
           <div className="mb-16">
-            <h2 className="text-3xl font-bold text-center text-white mb-8">
-              Découvrez la Beauté de Virunga
+            <h2 className="text-2xl md:text-3xl font-bold text-center text-white mb-8">
+              Restez informé des actions du Parc National des Virunga
             </h2>
             <PhotoCarousel
               photos={[
                 {
-                  src: '/assets/photos/hero-wildlife.png',
-                  alt: 'Gorilles des montagnes dans la forêt de Virunga',
-                  title: 'Gorilles de Montagne',
-                  description: 'Protégeons nos plus proches cousins'
+                  src: '/newsletter-photos/premiere-photo-du-carroussel.jpg',
+                  alt: 'Première photo du carrousel newsletter',
+                  title: 'La Biodiversité Unique',
+                  description: 'Protégeons notre patrimoine naturel exceptionnel'
                 },
                 {
-                  src: '/assets/photos/hero-elephants.png',
-                  alt: 'Éléphants africains dans la savane de Virunga',
-                  title: "Éléphants d'Afrique",
-                  description: 'Gardiens de la savane'
+                  src: '/newsletter-photos/hughcunningham-virungaorigins-61.jpg',
+                  alt: 'Photo Hugh Cunningham Virunga Origins',
+                  title: 'Virunga en Action',
+                  description: 'Découvrez nos initiatives de conservation'
                 },
                 {
-                  src: '/assets/photos/hero-community.png',
+                  src: '/newsletter-photos/communaute-locale.jpg',
                   alt: 'Communauté locale du Parc National des Virunga',
                   title: 'Notre Communauté',
-                  description: "Ensemble pour l'avenir"
+                  description: "Ensemble pour l'avenir durable"
                 }
               ]}
               autoPlay={true}
@@ -317,8 +316,7 @@ export default function NewsletterSubscribe() {
           {/* Footer */}
           <div className="text-center">
             <p className="text-zinc-500 text-sm">
-              © 2025 Parc National des Virunga - Tous droits réservés |
-              <Link href="/dashboard" className="hover:text-white transition-colors ml-1">
+              <Link href="/dashboard" className="hover:text-white transition-colors">
                 Accès Dashboard
               </Link>
             </p>
