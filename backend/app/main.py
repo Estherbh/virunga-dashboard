@@ -85,6 +85,46 @@ async def api_status():
     }
 
 
+@app.post("/api/v1/sync-google-data")
+async def sync_google_data():
+    """Synchronise les données depuis Google Drive vers PostgreSQL"""
+    import subprocess
+    import sys
+    from pathlib import Path
+
+    try:
+        # Chemin vers le script de synchronisation
+        script_path = Path(__file__).parent / "sync_google_data.py"
+
+        # Exécuter le script
+        result = subprocess.run(
+            [sys.executable, str(script_path)],
+            capture_output=True,
+            text=True,
+            cwd=Path(__file__).parent
+        )
+
+        if result.returncode == 0:
+            return {
+                "status": "success",
+                "message": "Synchronisation terminée",
+                "output": result.stdout
+            }
+        else:
+            return {
+                "status": "error",
+                "message": "Erreur de synchronisation",
+                "output": result.stdout,
+                "error": result.stderr
+            }
+
+    except Exception as e:
+        return {
+            "status": "error",
+            "message": f"Erreur lors de l'exécution: {str(e)}"
+        }
+
+
 # ==========================================
 # IMPORT DES ROUTES
 # ==========================================
