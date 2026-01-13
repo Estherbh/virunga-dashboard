@@ -1,11 +1,14 @@
 """
 Routes pour la newsletter
 """
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, UploadFile, File
 from sqlalchemy.orm import Session
 from pydantic import BaseModel, EmailStr
 from typing import List, Optional
 from datetime import datetime
+import os
+import uuid
+from pathlib import Path
 
 from app.core.database import get_db
 from app.models.newsletter import NewsletterSubscriber
@@ -398,3 +401,65 @@ async def get_campaign_stats(
         "click_rate": round(click_rate, 2),
         "sent_at": campaign.sent_at
     }
+
+
+# ==========================================
+# UPLOAD FICHIERS
+# ==========================================
+
+@router.post("/upload-attachment")
+async def upload_attachment(
+    file: UploadFile = File(...),
+    db: Session = Depends(get_db)
+):
+    """Upload un fichier (PDF, image) pour newsletter"""
+    
+    # Vérifier le type de fichier
+    allowed_extensions = {'.pdf', '.jpg', '.jpeg', '.png', '.gif'}
+    file_ext = Path(file.filename).suffix.lower()
+    
+    if file_ext not in allowed_extensions:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Type de fichier non autorisé. Autorisés: {', '.join(allowed_extensions)}"
+        )
+    
+    # Créer le dossier uploads s'il n'existe pas
+    upload_dir = Path("backend/uploads")
+    upload_dir.mkdir(parents=True, exist_ok=True)
+    
+    # Générer un nom de fichier unique
+    file_id = str(uuid.uuid4())
+    file_path = upload_dir / f"{file_id}{file_ext}"
+    
+    # Sauvegarder le fichier
+    try:
+        with open(file_path, "wb") as f:
+            content = await file.read()
+            f.write(content)
+        
+        # Retourner l'URL du fichier
+        return {
+            "success": True,
+            "url": f"/uploads/{file_id}{file_ext}",
+            "filename": file.filename,
+            "size": len(content),
+            "type": file.content_type
+        }
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Erreur lors de l'upload: {str(e)}")
+
+
+@router.get("/attachments/{file_id}")
+async def get_attachment(file_id: str):
+    """Récupérer un fichier uploadé"""
+    from fastapi.responses import FileResponse
+    
+    upload_dir = Path("backend/uploads")
+    # Chercher le fichier avec ce préfixe
+    files = list(upload_dir.glob(f"{file_id}*"))
+    
+    if not files:
+        raise HTTPException(status_code=404, detail="Fichier non trouvé")
+    
+    return FileResponse(files[0])

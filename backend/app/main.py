@@ -88,12 +88,16 @@ async def api_status():
 # ==========================================
 # IMPORT DES ROUTES
 # ==========================================
-from app.api.v1 import auth, newsletter, data, ora
+from app.api.v1 import auth, newsletter, data, ora, reports, notifications, search, scheduled_reports
 
 app.include_router(auth.router, prefix="/api/v1/auth", tags=["Authentication"])
 app.include_router(newsletter.router, prefix="/api/v1/newsletter", tags=["Newsletter"])
 app.include_router(data.router, prefix="/api/v1/data", tags=["Data"])
 app.include_router(ora.router, prefix="/api/v1/ora", tags=["Ora AI"])
+app.include_router(reports.router, prefix="/api/v1/reports", tags=["Reports"])
+app.include_router(notifications.router, prefix="/api/v1/notifications", tags=["Notifications"])
+app.include_router(search.router, prefix="/api/v1/search", tags=["Search"])
+app.include_router(scheduled_reports.router, prefix="/api/v1/scheduled-reports", tags=["Scheduled Reports"])
 
 
 if __name__ == "__main__":

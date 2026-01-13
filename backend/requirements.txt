@@ -38,11 +38,12 @@ Pillow==10.2.0
 
 # Database
 psycopg2-binary==2.9.9
-sqlalchemy==2.0.25
-alembic==1.13.1
+sqlalchemy>=2.0.36
+alembic>=1.14.0
 
-# Cache
+# Cache & Task Queue
 redis==5.0.1
+celery==5.3.4
 
 # HTTP Client
 httpx==0.26.0
