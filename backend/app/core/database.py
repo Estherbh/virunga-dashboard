@@ -13,10 +13,31 @@ DATABASE_URL = os.getenv(
     "postgresql://virunga:virunga123@postgres:5432/virunga_db"
 )
 
+# Gestion des sockets Unix pour Cloud SQL
+if DATABASE_URL and "host=/cloudsql/" in DATABASE_URL:
+    # Extraire les informations de connexion
+    import re
+    from sqlalchemy import create_engine
+    from sqlalchemy.engine.url import make_url
+    
+    # Parser l'URL pour extraire les composants
+    parsed_url = make_url(DATABASE_URL)
+    
+    # Créer une nouvelle URL avec le bon driver pour socket Unix
+    db_name = parsed_url.database
+    db_user = parsed_url.username
+    db_password = parsed_url.password
+    
+    # Utiliser le driver postgresql+pg8000 pour les sockets Unix
+    DATABASE_URL = f"postgresql+pg8000://{db_user}:{db_password}@/{db_name}?host=/cloudsql/virunga-dashboard:europe-west1:virunga-prod"
+
 # Création du moteur SQLAlchemy
 connect_args = {}
 if DATABASE_URL.startswith("sqlite"):
     connect_args = {"check_same_thread": False}
+elif "host=/cloudsql/" in DATABASE_URL:
+    # Pour Cloud SQL avec socket Unix
+    connect_args = {}
 
 engine = create_engine(
     DATABASE_URL,
