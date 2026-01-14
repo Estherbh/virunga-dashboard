@@ -13,7 +13,12 @@ export async function POST(request: NextRequest) {
     }
 
     // URL du backend depuis les variables d'environnement
-    const backendUrl = process.env.NEXT_PUBLIC_API_URL || 'https://virunga-backend-330868703848.europe-west1.run.app'
+    const backendUrlEnv = process.env.NEXT_PUBLIC_API_URL
+    let backendUrl = (backendUrlEnv || 'https://virunga-backend-330868703848.europe-west1.run.app').trim()
+    backendUrl = backendUrl.replace(/\/+$/, '')
+    if (!backendUrl.startsWith('http://') && !backendUrl.startsWith('https://')) {
+      backendUrl = `https://${backendUrl}`
+    }
 
     // Appel vers l'API backend
     const response = await fetch(`${backendUrl}/api/v1/auth/login`, {
@@ -24,7 +29,13 @@ export async function POST(request: NextRequest) {
       body: JSON.stringify({ email, password })
     })
 
-    const data = await response.json()
+    const responseText = await response.text()
+    let data: any = {}
+    try {
+      data = JSON.parse(responseText)
+    } catch {
+      data = { message: responseText }
+    }
 
     if (response.ok && data.success) {
       // Authentification réussie - retourner les données du backend
@@ -44,8 +55,11 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     console.error('Erreur lors de la connexion au backend:', error)
     return NextResponse.json(
-      { success: false, message: 'Erreur de connexion au serveur backend' },
-      { status: 500 }
+      {
+        success: false,
+        message: `Erreur de connexion au serveur backend: ${error instanceof Error ? error.message : String(error)}`
+      },
+      { status: 502 }
     )
   }
 }
