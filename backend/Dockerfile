@@ -30,6 +30,7 @@ RUN mkdir -p /app/credentials /tmp/newsletter_uploads
 # Copier le code source
 COPY app/ ./app/
 COPY scripts/ ./scripts/
+COPY sync_google_data.py ./
 
 # Exposer le port (Cloud Run utilise PORT=8080 par défaut)
 EXPOSE 8080

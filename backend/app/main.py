@@ -6,6 +6,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from contextlib import asynccontextmanager
 import logging
+import os
 
 # Configuration du logging
 logging.basicConfig(level=logging.INFO)
@@ -34,7 +35,7 @@ app = FastAPI(
 # Accepte tous les domaines Vercel automatiquement
 app.add_middleware(
     CORSMiddleware,
-    allow_origin_regex=r"https://.*\.vercel\.app",  # Tous les déploiements Vercel
+    allow_origin_regex=os.getenv("CORS_ALLOW_ORIGIN_REGEX", r"https://.*\.vercel\.app"),  # Tous les déploiements Vercel
     allow_origins=[
         "http://localhost:3000",
         "http://localhost:8000",
@@ -84,6 +85,12 @@ async def api_status():
         }
     }
 
+
+@app.get("/api/v1/stats")
+async def get_stats():
+    """Statistiques globales - Redirection vers /api/v1/data/stats"""
+    from app.api.v1.data import get_stats as data_get_stats
+    return await data_get_stats()
 
 @app.post("/api/v1/sync-google-data")
 async def sync_google_data():
