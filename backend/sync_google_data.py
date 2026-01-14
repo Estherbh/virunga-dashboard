@@ -17,20 +17,30 @@ from googleapiclient.discovery import build
 sys.path.append(str(Path(__file__).parent))
 
 from app.core.config import settings
-from app.models.user import User
-from app.models.newsletter import NewsletterCampaign, NewsletterSubscriber
+from app.models import User, NewsletterCampaign, NewsletterSubscriber
+
 from app.core.database import Base
 
-# Configuration Google Sheets
-SCOPES = ['https://www.googleapis.com/auth/spreadsheets.readonly']
-SPREADSHEET_ID = os.getenv('SPREADSHEET_ID', "1B7v3QJQ4J8K9L2M5N8P4Q7R9T2V5X8Y3Z6A9B2C5D8")  # ID de la spreadsheet Virunga
+# Configuration Google
+SCOPES = [
+    'https://www.googleapis.com/auth/spreadsheets.readonly',
+    'https://www.googleapis.com/auth/drive.readonly'
+]
+SPREADSHEET_ID = os.getenv('SPREADSHEET_ID')  # Optionnel si FOLDER_ID est utilisé
+FOLDER_ID = os.getenv('GOOGLE_DRIVE_FOLDER_ID')
 
 def get_google_credentials():
     """Récupère les credentials Google depuis le fichier ou les variables d'environnement"""
-    creds_path = os.getenv('GOOGLE_CREDENTIALS_PATH', '/app/credentials/google-credentials.json')
+    creds_path = os.getenv('GOOGLE_CREDENTIALS_PATH')
+    
+    # Si non défini, essayer le chemin local par défaut
+    if not creds_path:
+        base_dir = Path(__file__).parent.parent
+        creds_path = base_dir / 'credentials' / 'google-credentials.json'
 
     if os.path.exists(creds_path):
-        return service_account.Credentials.from_service_account_file(creds_path, scopes=SCOPES)
+        return service_account.Credentials.from_service_account_file(str(creds_path), scopes=SCOPES)
+
     else:
         # Essayer depuis les variables d'environnement
         creds_json = os.getenv('GOOGLE_CREDENTIALS_JSON')
@@ -52,6 +62,28 @@ def get_sheet_data(service, spreadsheet_id, range_name):
         print(f"Erreur lors de la récupération des données {range_name}: {e}")
         return []
 
+def list_files_in_folder(service, folder_id):
+    """Liste tous les fichiers Spreadsheet dans un dossier spécifique"""
+    print(f"📁 Recherche de fichiers dans le dossier: {folder_id}")
+    files = []
+    page_token = None
+    try:
+        while True:
+            response = service.files().list(
+                q=f"'{folder_id}' in parents and mimeType = 'application/vnd.google-apps.spreadsheet' and trashed = false",
+                fields="nextPageToken, files(id, name)",
+                pageToken=page_token
+            ).execute()
+            files.extend(response.get('files', []))
+            page_token = response.get('nextPageToken', None)
+            if not page_token:
+                break
+        return files
+    except Exception as e:
+        print(f"❌ Erreur lors du listage des fichiers du dossier: {e}")
+        return []
+
+
 def clean_dataframe(df, columns_mapping=None):
     """Nettoie et prépare le DataFrame"""
     if columns_mapping:
@@ -65,20 +97,30 @@ def clean_dataframe(df, columns_mapping=None):
 
     return df
 
-def sync_activities(engine):
+def sync_activities(engine, spreadsheet_id=None, sheet_name='Donnees_Activites'):
     """Synchronise les données d'activités"""
-    print("🔄 Synchronisation des activités...")
+    sid = spreadsheet_id or SPREADSHEET_ID
+    if not sid: return
+    print(f"🔄 Synchronisation des activités (ID: {sid}, Sheet: {sheet_name})...")
 
     try:
         creds = get_google_credentials()
-        service = build('sheets', 'v4', credentials=creds)
+        service_sheets = build('sheets', 'v4', credentials=creds)
 
         # Récupérer les données
-        data = get_sheet_data(service, SPREADSHEET_ID, 'Activités!A:Z')
+        data = get_sheet_data(service_sheets, sid, f'{sheet_name}!A:Z')
+        if not data and sheet_name != 'Activités':
+            data = get_sheet_data(service_sheets, sid, 'Activités!A:Z')
+        if not data:
+            data = get_sheet_data(service_sheets, sid, 'Feuille 1!A:Z')
+        if not data:
+            data = get_sheet_data(service_sheets, sid, 'Sheet1!A:Z')
+
 
         if not data:
             print("⚠️ Aucune donnée d'activités trouvée")
             return
+
 
         # Convertir en DataFrame
         df = pd.DataFrame(data[1:], columns=data[0])  # Première ligne = headers
@@ -120,20 +162,30 @@ def sync_activities(engine):
     except Exception as e:
         print(f"❌ Erreur synchronisation activités: {e}")
 
-def sync_visits(engine):
+def sync_visits(engine, spreadsheet_id=None, sheet_name='Visite/stages'):
     """Synchronise les données de visites"""
-    print("🔄 Synchronisation des visites...")
+    sid = spreadsheet_id or SPREADSHEET_ID
+    if not sid: return
+    print(f"🔄 Synchronisation des visites (ID: {sid}, Sheet: {sheet_name})...")
 
     try:
         creds = get_google_credentials()
-        service = build('sheets', 'v4', credentials=creds)
+        service_sheets = build('sheets', 'v4', credentials=creds)
 
         # Récupérer les données
-        data = get_sheet_data(service, SPREADSHEET_ID, 'Visites!A:Z')
+        data = get_sheet_data(service_sheets, sid, f'{sheet_name}!A:Z')
+        if not data and sheet_name != 'Visites':
+            data = get_sheet_data(service_sheets, sid, 'Visites!A:Z')
+        if not data:
+            data = get_sheet_data(service_sheets, sid, 'Feuille 1!A:Z')
+        if not data:
+            data = get_sheet_data(service_sheets, sid, 'Sheet1!A:Z')
+
 
         if not data:
             print("⚠️ Aucune donnée de visites trouvée")
             return
+
 
         # Convertir en DataFrame
         df = pd.DataFrame(data[1:], columns=data[0])
@@ -173,20 +225,30 @@ def sync_visits(engine):
     except Exception as e:
         print(f"❌ Erreur synchronisation visites: {e}")
 
-def sync_press(engine):
+def sync_press(engine, spreadsheet_id=None, sheet_name='Revue de presse'):
     """Synchronise les données de presse"""
-    print("🔄 Synchronisation de la presse...")
+    sid = spreadsheet_id or SPREADSHEET_ID
+    if not sid: return
+    print(f"🔄 Synchronisation de la presse (ID: {sid}, Sheet: {sheet_name})...")
 
     try:
         creds = get_google_credentials()
-        service = build('sheets', 'v4', credentials=creds)
+        service_sheets = build('sheets', 'v4', credentials=creds)
 
         # Récupérer les données
-        data = get_sheet_data(service, SPREADSHEET_ID, 'Presse!A:Z')
+        data = get_sheet_data(service_sheets, sid, f'{sheet_name}!A:Z')
+        if not data and sheet_name != 'Presse':
+            data = get_sheet_data(service_sheets, sid, 'Presse!A:Z')
+        if not data:
+            data = get_sheet_data(service_sheets, sid, 'Feuille 1!A:Z')
+        if not data:
+            data = get_sheet_data(service_sheets, sid, 'Sheet1!A:Z')
+
 
         if not data:
             print("⚠️ Aucune donnée de presse trouvée")
             return
+
 
         # Convertir en DataFrame
         df = pd.DataFrame(data[1:], columns=data[0])
@@ -221,20 +283,28 @@ def sync_press(engine):
     except Exception as e:
         print(f"❌ Erreur synchronisation presse: {e}")
 
-def sync_terrain(engine):
+def sync_terrain(engine, spreadsheet_id=None, sheet_name='Terrains'):
     """Synchronise les données de terrain"""
-    print("🔄 Synchronisation des terrains...")
+    sid = spreadsheet_id or SPREADSHEET_ID
+    if not sid: return
+    print(f"🔄 Synchronisation des terrains (ID: {sid}, Sheet: {sheet_name})...")
 
     try:
         creds = get_google_credentials()
-        service = build('sheets', 'v4', credentials=creds)
+        service_sheets = build('sheets', 'v4', credentials=creds)
 
         # Récupérer les données
-        data = get_sheet_data(service, SPREADSHEET_ID, 'Terrains!A:Z')
+        data = get_sheet_data(service_sheets, sid, f'{sheet_name}!A:Z')
+        if not data:
+            data = get_sheet_data(service_sheets, sid, 'Feuille 1!A:Z')
+        if not data:
+            data = get_sheet_data(service_sheets, sid, 'Sheet1!A:Z')
+
 
         if not data:
             print("⚠️ Aucune donnée de terrains trouvée")
             return
+
 
         # Convertir en DataFrame
         df = pd.DataFrame(data[1:], columns=data[0])
@@ -272,20 +342,28 @@ def sync_terrain(engine):
     except Exception as e:
         print(f"❌ Erreur synchronisation terrains: {e}")
 
-def sync_limits(engine):
+def sync_limits(engine, spreadsheet_id=None, sheet_name='Limites'):
     """Synchronise les données de limites GPS"""
-    print("🔄 Synchronisation des limites GPS...")
+    sid = spreadsheet_id or SPREADSHEET_ID
+    if not sid: return
+    print(f"🔄 Synchronisation des limites GPS (ID: {sid}, Sheet: {sheet_name})...")
 
     try:
         creds = get_google_credentials()
-        service = build('sheets', 'v4', credentials=creds)
+        service_sheets = build('sheets', 'v4', credentials=creds)
 
         # Récupérer les données
-        data = get_sheet_data(service, SPREADSHEET_ID, 'Limites!A:Z')
+        data = get_sheet_data(service_sheets, sid, f'{sheet_name}!A:Z')
+        if not data:
+            data = get_sheet_data(service_sheets, sid, 'Feuille 1!A:Z')
+        if not data:
+            data = get_sheet_data(service_sheets, sid, 'Sheet1!A:Z')
+
 
         if not data:
             print("⚠️ Aucune donnée de limites trouvée")
             return
+
 
         # Convertir en DataFrame
         df = pd.DataFrame(data[1:], columns=data[0])
@@ -326,20 +404,30 @@ def sync_limits(engine):
     except Exception as e:
         print(f"❌ Erreur synchronisation limites: {e}")
 
-def sync_newsletter_campaigns(engine):
+def sync_newsletter_campaigns(engine, spreadsheet_id=None, sheet_name='Newsletter'):
     """Synchronise les campagnes newsletter"""
-    print("🔄 Synchronisation des newsletters...")
+    sid = spreadsheet_id or SPREADSHEET_ID
+    if not sid: return
+    print(f"🔄 Synchronisation des newsletters (ID: {sid}, Sheet: {sheet_name})...")
 
     try:
         creds = get_google_credentials()
-        service = build('sheets', 'v4', credentials=creds)
+        service_sheets = build('sheets', 'v4', credentials=creds)
 
         # Récupérer les données
-        data = get_sheet_data(service, SPREADSHEET_ID, 'Newsletters!A:Z')
+        data = get_sheet_data(service_sheets, sid, f'{sheet_name}!A:Z')
+        if not data and sheet_name != 'Newsletters':
+            data = get_sheet_data(service_sheets, sid, 'Newsletters!A:Z')
+        if not data:
+            data = get_sheet_data(service_sheets, sid, 'Feuille 1!A:Z')
+        if not data:
+            data = get_sheet_data(service_sheets, sid, 'Sheet1!A:Z')
+
 
         if not data:
             print("⚠️ Aucune donnée de newsletters trouvée")
             return
+
 
         # Convertir en DataFrame
         df = pd.DataFrame(data[1:], columns=data[0])
@@ -380,6 +468,53 @@ def sync_newsletter_campaigns(engine):
 
     except Exception as e:
         print(f"❌ Erreur synchronisation newsletters: {e}")
+
+def sync_media_contents(engine, spreadsheet_id, sheet_name='Contenus media'):
+    """Synchronise les données de contenus média"""
+    print(f"🔄 Synchronisation des médias (ID: {spreadsheet_id}, Sheet: {sheet_name})...")
+
+    try:
+        creds = get_google_credentials()
+        service_sheets = build('sheets', 'v4', credentials=creds)
+
+        data = get_sheet_data(service_sheets, spreadsheet_id, f'{sheet_name}!A:Z')
+        if not data:
+            print(f"⚠️ Aucune donnée média trouvée dans {sheet_name}")
+            return
+
+        df = pd.DataFrame(data[1:], columns=data[0])
+        df = clean_dataframe(df)
+
+        columns_mapping = {
+            'Date': 'date',
+            'Titre': 'titre',
+            'Type': 'type',
+            'Secteur': 'secteur',
+            'Thématique': 'thematique',
+            'Lien': 'lien',
+            'Auteur': 'auteur',
+            'Impact': 'impact',
+            'Observations': 'observations'
+        }
+        df = df.rename(columns=columns_mapping)
+
+        with engine.connect() as conn:
+            conn.execute(text("DELETE FROM media_contents"))
+            conn.commit()
+            df.to_sql('media_contents', conn, if_exists='append', index=False)
+            conn.commit()
+
+        print(f"✅ {len(df)} contenus média synchronisés")
+
+    except Exception as e:
+        print(f"❌ Erreur synchronisation médias: {e}")
+
+def sync_users(engine, spreadsheet_id, sheet_name='Utilisateur'):
+    """Synchronise les utilisateurs (simplifié pour démo)"""
+    print(f"🔄 Synchronisation des utilisateurs (ID: {spreadsheet_id}, Sheet: {sheet_name})...")
+    # Cette fonction pourrait créer des utilisateurs par défaut si nécessaire
+    pass
+
 
 def create_tables_if_not_exist(engine):
     """Crée les tables si elles n'existent pas"""
@@ -470,6 +605,20 @@ def create_tables_if_not_exist(engine):
         clicks INTEGER DEFAULT 0,
         click_rate DECIMAL(5,2) DEFAULT 0
     );
+
+    CREATE TABLE IF NOT EXISTS media_contents (
+        id SERIAL PRIMARY KEY,
+        date VARCHAR(255),
+        titre VARCHAR(500),
+        type VARCHAR(255),
+        secteur VARCHAR(255),
+        thematique VARCHAR(255),
+        lien VARCHAR(500),
+        auteur VARCHAR(255),
+        impact TEXT,
+        observations TEXT
+    );
+
     """
 
     try:
@@ -502,13 +651,60 @@ def main():
         # Créer les tables si nécessaire
         create_tables_if_not_exist(engine)
 
-        # Synchroniser toutes les données
-        sync_activities(engine)
-        sync_visits(engine)
-        sync_press(engine)
-        sync_terrain(engine)
-        sync_limits(engine)
-        sync_newsletter_campaigns(engine)
+        creds = get_google_credentials()
+        service_drive = build('drive', 'v3', credentials=creds)
+
+        # Si un dossier est spécifié, on liste et route par nom
+        if FOLDER_ID:
+            files = list_files_in_folder(service_drive, FOLDER_ID)
+            if not files:
+                print("⚠️ Aucun fichier trouvé dans le dossier spécifié.")
+            else:
+                print(f"📂 {len(files)} fichiers trouvés. Analyse en cours...")
+                
+                # Mapping précis par nom de fichier
+                for f in files:
+                    name_orig = f['name']
+                    name = name_orig.upper()
+                    fid = f['id']
+
+                    # Fichier 1: COLLECTE DES DONNÉES TERRAIN_RELATIONS EXTERIEURES (2)
+                    if "COLLECTE DES DONNÉES TERRAIN" in name:
+                        print(f"📦 Traitement du fichier multi-feuilles: {name_orig}")
+                        sync_media_contents(engine, fid, 'Contenus media')
+                        sync_visits(engine, fid, 'Visite/stages')
+                        sync_activities(engine, fid, 'Donnees_Activites')
+                        sync_newsletter_campaigns(engine, fid, 'Newsletter')
+                        sync_users(engine, fid, 'Utilisateur')
+                    
+                    # Fichier 2: BD des terrains_Virunga
+                    elif "BD DES TERRAINS_VIRUNGA" in name:
+                        sync_terrain(engine, fid, 'Terrains')
+                    
+                    # Fichier 3: BD_Annuelle_Documentation_des_limites_du_PNVi.xls
+                    elif "DOCUMENTATION_DES_LIMITES_DU_PNVI" in name or "LIMITES" in name:
+                        sync_limits(engine, fid, 'Limites')
+                    
+                    # Fichier 4: Revue de la presse 2
+                    elif "REVUE DE LA PRESSE" in name:
+                        sync_press(engine, fid, 'Revue de presse')
+                    
+                    else:
+                        print(f"ℹ️ Fichier ignoré (nom non reconnu): {name_orig}")
+
+        
+        # Sinon on essaye la spreadsheet unique si elle est configurée
+        elif SPREADSHEET_ID:
+            print(f"📄 Utilisation d'une spreadsheet unique: {SPREADSHEET_ID}")
+            sync_activities(engine)
+            sync_visits(engine)
+            sync_press(engine)
+            sync_terrain(engine)
+            sync_limits(engine)
+            sync_newsletter_campaigns(engine)
+        
+        else:
+            print("❌ Erreur: Ni GOOGLE_DRIVE_FOLDER_ID ni SPREADSHEET_ID ne sont configurés.")
 
         print("🎉 Synchronisation terminée avec succès!")
 

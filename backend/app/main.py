@@ -94,7 +94,7 @@ async def sync_google_data():
 
     try:
         # Chemin vers le script de synchronisation
-        script_path = Path(__file__).parent / "sync_google_data.py"
+        script_path = Path(__file__).parent.parent / "sync_google_data.py"
 
         # Exécuter le script
         result = subprocess.run(
