@@ -13,7 +13,7 @@ export async function POST(request: NextRequest) {
     }
 
     // URL du backend depuis les variables d'environnement
-    const backendUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000'
+    const backendUrl = process.env.NEXT_PUBLIC_API_URL || 'https://virunga-backend-330868703848.europe-west1.run.app'
 
     // Appel vers l'API backend
     const response = await fetch(`${backendUrl}/api/v1/auth/login`, {
