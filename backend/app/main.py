@@ -95,6 +95,9 @@ async def sync_google_data():
     try:
         # Chemin vers le script de synchronisation
         script_path = Path(__file__).parent.parent / "sync_google_data.py"
+        # Dans le conteneur Docker, le script est à la racine
+        if not script_path.exists():
+            script_path = Path("/app/sync_google_data.py")
 
         # Exécuter le script
         result = subprocess.run(

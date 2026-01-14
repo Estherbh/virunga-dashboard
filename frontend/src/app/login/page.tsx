@@ -5,45 +5,17 @@ import Image from 'next/image'
 import AnimatedRobot from '@/components/AnimatedRobot'
 
 export default function LoginPage() {
-  // Pré-remplir avec les identifiants owner par défaut
-  const [email, setEmail] = useState('bbwende@virunga.org')
-  const [password, setPassword] = useState('admin123')
+  // État initial vide pour connexion normale
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [robotState, setRobotState] = useState<'idle' | 'typing' | 'success' | 'error' | 'loading'>('idle')
   const [isTyping, setIsTyping] = useState(false)
 
-  // Connexion automatique au chargement de la page
+  // Initialiser l'état du robot
   useEffect(() => {
-    const autoLogin = () => {
-      setRobotState('loading')
-
-      // Simuler un délai pour voir le robot
-      setTimeout(() => {
-        // Mock user owner
-        const mockUser = {
-          id: 1,
-          email: 'bbwende@virunga.org',
-          nom: 'Bwende',
-          prenom: 'Bienvenu',
-          role: 'owner'
-        }
-
-        // Sauvegarder dans localStorage
-        localStorage.setItem('virunga_user', JSON.stringify(mockUser))
-        localStorage.setItem('userName', mockUser.nom)
-        localStorage.setItem('userRole', mockUser.role)
-
-        setRobotState('success')
-
-        // Rediriger vers le dashboard
-        setTimeout(() => {
-          window.location.href = '/dashboard'
-        }, 1000)
-      }, 500)
-    }
-
-    autoLogin()
+    setRobotState('idle')
   }, [])
 
   // Détecter la saisie utilisateur

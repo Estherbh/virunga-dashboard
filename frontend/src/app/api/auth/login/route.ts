@@ -1,15 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
 
-// Mot de passe unique pour tous les utilisateurs
-const MASTER_PASSWORD = 'owner&12'
-
-// Définition des rôles basés sur les emails
-const ROLE_MAPPING: { [key: string]: 'owner' | 'admin' | 'viewer' } = {
-  'owner@virunga.org': 'owner',
-  'admin@virunga.org': 'admin',
-  // Par défaut, tous les autres sont viewers
-}
-
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json()
@@ -22,32 +12,39 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    // Vérifier le mot de passe
-    if (password !== MASTER_PASSWORD) {
+    // URL du backend depuis les variables d'environnement
+    const backendUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000'
+
+    // Appel vers l'API backend
+    const response = await fetch(`${backendUrl}/api/v1/auth/login`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ email, password })
+    })
+
+    const data = await response.json()
+
+    if (response.ok && data.success) {
+      // Authentification réussie - retourner les données du backend
+      return NextResponse.json({
+        success: true,
+        user: data.user,
+        access_token: data.access_token,
+        token_type: data.token_type
+      })
+    } else {
+      // Erreur d'authentification
       return NextResponse.json(
-        { success: false, message: 'Mot de passe incorrect' },
-        { status: 401 }
+        { success: false, message: data.message || 'Erreur d\'authentification' },
+        { status: response.status }
       )
     }
-
-    // Extraire le nom depuis l'email
-    const nom = email.split('@')[0].charAt(0).toUpperCase() + email.split('@')[0].slice(1)
-
-    // Déterminer le rôle
-    const role = ROLE_MAPPING[email.toLowerCase()] || 'viewer'
-
-    // Authentification réussie
-    return NextResponse.json({
-      success: true,
-      user: {
-        email: email,
-        nom: nom,
-        role: role
-      }
-    })
   } catch (error) {
+    console.error('Erreur lors de la connexion au backend:', error)
     return NextResponse.json(
-      { success: false, message: 'Erreur serveur' },
+      { success: false, message: 'Erreur de connexion au serveur backend' },
       { status: 500 }
     )
   }
