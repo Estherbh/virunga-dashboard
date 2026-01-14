@@ -5,6 +5,7 @@ Virunga Dashboard API - Backend Principal
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from contextlib import asynccontextmanager
+from datetime import datetime
 import logging
 import os
 
@@ -86,11 +87,73 @@ async def api_status():
     }
 
 
-@app.get("/api/v1/stats")
-async def get_stats():
-    """Statistiques globales - Redirection vers /api/v1/data/stats"""
-    from app.api.v1.data import get_stats as data_get_stats
-    return await data_get_stats()
+@app.get("/api/v1/init-db")
+async def init_database():
+    """Initialise la base de données (à utiliser une seule fois)"""
+    try:
+        from app.core.database import init_db
+        init_db()
+        
+        # Créer l'utilisateur par défaut
+        from sqlalchemy.orm import sessionmaker
+        from app.core.database import engine
+        from app.models.user import User, UserRole
+        import bcrypt
+        
+        SessionLocal = sessionmaker(bind=engine)
+        db = SessionLocal()
+        
+        try:
+            existing_user = db.query(User).filter(User.email == "bbwende@virunga.org").first()
+            if not existing_user:
+                password = "admin123"
+                hashed_password = bcrypt.hashpw(password.encode('utf-8'), bcrypt.gensalt()).decode('utf-8')
+                
+                owner = User(
+                    email="bbwende@virunga.org",
+                    prenom="Bienvenu",
+                    nom="Bwende",
+                    hashed_password=hashed_password,
+                    role=UserRole.OWNER
+                )
+                
+                db.add(owner)
+                db.commit()
+                
+                return {
+                    "status": "success",
+                    "message": "Base de données initialisée avec succès",
+                    "user_created": {
+                        "email": owner.email,
+                        "password": password,
+                        "role": owner.role.value
+                    }
+                }
+            else:
+                return {
+                    "status": "already_initialized",
+                    "message": "Base de données déjà initialisée"
+                }
+        finally:
+            db.close()
+            
+    except Exception as e:
+        logger.error(f"Erreur lors de l'initialisation: {e}")
+        return {
+            "status": "error",
+            "message": f"Erreur lors de l'initialisation: {str(e)}"
+        }
+
+
+@app.get("/api/v1/status")
+async def get_status():
+    """Point de terminaison de statut"""
+    return {
+        "status": "healthy",
+        "service": "virunga-backend",
+        "version": "2.0.0",
+        "timestamp": datetime.utcnow().isoformat()
+    }
 
 @app.post("/api/v1/sync-google-data")
 async def sync_google_data():
@@ -138,7 +201,7 @@ async def sync_google_data():
 # ==========================================
 # IMPORT DES ROUTES
 # ==========================================
-from app.api.v1 import auth, newsletter, data, ora, reports, notifications, search, scheduled_reports
+from app.api.v1 import auth, newsletter, data, ora, reports, notifications, search, scheduled_reports, admin
 
 app.include_router(auth.router, prefix="/api/v1/auth", tags=["Authentication"])
 app.include_router(newsletter.router, prefix="/api/v1/newsletter", tags=["Newsletter"])
@@ -148,6 +211,7 @@ app.include_router(reports.router, prefix="/api/v1/reports", tags=["Reports"])
 app.include_router(notifications.router, prefix="/api/v1/notifications", tags=["Notifications"])
 app.include_router(search.router, prefix="/api/v1/search", tags=["Search"])
 app.include_router(scheduled_reports.router, prefix="/api/v1/scheduled-reports", tags=["Scheduled Reports"])
+app.include_router(admin.router, prefix="/api/v1", tags=["Admin"])
 
 
 if __name__ == "__main__":
