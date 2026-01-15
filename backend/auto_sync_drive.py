@@ -42,6 +42,7 @@ class AutoSyncDrive:
             db_password = parsed_url.password
             database_url = f"postgresql://{db_user}:{db_password}@34.76.19.227:5432/{db_name}"
         
+        print(f"🔗 Connexion DB: {database_url[:50]}...")
         return create_engine(database_url)
     
     def get_sheets_from_folder(self):
