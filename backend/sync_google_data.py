@@ -31,24 +31,60 @@ FOLDER_ID = os.getenv('GOOGLE_DRIVE_FOLDER_ID', '1o85gb_WC_CliYT9m5hlUxL9mKoMHQk
 
 def get_google_credentials():
     """Récupère les credentials Google depuis le fichier ou les variables d'environnement"""
-    creds_path = os.getenv('GOOGLE_CREDENTIALS_PATH')
+    # Dans Cloud Run, GOOGLE_CREDENTIALS_PATH peut contenir soit un chemin, soit le JSON directement
+    creds_path_or_json = os.getenv('GOOGLE_CREDENTIALS_PATH')
     
-    # Si non défini, essayer le chemin local par défaut
-    if not creds_path:
-        base_dir = Path(__file__).parent.parent
-        creds_path = base_dir / 'credentials' / 'google-credentials.json'
-
-    if os.path.exists(creds_path):
-        return service_account.Credentials.from_service_account_file(str(creds_path), scopes=SCOPES)
-
-    else:
-        # Essayer depuis les variables d'environnement
-        creds_json = os.getenv('GOOGLE_CREDENTIALS_JSON')
-        if creds_json:
+    # Si GOOGLE_CREDENTIALS_PATH existe, vérifier si c'est un JSON ou un chemin
+    if creds_path_or_json:
+        # Si ça commence par {, c'est probablement du JSON
+        if creds_path_or_json.strip().startswith('{'):
+            try:
+                creds_dict = json.loads(creds_path_or_json)
+                print("✅ Credentials chargés depuis GOOGLE_CREDENTIALS_PATH (JSON)")
+                return service_account.Credentials.from_service_account_info(creds_dict, scopes=SCOPES)
+            except json.JSONDecodeError:
+                # Ce n'est pas du JSON, c'est peut-être un chemin
+                pass
+        # Sinon, c'est probablement un chemin de fichier
+        elif os.path.exists(creds_path_or_json):
+            try:
+                print(f"✅ Credentials chargés depuis le fichier: {creds_path_or_json}")
+                return service_account.Credentials.from_service_account_file(str(creds_path_or_json), scopes=SCOPES)
+            except Exception as e:
+                print(f"❌ Erreur lecture fichier {creds_path_or_json}: {e}")
+    
+    # Essayer depuis GOOGLE_CREDENTIALS_JSON
+    creds_json = os.getenv('GOOGLE_CREDENTIALS_JSON')
+    if creds_json:
+        try:
             creds_dict = json.loads(creds_json)
+            print("✅ Credentials chargés depuis GOOGLE_CREDENTIALS_JSON")
             return service_account.Credentials.from_service_account_info(creds_dict, scopes=SCOPES)
+        except Exception as e:
+            print(f"Erreur parsing GOOGLE_CREDENTIALS_JSON: {e}")
+    
+    # Essayer les chemins par défaut
+    possible_paths = [
+        '/secrets/google-credentials/google-credentials.json',  # Secret monté Cloud Run
+        '/app/credentials/google-credentials.json',  # Local dans le conteneur
+        str(Path(__file__).parent.parent / 'credentials' / 'google-credentials.json'),  # Local développement
+    ]
+    
+    for path in possible_paths:
+        if path and os.path.exists(path):
+            try:
+                print(f"✅ Credentials chargés depuis le fichier: {path}")
+                return service_account.Credentials.from_service_account_file(str(path), scopes=SCOPES)
+            except Exception as e:
+                print(f"❌ Erreur lecture {path}: {e}")
+                continue
 
-    raise FileNotFoundError("Credentials Google non trouvés")
+    raise FileNotFoundError(
+        f"❌ Credentials Google non trouvés.\n"
+        f"GOOGLE_CREDENTIALS_PATH existe: {creds_path_or_json is not None}\n"
+        f"GOOGLE_CREDENTIALS_JSON existe: {creds_json is not None}\n"
+        f"Chemins testés: {possible_paths}"
+    )
 
 def get_sheet_data(service, spreadsheet_id, range_name):
     """Récupère les données d'une feuille Google Sheets"""
