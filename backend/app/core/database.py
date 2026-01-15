@@ -15,17 +15,36 @@ DATABASE_URL = os.getenv(
 
 # Pour Cloud Run avec Cloud SQL, utiliser le socket Unix directement
 # Le format attendu est : postgresql://user:password@/database?host=/cloudsql/PROJECT:REGION:INSTANCE
-if DATABASE_URL and "host=/cloudsql/" in DATABASE_URL:
-    # Dans Cloud Run, on peut utiliser directement le socket Unix
-    # Pas besoin de conversion, SQLAlchemy gère ça automatiquement avec psycopg2
-    # Mais il faut s'assurer que le format est correct
-    pass  # On garde l'URL telle quelle pour Cloud SQL via socket Unix
-
-# Création du moteur SQLAlchemy
 connect_args = {}
+if DATABASE_URL and "host=/cloudsql/" in DATABASE_URL:
+    # Parser l'URL pour extraire les composants
+    from sqlalchemy.engine.url import make_url
+    from urllib.parse import parse_qs, urlparse
+    
+    # Parser l'URL
+    parsed = urlparse(DATABASE_URL)
+    query_params = parse_qs(parsed.query)
+    
+    # Extraire le chemin du socket Unix depuis le paramètre host
+    unix_socket_path = query_params.get('host', [None])[0]
+    
+    if unix_socket_path and unix_socket_path.startswith('/cloudsql/'):
+        # Extraire user, password, database depuis l'URL
+        username = parsed.username or 'virunga_user'
+        password = parsed.password or ''
+        database = parsed.path.lstrip('/') or 'virunga_prod'
+        
+        # Construire l'URL avec le socket Unix dans connect_args
+        # Format pour psycopg2 avec socket Unix
+        DATABASE_URL = f"postgresql://{username}:{password}@localhost/{database}"
+        connect_args = {
+            'host': unix_socket_path  # Chemin du socket Unix
+        }
+
 if DATABASE_URL.startswith("sqlite"):
     connect_args = {"check_same_thread": False}
 
+# Création du moteur SQLAlchemy
 engine = create_engine(
     DATABASE_URL,
     connect_args=connect_args,
