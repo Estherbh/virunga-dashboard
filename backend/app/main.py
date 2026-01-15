@@ -87,6 +87,25 @@ async def api_status():
     }
 
 
+@app.post("/api/v1/sync-fix")
+async def sync_fix():
+    """Synchronisation corrigée pour éviter les erreurs de colonnes"""
+    try:
+        import subprocess
+        import sys
+        
+        # Exécuter le script de synchronisation corrigé
+        result = subprocess.run([sys.executable, "sync_fix.py"], 
+                              capture_output=True, text=True, cwd="/app")
+        
+        if result.returncode == 0:
+            return {"status": "success", "message": "Synchronisation réussie", "output": result.stdout}
+        else:
+            return {"status": "error", "message": "Erreur de synchronisation", "output": result.stderr}
+            
+    except Exception as e:
+        return {"status": "error", "message": f"Erreur: {str(e)}"}
+
 @app.get("/api/v1/reset-db")
 async def reset_database():
     """Réinitialise complètement la base de données"""
