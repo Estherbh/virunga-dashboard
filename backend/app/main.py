@@ -91,6 +91,10 @@ async def api_status():
 async def reset_database():
     """Réinitialise complètement la base de données"""
     try:
+        from app.core.database import Base, engine
+        from app.models.user import User
+        from sqlalchemy.orm import SessionLocal
+        
         # Supprimer toutes les tables
         Base.metadata.drop_all(bind=engine)
         
