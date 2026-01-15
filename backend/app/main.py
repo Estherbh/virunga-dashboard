@@ -87,6 +87,36 @@ async def api_status():
     }
 
 
+@app.get("/api/v1/reset-db")
+async def reset_database():
+    """Réinitialise complètement la base de données"""
+    try:
+        # Supprimer toutes les tables
+        Base.metadata.drop_all(bind=engine)
+        
+        # Recréer toutes les tables
+        Base.metadata.create_all(bind=engine)
+        
+        # Créer l'utilisateur par défaut
+        db = SessionLocal()
+        try:
+            default_user = User(
+                email="bbwende@virunga.org",
+                nom="Bwende",
+                prenom="Bienvenu",
+                role="owner",
+                is_active=True
+            )
+            default_user.set_password("admin123")
+            db.add(default_user)
+            db.commit()
+        finally:
+            db.close()
+        
+        return {"status": "success", "message": "Base de données réinitialisée avec succès"}
+    except Exception as e:
+        return {"status": "error", "message": f"Erreur lors de la réinitialisation: {str(e)}"}
+
 @app.get("/api/v1/init-db")
 async def init_database():
     """Initialise la base de données (à utiliser une seule fois)"""
