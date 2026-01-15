@@ -87,6 +87,24 @@ async def api_status():
     }
 
 
+@app.post("/api/v1/sync-from-drive")
+async def sync_from_drive():
+    """Synchroniser directement depuis Google Drive"""
+    try:
+        import subprocess
+        import sys
+        
+        result = subprocess.run([sys.executable, "sync_from_drive.py"], 
+                              capture_output=True, text=True, cwd="/app")
+        
+        if result.returncode == 0:
+            return {"status": "success", "message": "Synchronisation Drive réussie", "output": result.stdout}
+        else:
+            return {"status": "error", "message": "Erreur synchronisation Drive", "output": result.stderr}
+            
+    except Exception as e:
+        return {"status": "error", "message": f"Erreur: {str(e)}"}
+
 @app.post("/api/v1/start-auto-sync")
 async def start_auto_sync():
     """Démarrer la synchronisation automatique toutes les 5 minutes"""
