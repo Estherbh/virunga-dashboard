@@ -637,10 +637,19 @@ def main():
     print("🚀 Démarrage de la synchronisation Google Drive -> PostgreSQL")
 
     # Configuration de la base de données
-    database_url = os.getenv('DATABASE_URL', settings.DATABASE_URL)
+    database_url = os.getenv('DATABASE_URL')
     if not database_url:
         print("❌ DATABASE_URL non configurée")
         return
+
+    # Si l'URL utilise socket Unix, la convertir en TCP/IP
+    if "host=/cloudsql/" in database_url:
+        from sqlalchemy.engine.url import make_url
+        parsed_url = make_url(database_url)
+        db_name = parsed_url.database
+        db_user = parsed_url.username
+        db_password = parsed_url.password
+        database_url = f"postgresql://{db_user}:{db_password}@34.76.19.227:5432/{db_name}"
 
     print(f"📊 Connexion à la base de données: {database_url.split('@')[0]}@...")
 
