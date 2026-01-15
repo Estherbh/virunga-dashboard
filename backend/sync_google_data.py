@@ -27,7 +27,7 @@ SCOPES = [
     'https://www.googleapis.com/auth/drive.readonly'
 ]
 SPREADSHEET_ID = os.getenv('SPREADSHEET_ID')  # Optionnel si FOLDER_ID est utilisé
-FOLDER_ID = os.getenv('GOOGLE_DRIVE_FOLDER_ID')
+FOLDER_ID = os.getenv('GOOGLE_DRIVE_FOLDER_ID', '1o85gb_WC_CliYT9m5hlUxL9mKoMHQkxw')  # Dossier Virunga par défaut
 
 def get_google_credentials():
     """Récupère les credentials Google depuis le fichier ou les variables d'environnement"""
@@ -637,19 +637,10 @@ def main():
     print("🚀 Démarrage de la synchronisation Google Drive -> PostgreSQL")
 
     # Configuration de la base de données
-    database_url = os.getenv('DATABASE_URL')
+    database_url = os.getenv('DATABASE_URL', settings.DATABASE_URL)
     if not database_url:
         print("❌ DATABASE_URL non configurée")
         return
-
-    # Si l'URL utilise socket Unix, la convertir en TCP/IP
-    if "host=/cloudsql/" in database_url:
-        from sqlalchemy.engine.url import make_url
-        parsed_url = make_url(database_url)
-        db_name = parsed_url.database
-        db_user = parsed_url.username
-        db_password = parsed_url.password
-        database_url = f"postgresql://{db_user}:{db_password}@34.76.19.227:5432/{db_name}"
 
     print(f"📊 Connexion à la base de données: {database_url.split('@')[0]}@...")
 

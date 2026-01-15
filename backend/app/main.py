@@ -87,111 +87,6 @@ async def api_status():
     }
 
 
-@app.post("/api/v1/sync-from-drive")
-async def sync_from_drive():
-    """Synchroniser directement depuis Google Drive"""
-    try:
-        import subprocess
-        import sys
-        
-        result = subprocess.run([sys.executable, "sync_from_drive.py"], 
-                              capture_output=True, text=True, cwd="/app")
-        
-        if result.returncode == 0:
-            return {"status": "success", "message": "Synchronisation Drive réussie", "output": result.stdout}
-        else:
-            return {"status": "error", "message": "Erreur synchronisation Drive", "output": result.stderr}
-            
-    except Exception as e:
-        return {"status": "error", "message": f"Erreur: {str(e)}"}
-
-@app.post("/api/v1/start-auto-sync")
-async def start_auto_sync():
-    """Démarrer la synchronisation automatique toutes les 5 minutes"""
-    try:
-        import subprocess
-        import sys
-        
-        # Exécuter le script de synchronisation automatique en arrière-plan
-        subprocess.Popen([sys.executable, "auto_sync_drive.py"], cwd="/app")
-        
-        return {"status": "success", "message": "Synchronisation automatique démarrée"}
-            
-    except Exception as e:
-        return {"status": "error", "message": f"Erreur: {str(e)}"}
-
-@app.post("/api/v1/upload-real-data")
-async def upload_real_data():
-    """Upload les vraies données du client"""
-    try:
-        import subprocess
-        import sys
-        
-        # Exécuter le script d'upload
-        result = subprocess.run([sys.executable, "upload_real_data.py"], 
-                              capture_output=True, text=True, cwd="/app")
-        
-        if result.returncode == 0:
-            return {"status": "success", "message": "Vraies données uploadées", "output": result.stdout}
-        else:
-            return {"status": "error", "message": "Erreur upload", "output": result.stderr}
-            
-    except Exception as e:
-        return {"status": "error", "message": f"Erreur: {str(e)}"}
-
-@app.post("/api/v1/sync-fix")
-async def sync_fix():
-    """Synchronisation corrigée pour éviter les erreurs de colonnes"""
-    try:
-        import subprocess
-        import sys
-        
-        # Exécuter le script de synchronisation corrigé
-        result = subprocess.run([sys.executable, "sync_fix.py"], 
-                              capture_output=True, text=True, cwd="/app")
-        
-        if result.returncode == 0:
-            return {"status": "success", "message": "Synchronisation réussie", "output": result.stdout}
-        else:
-            return {"status": "error", "message": "Erreur de synchronisation", "output": result.stderr}
-            
-    except Exception as e:
-        return {"status": "error", "message": f"Erreur: {str(e)}"}
-
-@app.get("/api/v1/reset-db")
-async def reset_database():
-    """Réinitialise complètement la base de données"""
-    try:
-        from app.core.database import Base, engine
-        from app.models.user import User
-        from sqlalchemy.orm import SessionLocal
-        
-        # Supprimer toutes les tables
-        Base.metadata.drop_all(bind=engine)
-        
-        # Recréer toutes les tables
-        Base.metadata.create_all(bind=engine)
-        
-        # Créer l'utilisateur par défaut
-        db = SessionLocal()
-        try:
-            default_user = User(
-                email="bbwende@virunga.org",
-                nom="Bwende",
-                prenom="Bienvenu",
-                role="owner",
-                is_active=True
-            )
-            default_user.set_password("admin123")
-            db.add(default_user)
-            db.commit()
-        finally:
-            db.close()
-        
-        return {"status": "success", "message": "Base de données réinitialisée avec succès"}
-    except Exception as e:
-        return {"status": "error", "message": f"Erreur lors de la réinitialisation: {str(e)}"}
-
 @app.get("/api/v1/init-db")
 async def init_database():
     """Initialise la base de données (à utiliser une seule fois)"""
@@ -265,6 +160,7 @@ async def sync_google_data():
     """Synchronise les données depuis Google Drive vers PostgreSQL"""
     import subprocess
     import sys
+    import os
     from pathlib import Path
 
     try:
@@ -274,28 +170,41 @@ async def sync_google_data():
         if not script_path.exists():
             script_path = Path("/app/sync_google_data.py")
 
+        # Préparer les variables d'environnement
+        env = os.environ.copy()
+        env['GOOGLE_DRIVE_FOLDER_ID'] = os.getenv('GOOGLE_DRIVE_FOLDER_ID', '1o85gb_WC_CliYT9m5hlUxL9mKoMHQkxw')
+        env['DATABASE_URL'] = os.getenv('DATABASE_URL')
+        env['GOOGLE_CREDENTIALS_PATH'] = os.getenv('GOOGLE_CREDENTIALS_PATH', '/app/credentials/google-credentials.json')
+
         # Exécuter le script
         result = subprocess.run(
             [sys.executable, str(script_path)],
             capture_output=True,
             text=True,
-            cwd=Path(__file__).parent
+            cwd=Path(__file__).parent.parent,
+            env=env,
+            timeout=300  # 5 minutes max
         )
 
         if result.returncode == 0:
             return {
                 "status": "success",
                 "message": "Synchronisation terminée",
-                "output": result.stdout
+                "output": result.stdout.split('\n')[-30:] if result.stdout else []  # Dernières 30 lignes
             }
         else:
             return {
                 "status": "error",
                 "message": "Erreur de synchronisation",
-                "output": result.stdout,
-                "error": result.stderr
+                "output": result.stdout.split('\n')[-30:] if result.stdout else [],
+                "error": result.stderr.split('\n')[-30:] if result.stderr else []
             }
 
+    except subprocess.TimeoutExpired:
+        return {
+            "status": "error",
+            "message": "Timeout: La synchronisation a pris trop de temps (>5 minutes)"
+        }
     except Exception as e:
         return {
             "status": "error",

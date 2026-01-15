@@ -31,7 +31,7 @@ def create_owner():
     email = "bbwende@virunga.org"
     prenom = "Bienvenu"
     nom = "Bwende"
-    password = "virunga2024"  # Mot de passe par défaut
+    password = "virunga2025"  # Mot de passe par défaut
     
     db: Session = SessionLocal()
     try:

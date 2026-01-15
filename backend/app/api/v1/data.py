@@ -22,47 +22,80 @@ async def get_stats():
 @router.get("/activites")
 async def get_activites():
     """Liste des activités terrain"""
-    # Données de démonstration enrichies pour montrer que ça fonctionne
-    return {
-        "data": [
-            {
-                'Date': '2025-01-15',
-                'Mois': '2025-01',
-                "Type d'activité": 'Sensibilisation',
-                'Secteur': 'Mikeno',
-                'Organisateur': 'PNVi',
-                'Nombre hommes': 45,
-                'Nombre femmes': 38,
-                'Nombre enfants': 22,
-                'Lieu précis': 'École primaire Mikeno',
-                'Observations': 'Session très participative'
-            },
-            {
-                'Date': '2025-01-12',
-                'Mois': '2025-01',
-                "Type d'activité": 'Formation',
-                'Secteur': 'Nyiragongo',
-                'Organisateur': 'WWF',
-                'Nombre hommes': 28,
-                'Nombre femmes': 32,
-                'Nombre enfants': 15,
-                'Lieu précis': 'Centre communautaire',
-                'Observations': 'Formation sur la conservation'
-            },
-            {
-                'Date': '2025-01-08',
-                'Mois': '2025-01',
-                "Type d'activité": 'Patrouille',
-                'Secteur': 'Tongo',
-                'Organisateur': 'PNVi',
-                'Nombre hommes': 15,
-                'Nombre femmes': 8,
-                'Nombre enfants': 0,
-                'Lieu précis': 'Forêt de Tongo',
-                'Observations': 'Patrouille anti-braconnage'
+    from sqlalchemy import text
+    from app.core.database import get_db
+
+    try:
+        db = next(get_db())
+        # Vérifier si la table existe et contient des données
+        result = db.execute(text("SELECT COUNT(*) as count FROM activities"))
+        count = result.fetchone()[0] if result else 0
+
+        if count > 0:
+            # Lire les vraies données depuis PostgreSQL
+            result = db.execute(text("SELECT * FROM activities ORDER BY date DESC LIMIT 1000"))
+            rows = result.fetchall()
+            
+            # Transformer en format attendu par le frontend
+            data = []
+            for row in rows:
+                # Convertir la row en dictionnaire
+                row_dict = dict(row._mapping) if hasattr(row, '_mapping') else dict(zip(result.keys(), row))
+                
+                data.append({
+                    'Date': row_dict.get('date', ''),
+                    'Mois': row_dict.get('mois', ''),
+                    "Type d'activité": row_dict.get('type_activite', ''),
+                    'Secteur': row_dict.get('secteur', ''),
+                    'Organisateur': row_dict.get('organisateur', ''),
+                    'Nombre hommes': row_dict.get('nombre_hommes', 0),
+                    'Nombre femmes': row_dict.get('nombre_femmes', 0),
+                    'Nombre enfants': row_dict.get('nombre_enfants', 0),
+                    'Lieu précis': row_dict.get('lieu_precis', ''),
+                    'Observations': row_dict.get('observations', '')
+                })
+            
+            return {"data": data}
+        else:
+            # Retourner des données de test si la table est vide
+            return {
+                "data": [
+                    {
+                        'Date': '2025-01-15',
+                        'Mois': '2025-01',
+                        "Type d'activité": 'Sensibilisation',
+                        'Secteur': 'Mikeno',
+                        'Organisateur': 'PNVi',
+                        'Nombre hommes': 45,
+                        'Nombre femmes': 38,
+                        'Nombre enfants': 22,
+                        'Lieu précis': 'École primaire Mikeno',
+                        'Observations': 'Session très participative'
+                    }
+                ],
+                "message": "Aucune donnée synchronisée. Utilisez /api/v1/sync-google-data pour synchroniser."
             }
-        ]
-    }
+    except Exception as e:
+        # En cas d'erreur (table n'existe pas, etc.), retourner des données de test
+        print(f"Erreur récupération activités: {e}")
+        return {
+            "data": [
+                {
+                    'Date': '2025-01-15',
+                    'Mois': '2025-01',
+                    "Type d'activité": 'Sensibilisation',
+                    'Secteur': 'Mikeno',
+                    'Organisateur': 'PNVi',
+                    'Nombre hommes': 45,
+                    'Nombre femmes': 38,
+                    'Nombre enfants': 22,
+                    'Lieu précis': 'École primaire Mikeno',
+                    'Observations': 'Session très participative'
+                }
+            ],
+            "error": str(e),
+            "message": "Erreur de connexion à la base. Utilisez /api/v1/sync-google-data pour synchroniser."
+        }
 
 @router.get("/visites")
 async def get_visites():
