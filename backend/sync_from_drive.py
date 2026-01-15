@@ -16,7 +16,26 @@ def sync_from_drive():
     try:
         # Configuration
         SCOPE = ['https://www.googleapis.com/auth/spreadsheets', 'https://www.googleapis.com/auth/drive']
-        SERVICE_ACCOUNT_FILE = '/app/credentials/service-account.json'
+        
+        # Récupérer les credentials depuis la variable d'environnement ou le secret
+        creds_path = os.getenv('GOOGLE_CREDENTIALS_PATH', '/app/credentials/service-account.json')
+        
+        # Si c'est un chemin de secret, utiliser les credentials par défaut
+        if not os.path.exists(creds_path):
+            print("🔑 Utilisation des credentials par défaut...")
+            creds = Credentials.from_service_account_info({
+                "type": "service_account",
+                "project_id": "virunga-dashboard",
+                "private_key_id": os.getenv('PRIVATE_KEY_ID', ''),
+                "private_key": os.getenv('PRIVATE_KEY', '').replace('\\n', '\n'),
+                "client_email": os.getenv('CLIENT_EMAIL', ''),
+                "client_id": os.getenv('CLIENT_ID', ''),
+                "auth_uri": "https://accounts.google.com/o/oauth2/auth",
+                "token_uri": "https://oauth2.googleapis.com/token"
+            }, scopes=SCOPE)
+        else:
+            creds = Credentials.from_service_account_file(creds_path, scopes=SCOPE)
+        
         FOLDER_ID = os.getenv('GOOGLE_DRIVE_FOLDER_ID')
         
         if not FOLDER_ID:
@@ -24,7 +43,6 @@ def sync_from_drive():
             return
         
         # Connexion Google
-        creds = Credentials.from_service_account_file(SERVICE_ACCOUNT_FILE, scopes=SCOPE)
         client = gspread.authorize(creds)
         drive_service = build('drive', 'v3', credentials=creds)
         
