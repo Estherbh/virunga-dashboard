@@ -13,22 +13,13 @@ DATABASE_URL = os.getenv(
     "postgresql://virunga:virunga123@postgres:5432/virunga_db"
 )
 
-# Si l'URL utilise socket Unix, la convertir en connexion TCP/IP
+# Pour Cloud Run avec Cloud SQL, utiliser le socket Unix directement
+# Le format attendu est : postgresql://user:password@/database?host=/cloudsql/PROJECT:REGION:INSTANCE
 if DATABASE_URL and "host=/cloudsql/" in DATABASE_URL:
-    # Extraire les informations de connexion
-    import re
-    from sqlalchemy.engine.url import make_url
-    
-    # Parser l'URL pour extraire les composants
-    parsed_url = make_url(DATABASE_URL)
-    
-    # Créer une nouvelle URL avec l'IP publique de Cloud SQL
-    db_name = parsed_url.database
-    db_user = parsed_url.username
-    db_password = parsed_url.password
-    
-    # Utiliser l'IP publique de Cloud SQL
-    DATABASE_URL = f"postgresql://{db_user}:{db_password}@34.76.19.227:5432/{db_name}"
+    # Dans Cloud Run, on peut utiliser directement le socket Unix
+    # Pas besoin de conversion, SQLAlchemy gère ça automatiquement avec psycopg2
+    # Mais il faut s'assurer que le format est correct
+    pass  # On garde l'URL telle quelle pour Cloud SQL via socket Unix
 
 # Création du moteur SQLAlchemy
 connect_args = {}
