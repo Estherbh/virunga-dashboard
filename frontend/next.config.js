@@ -18,6 +18,10 @@ const nextConfig = {
     const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'https://virunga-backend-330868703848.europe-west1.run.app';
     return [
       {
+        source: '/api/v1/:path*',
+        destination: `${apiUrl}/api/v1/:path*`
+      },
+      {
         source: '/api/:path*',
         destination: `${apiUrl}/api/v1/:path*`
       }
