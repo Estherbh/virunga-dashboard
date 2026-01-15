@@ -7,20 +7,29 @@ import os
 import sys
 import pandas as pd
 from sqlalchemy import create_engine, text
-from app.core.database import get_database_url
 
 def upload_real_data():
     """Upload les vraies données du client"""
     
     try:
         # Connexion à la base de données
-        database_url = get_database_url()
+        database_url = os.getenv('DATABASE_URL')
+        if not database_url:
+            print("❌ DATABASE_URL non configurée")
+            return
+            
+        # Si l'URL utilise socket Unix, la convertir en TCP/IP
+        if "host=/cloudsql/" in database_url:
+            from sqlalchemy.engine.url import make_url
+            parsed_url = make_url(database_url)
+            db_name = parsed_url.database
+            db_user = parsed_url.username
+            db_password = parsed_url.password
+            database_url = f"postgresql://{db_user}:{db_password}@34.76.19.227:5432/{db_name}"
+        
         engine = create_engine(database_url)
         
         print("📊 Upload des vraies données du client...")
-        
-        # Chemin vers les vraies données
-        data_folder = "/tmp/vraies_donnees"  # On va uploader vos fichiers
         
         # Pour l'instant, créons des données exemple avec les vrais secteurs
         vraies_activites = [
