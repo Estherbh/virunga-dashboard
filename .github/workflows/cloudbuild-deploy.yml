@@ -1,0 +1,47 @@
+name: Deploy Backend to Cloud Run
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+env:
+  BACKEND_DIR: backend
+  CLOUDBUILD_YAML: backend/cloudbuild.yaml
+  CLOUD_RUN_URL: https://virunga-backend-330868703848.europe-west1.run.app
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Google Cloud SDK
+        uses: google-github-actions/setup-gcloud@v2
+        with:
+          project_id: ${{ secrets.GCP_PROJECT_ID }}
+          service_account_key: ${{ secrets.GCP_CREDENTIALS }}
+
+      - name: Build and deploy via Cloud Build
+        run: |
+          BACKEND_PATH="${{ github.workspace }}/${{ env.BACKEND_DIR }}"
+          echo "Building from: ${BACKEND_PATH}"
+          gcloud builds submit "${BACKEND_PATH}" --config="${BACKEND_PATH}/${{ env.CLOUDBUILD_YAML }}"
+
+      - name: Init DB (post-deploy)
+        run: |
+          echo "Initializing DB via Cloud Run endpoint..."
+          curl -s "${{ env.CLOUD_RUN_URL }}/api/v1/init-db"
+
+      - name: Test login (post-init)
+        run: |
+          echo "Testing login..."
+          curl -s -X POST "${{ env.CLOUD_RUN_URL }}/api/v1/auth/login" \
+            -H "Content-Type: application/json" \
+            -d '{"email":"bbwende@virunga.org","password":"admin123"}'
