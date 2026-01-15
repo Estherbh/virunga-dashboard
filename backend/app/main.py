@@ -87,6 +87,21 @@ async def api_status():
     }
 
 
+@app.post("/api/v1/start-auto-sync")
+async def start_auto_sync():
+    """Démarrer la synchronisation automatique toutes les 5 minutes"""
+    try:
+        import subprocess
+        import sys
+        
+        # Exécuter le script de synchronisation automatique en arrière-plan
+        subprocess.Popen([sys.executable, "auto_sync_drive.py"], cwd="/app")
+        
+        return {"status": "success", "message": "Synchronisation automatique démarrée"}
+            
+    except Exception as e:
+        return {"status": "error", "message": f"Erreur: {str(e)}"}
+
 @app.post("/api/v1/upload-real-data")
 async def upload_real_data():
     """Upload les vraies données du client"""
