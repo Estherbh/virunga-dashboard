@@ -216,22 +216,13 @@ export default function DashboardContent() {
         })
       }
 
-      // Activités - Données de l'API
+      // Activités - Données de l'API UNIQUEMENT
       if (activitesRes?.ok) {
         const data = await activitesRes.json()
+        console.log('Activités API:', data.data)
         setActivitesData(data.data || [])
       } else {
         setActivitesData([])
-          { 'Date': '2024-12-05', 'Mois': '2024-12', "Type d'activité": 'Réunion', 'Secteur': 'Tongo', 'Organisateur': 'PNVi', 'Nombre hommes': '30', 'Nombre femmes': '28', 'Nombre enfants': '5' },
-
-          // Novembre 2024
-          { 'Date': '2024-11-25', 'Mois': '2024-11', "Type d'activité": 'Sensibilisation', 'Secteur': 'Mikeno', 'Organisateur': 'PNVi', 'Nombre hommes': '40', 'Nombre femmes': '35', 'Nombre enfants': '20' },
-          { 'Date': '2024-11-18', 'Mois': '2024-11', "Type d'activité": 'Formation', 'Secteur': 'Bukima', 'Organisateur': 'ICCN', 'Nombre hommes': '25', 'Nombre femmes': '30', 'Nombre enfants': '12' },
-          { 'Date': '2024-11-10', 'Mois': '2024-11', "Type d'activité": 'Patrouille', 'Secteur': 'Djomba', 'Organisateur': 'PNVi', 'Nombre hommes': '12', 'Nombre femmes': '8', 'Nombre enfants': '0' },
-
-          // Octobre 2024
-          { 'Date': '2024-10-22', 'Mois': '2024-10', "Type d'activité": 'Reboisement', 'Secteur': 'Nyiragongo', 'Organisateur': 'PNVi', 'Nombre hommes': '55', 'Nombre femmes': '50', 'Nombre enfants': '35' },
-          { 'Date': '2024-10-15', 'Mois': '2024-10', "Type d'activité": 'Sensibilisation', 'Secteur': 'Tongo', 'Organisateur': 'WWF', 'Nombre hommes': '38', 'Nombre femmes': '40', 'Nombre enfants': '22' },
           { 'Date': '2024-10-08', 'Mois': '2024-10', "Type d'activité": 'Formation', 'Secteur': 'Mikeno', 'Organisateur': 'PNVi', 'Nombre hommes': '22', 'Nombre femmes': '28', 'Nombre enfants': '15' },
           { 'Date': '2024-10-03', 'Mois': '2024-10', "Type d'activité": 'Distribution', 'Secteur': 'Bukima', 'Organisateur': 'PNVi', 'Nombre hommes': '48', 'Nombre femmes': '52', 'Nombre enfants': '28' },
 
