@@ -32,6 +32,7 @@ COPY app/ ./app/
 COPY scripts/ ./scripts/
 COPY sync_google_data.py ./
 COPY sync_fix.py ./
+COPY upload_real_data.py ./
 
 # Exposer le port (Cloud Run utilise PORT=8080 par défaut)
 EXPOSE 8080

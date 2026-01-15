@@ -87,6 +87,25 @@ async def api_status():
     }
 
 
+@app.post("/api/v1/upload-real-data")
+async def upload_real_data():
+    """Upload les vraies données du client"""
+    try:
+        import subprocess
+        import sys
+        
+        # Exécuter le script d'upload
+        result = subprocess.run([sys.executable, "upload_real_data.py"], 
+                              capture_output=True, text=True, cwd="/app")
+        
+        if result.returncode == 0:
+            return {"status": "success", "message": "Vraies données uploadées", "output": result.stdout}
+        else:
+            return {"status": "error", "message": "Erreur upload", "output": result.stderr}
+            
+    except Exception as e:
+        return {"status": "error", "message": f"Erreur: {str(e)}"}
+
 @app.post("/api/v1/sync-fix")
 async def sync_fix():
     """Synchronisation corrigée pour éviter les erreurs de colonnes"""
